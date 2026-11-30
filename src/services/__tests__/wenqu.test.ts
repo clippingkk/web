@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { wenquRequest } from '../wenqu'
+import { getWenquBookByDbId, wenquRequest } from '../wenqu'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -33,6 +33,15 @@ it('delegates repeated URLs to fetch instead of retaining responses indefinitely
       mode: 'cors',
     })
   )
+})
+
+it('returns null for non-numeric book ids without calling the API', async () => {
+  const fetchMock = vi.fn()
+  vi.stubGlobal('fetch', fetchMock)
+  await expect(getWenquBookByDbId('null')).resolves.toBeNull()
+  await expect(getWenquBookByDbId('undefined')).resolves.toBeNull()
+  await expect(getWenquBookByDbId('NaN')).resolves.toBeNull()
+  expect(fetchMock).not.toHaveBeenCalled()
 })
 
 it('propagates API and network errors and allows a subsequent retry', async () => {

@@ -85,7 +85,7 @@ export interface WenquSearchResponse {
 export async function getWenquBookByDbId(
   dbId: string
 ): Promise<WenquBook | null> {
-  if (!dbId || dbId.length <= 3) {
+  if (!dbId || dbId.length <= 3 || !/^\d+$/.test(dbId)) {
     return null
   }
 
