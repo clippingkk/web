@@ -9,6 +9,7 @@
     "title": "{{name}}의 {{year}}년 독서",
     "summary": "{{name}}님이 간직한 문장들로 돌아보는 한 해의 독서.",
     "profile": "프로필 보기",
+    "wrapped": "{{year}}년 돌아보기 재생",
     "years": {
       "label": "연도 선택"
     },
@@ -24,6 +25,114 @@
       "highlights_other": "올해 하이라이트 {{count}}개",
       "all": "이 책의 하이라이트 모두 보기",
       "rest": "올해 함께 읽은 책"
+    },
+    "empty": {
+      "title": "{{year}}년에는 하이라이트가 없어요",
+      "description": "{{name}}님은 이 해에 하이라이트를 남기지 않았어요. 다른 연도를 골라 보세요."
+    }
+  },
+  "wrapped": {
+    "title": "{{name}}의 {{year}}년 돌아보기",
+    "label": "연말 돌아보기",
+    "meta": {
+      "description": "{{name}}님의 {{year}}년: {{books}}, {{passages}}."
+    },
+    "count": {
+      "passages_other": "문장 {{formatted}}개",
+      "books_other": "책 {{formatted}}권",
+      "highlights_other": "하이라이트 {{formatted}}개"
+    },
+    "controls": {
+      "close": "닫기",
+      "previous": "이전 페이지",
+      "next": "다음",
+      "begin": "시작",
+      "replay": "다시 보기",
+      "pause": "일시정지",
+      "play": "재생",
+      "page": "{{total}}쪽 중 {{current}}쪽",
+      "hint": "방향키로 넘기기 · 스페이스로 일시정지 · Esc로 닫기",
+      "years": "연도 선택",
+      "fullReport": "전체 리포트",
+      "share": "공유"
+    },
+    "cover": {
+      "eyebrow": "하이라이트로 보는 한 해",
+      "lead": "{{books}}에서 {{passages}}. 간직한 문장으로 돌아보는 {{name}}님의 한 해입니다.",
+      "publicOnly": "공개 하이라이트만 집계했어요."
+    },
+    "numbers": {
+      "eyebrow": "숫자로 보는 한 해",
+      "unit_other": "개의 문장을 간직했어요",
+      "books_other": "권의 책",
+      "days_other": "일 동안 밑줄을 그었어요",
+      "more": "{{year}}년보다 늘었어요",
+      "fewer": "{{year}}년보다 줄었어요",
+      "since_other": "{{year}}년부터 모두 {{formatted}}개",
+      "chart": "{{from}}년부터 {{to}}년까지 연도별 하이라이트"
+    },
+    "rhythm": {
+      "eyebrow": "한 해의 리듬",
+      "title": "{{month}}에 가장 많이 읽었어요.",
+      "lead_other": "하이라이트 {{formatted}}개, 한 해의 {{share}}예요.",
+      "then_other": "그다음은 {{month}}, {{formatted}}개."
+    },
+    "book": {
+      "eyebrow": "올해의 책",
+      "rating": "더우반 {{rating}}",
+      "pages_other": "{{formatted}}쪽",
+      "oneDay_other": "개의 하이라이트, 모두 {{day}}에. 한 해의 {{share}}예요.",
+      "span_other": "개의 하이라이트, {{from}}부터 {{to}}까지. 한 해의 {{share}}예요."
+    },
+    "top": {
+      "eyebrow": "하이라이트가 향한 곳",
+      "title": "가장 많이 밑줄 친 책",
+      "more_other": "이 밖에 {{formatted}}권이 한 해를 함께했어요."
+    },
+    "shelf": {
+      "eyebrow": "하이라이트 너머",
+      "title": "책들을 모두 더하면",
+      "author": "올해의 작가",
+      "authorDetail": "{{books}}, {{highlights}}",
+      "pages": "전체 쪽수",
+      "pagesDetail": "가장 긴 책: {{title}}, {{formatted}}쪽",
+      "rating": "더우반 평균 평점",
+      "ratingDetail": "최고 평점: {{title}}, {{rating}}",
+      "published": "출간 연도",
+      "publishedDetail": "가장 오래된 책: {{title}}",
+      "tags": "주제"
+    },
+    "habits": {
+      "eyebrow": "읽는 습관",
+      "title": "{{weekday}}에 가장 많이 읽었어요.",
+      "streak": "최장 연속",
+      "streakValue_other": "{{formatted}}일",
+      "streakRange": "{{from}} ~ {{to}}",
+      "busiest": "가장 많이 읽은 날",
+      "busiestDetail_other": "{{day}}, 책 {{count}}권에서"
+    },
+    "passage": {
+      "eyebrow": "간직할 만한 문장",
+      "another": "다른 문장",
+      "open": "하이라이트 열기",
+      "kept": "{{day}}에 간직"
+    },
+    "summary": {
+      "eyebrow": "{{name}}의 한 해 하이라이트",
+      "highlights_other": "하이라이트",
+      "books_other": "책",
+      "days_other": "읽은 날",
+      "streak_other": "일 연속",
+      "topBooks": "올해의 책",
+      "footer": "ClippingKK · clippingkk.annatarhe.com",
+      "shareImage": "이미지 공유",
+      "busy": "준비 중…",
+      "copyLink": "링크 복사",
+      "copied": "링크를 복사했어요.",
+      "copyFailed": "링크를 복사하지 못했어요.",
+      "saved": "이미지를 저장했어요.",
+      "failed": "이미지를 만들지 못했어요. 다시 시도해 주세요.",
+      "fullReport": "모든 책과 문장 보기"
     },
     "empty": {
       "title": "{{year}}년에는 하이라이트가 없어요",

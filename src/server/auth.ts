@@ -8,7 +8,7 @@ import { users } from './db/schema'
 import { getServerEnv } from './env'
 import { ApiError } from './errors'
 import { nativeCredential, readNativeSession } from './gate/native'
-import { cookieValue, assertSameOrigin } from './gate/security'
+import { cookieValue, assertSameOrigin, NATIVE_COOKIE } from './gate/security'
 import { readSession } from './gate/session'
 import { decodeLegacyValue, encodeLegacyValue } from './legacy-crypto'
 
@@ -101,14 +101,18 @@ export async function optionalUserId(request: Request) {
     return session.localUserId
   }
   const sessionId = cookieValue(request)
-  if (sessionId) {
+  // The iOS app's in-app browser: the app's own credential, as a cookie.
+  const nativeCookie = cookieValue(request, NATIVE_COOKIE)
+  if (sessionId || nativeCookie) {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method))
       assertSameOrigin(request)
     // An expired or revoked browser session reads as signed out: public
     // pages still render, and anything that needs a reader asks for sign-in
     // through requiredUser. Throwing here failed every request, public ones
     // included, and sent the browser to sign-in from the landing page.
-    const session = await readSession(sessionId)
+    const session =
+      (sessionId ? await readSession(sessionId) : null) ??
+      (nativeCookie ? await readNativeSession(nativeCookie) : null)
     return session?.localUserId ?? 0
   }
   const id = await legacyUserId(request)

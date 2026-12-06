@@ -1,0 +1,314 @@
+/*
+ * Yearly Wrapped (`/report/wrapped/[year]`).
+ *
+ * Every page of the story sits on one of four solid grounds taken from the
+ * reading-room palette in theme.css: ink (the dark canvas), paper (the light
+ * canvas), the accent blue and the highlighter yellow. They do not follow the
+ * reader's theme: a page is the same colour for everyone it is shared with.
+ */
+
+/* One design pixel of the 390 x 844 page the story was drawn on. Registered
+   so it resolves once, on the stage, and not again inside nested containers. */
+@property --u {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 1px;
+}
+
+@utility wr-text-* {
+  font-size: calc(var(--u) * --value(integer));
+}
+@utility wr-gap-* {
+  gap: calc(var(--u) * --value(integer));
+}
+@utility wr-p-* {
+  padding: calc(var(--u) * --value(integer));
+}
+@utility wr-px-* {
+  padding-inline: calc(var(--u) * --value(integer));
+}
+@utility wr-py-* {
+  padding-block: calc(var(--u) * --value(integer));
+}
+@utility wr-pt-* {
+  padding-top: calc(var(--u) * --value(integer));
+}
+@utility wr-mt-* {
+  margin-top: calc(var(--u) * --value(integer));
+}
+@utility wr-w-* {
+  width: calc(var(--u) * --value(integer));
+}
+@utility wr-h-* {
+  height: calc(var(--u) * --value(integer));
+}
+@utility wr-size-* {
+  width: calc(var(--u) * --value(integer));
+  height: calc(var(--u) * --value(integer));
+}
+@utility wr-rounded-* {
+  border-radius: calc(var(--u) * --value(integer));
+}
+
+.wr-root {
+  --wr-ink: #141311;
+  --wr-paper: #f7f5f0;
+  --wr-blue: #2563eb;
+  --wr-marker: #f2d675;
+  --wr-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --wr-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --wr-turn: 780ms;
+}
+
+.wr-ink {
+  --wr-bg: var(--wr-ink);
+  --wr-fg: #ece7df;
+  --wr-muted: #b4ada2;
+  --wr-line: #3f3b35;
+  --wr-bar: #8a8378;
+  --wr-peak: var(--wr-marker);
+  --wr-mark: var(--wr-marker);
+  --wr-on-mark: var(--wr-ink);
+}
+.wr-paper {
+  --wr-bg: var(--wr-paper);
+  --wr-fg: #1c1a17;
+  --wr-muted: #57524b;
+  --wr-line: #d1cbbf;
+  --wr-bar: #d1cbbf;
+  --wr-peak: var(--wr-blue);
+  --wr-mark: var(--wr-marker);
+  --wr-on-mark: #1c1a17;
+}
+.wr-blue {
+  --wr-bg: var(--wr-blue);
+  --wr-fg: #ffffff;
+  /* muted text stays white: tints of it fall under 4.5:1 on blue-600 */
+  --wr-muted: #ffffff;
+  --wr-line: rgb(255 255 255 / 0.55);
+  --wr-bar: #ffffff;
+  --wr-peak: var(--wr-marker);
+  --wr-mark: var(--wr-marker);
+  --wr-on-mark: var(--wr-ink);
+}
+.wr-marker {
+  --wr-bg: var(--wr-marker);
+  --wr-fg: #1c1a17;
+  --wr-muted: #4a4025;
+  --wr-line: rgb(28 26 23 / 0.45);
+  --wr-bar: rgb(28 26 23 / 0.35);
+  --wr-peak: #1c1a17;
+  --wr-mark: #1c1a17;
+  --wr-on-mark: var(--wr-marker);
+}
+
+/* The stage is the container every page measures itself against. */
+.wr-stage {
+  container-type: size;
+}
+.wr-page {
+  --u: min(calc(100cqw / 390), calc(100cqh / 844));
+  position: absolute;
+  inset: 0;
+  background-color: var(--wr-bg);
+  color: var(--wr-fg);
+}
+
+/*
+ * Turning a page: the next one is uncovered behind a slanted edge that
+ * sweeps across, top first, while the page underneath drifts away and dims.
+ */
+.wr-turn-next {
+  z-index: 2;
+  animation: wr-turn-next var(--wr-turn) var(--wr-in-out) both;
+}
+.wr-turn-prev {
+  z-index: 2;
+  animation: wr-turn-prev var(--wr-turn) var(--wr-in-out) both;
+}
+.wr-leave-next > .wr-body {
+  animation: wr-leave-next var(--wr-turn) var(--wr-in-out) both;
+}
+.wr-leave-prev > .wr-body {
+  animation: wr-leave-prev var(--wr-turn) var(--wr-in-out) both;
+}
+
+@keyframes wr-turn-next {
+  from {
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 128% 100%);
+  }
+  to {
+    clip-path: polygon(-28% 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+@keyframes wr-turn-prev {
+  from {
+    clip-path: polygon(0 0, 0 0, -28% 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 128% 0, 100% 100%, 0 100%);
+  }
+}
+@keyframes wr-leave-next {
+  to {
+    opacity: 0.25;
+    transform: translate3d(-7%, 0, 0);
+  }
+}
+@keyframes wr-leave-prev {
+  to {
+    opacity: 0.25;
+    transform: translate3d(7%, 0, 0);
+  }
+}
+@keyframes wr-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* What is on the page arrives after the turn, one line at a time. */
+.wr-rise {
+  animation: wr-rise 760ms var(--wr-out) both;
+  animation-delay: calc(var(--wr-wait, 360ms) + var(--i, 0) * 75ms);
+}
+@keyframes wr-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, calc(var(--u) * 22), 0);
+  }
+}
+
+/* A highlighter stroke, drawn left to right behind the words. */
+.wr-stroke {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+}
+.wr-stroke::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 56% -0.06em 9% -0.06em;
+  background-color: var(--wr-mark);
+  transform-origin: left center;
+  animation: wr-draw 820ms var(--wr-in-out) both;
+  animation-delay: calc(var(--wr-wait, 360ms) + 260ms);
+}
+@keyframes wr-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The cover's slab slides in from the binding, already tilted. */
+.wr-slab {
+  transform: rotate(-3deg);
+  transform-origin: left center;
+  animation: wr-slab 980ms var(--wr-out) both;
+  animation-delay: calc(var(--wr-wait, 360ms) - 120ms);
+}
+@keyframes wr-slab {
+  from {
+    transform: rotate(-9deg) translate3d(-115%, 0, 0);
+  }
+}
+
+.wr-tilt {
+  transform: rotate(-4deg);
+  animation: wr-tilt 900ms var(--wr-out) both;
+  animation-delay: calc(var(--wr-wait, 360ms) + 75ms);
+}
+@keyframes wr-tilt {
+  from {
+    opacity: 0;
+    transform: rotate(3deg) translate3d(0, calc(var(--u) * 40), 0);
+  }
+}
+
+/* Bars grow out of their baseline, one after the other. */
+.wr-grow-y {
+  transform-origin: center bottom;
+  animation: wr-grow-y 900ms var(--wr-out) both;
+  animation-delay: calc(var(--wr-wait, 360ms) + 220ms + var(--i, 0) * 45ms);
+}
+.wr-grow-x {
+  transform-origin: left center;
+  animation: wr-grow-x 900ms var(--wr-out) both;
+  animation-delay: calc(var(--wr-wait, 360ms) + 220ms + var(--i, 0) * 75ms);
+}
+@keyframes wr-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes wr-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The story's clock: the segment for the page on screen fills as it plays. */
+.wr-seg > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--wr-fg);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.wr-seg[data-state='done'] > span {
+  transform: scaleX(1);
+}
+.wr-seg[data-state='playing'] > span {
+  animation: wr-clock var(--wr-dwell, 7s) linear both;
+  animation-delay: var(--wr-turn);
+}
+@keyframes wr-clock {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.wr-swap {
+  animation: wr-swap 520ms var(--wr-out) both;
+}
+@keyframes wr-swap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, calc(var(--u) * 12), 0);
+  }
+}
+
+/* The page that opens the story has no turn to wait for. */
+.wr-first {
+  --wr-wait: 120ms;
+}
+
+/* Previews beside the stage, and the page being left: nothing moves. */
+.wr-still,
+.wr-still *,
+.wr-still *::before {
+  animation: none !important;
+}
+.wr-still .wr-seg[data-state='playing'] > span {
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-turn-next,
+  .wr-turn-prev {
+    animation: wr-fade 160ms linear both;
+  }
+  .wr-leave-next > .wr-body,
+  .wr-leave-prev > .wr-body,
+  .wr-rise,
+  .wr-stroke::before,
+  .wr-slab,
+  .wr-tilt,
+  .wr-grow-x,
+  .wr-grow-y,
+  .wr-swap {
+    animation: none;
+  }
+}

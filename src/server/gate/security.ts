@@ -1,6 +1,12 @@
 import { ApiError } from '../errors'
 import { gateConfig } from './config'
 export const SESSION_COOKIE = 'ck-session'
+/**
+ * The iOS app's own credential (`ck_ios_…`), set by the app on the pages it
+ * opens in its in-app browser so they render signed in. It is read as a native
+ * session, never as a `ck-session`, so the two kinds stay apart.
+ */
+export const NATIVE_COOKIE = 'ck-native'
 export function cookieValue(request: Request, name = SESSION_COOKIE) {
   return (
     request.headers
