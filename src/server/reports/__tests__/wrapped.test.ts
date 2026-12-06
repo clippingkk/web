@@ -120,6 +120,20 @@ describe('loadWrapped', () => {
     ])
   })
 
+  it('counts every year in the reader’s zone, so no highlight is counted twice', async () => {
+    // New Year's Eve in UTC is already 2027 in Shanghai.
+    const shanghai = await load(OWNER, 'Asia/Shanghai', 2027)
+    expect(shanghai?.stats.highlights).toBe(1)
+    expect(shanghai?.history).toEqual([
+      { year: 2025, count: 1 },
+      { year: 2026, count: 3 },
+      { year: 2027, count: 1 },
+    ])
+    const total = (rows: { count: number }[] = []) =>
+      rows.reduce((sum, row) => sum + row.count, 0)
+    expect(total(shanghai?.history)).toBe(total((await load(OWNER))?.history))
+  })
+
   it('has no report for a reader who is gone or never existed', async () => {
     expect(
       await loadWrapped({

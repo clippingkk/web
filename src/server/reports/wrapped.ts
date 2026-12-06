@@ -23,14 +23,12 @@ export type WrappedPassage = {
 export type WrappedReport = {
   user: { id: number; name: string; avatar: string; domain: string }
   stats: WrappedStats
-  /** Highlights in every year the reader has any, oldest first (UTC years). */
+  /** Highlights in every year the reader has any, oldest first, in the reader's zone. */
   history: { year: number; count: number }[]
   passages: WrappedPassage[]
 }
 
 const db = () => getDatabase().db
-
-const utcYear = sql<string>`to_char(${clippings.createdAt} at time zone 'UTC', 'YYYY')`
 
 /**
  * A reader's year for the Wrapped story, or null when there is no such
@@ -56,6 +54,9 @@ export async function loadWrapped(input: {
     clippingVisibleTo(viewerId)
   )
   const { from, to } = wrappedWindow(year)
+  // Every year is counted in the reader's zone, like the report's own year:
+  // a highlight on New Year's Eve must not be counted in two years.
+  const localYear = sql<string>`to_char(${clippings.createdAt} at time zone ${timeZone}, 'YYYY')`
   const [rows, history] = await Promise.all([
     db()
       .select({
@@ -74,11 +75,13 @@ export async function loadWrapped(input: {
         )
       ),
     db()
-      .select({ year: utcYear, count: count(clippings.id) })
+      .select({ year: localYear, count: count(clippings.id) })
       .from(clippings)
       .where(visible)
-      .groupBy(utcYear)
-      .orderBy(utcYear),
+      // By position: the zone is a parameter, and Postgres will not treat two
+      // copies of the expression with different parameters as the same one.
+      .groupBy(sql`1`)
+      .orderBy(sql`1`),
   ])
 
   const stats = buildWrapped(rows, year, timeZone)

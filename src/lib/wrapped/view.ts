@@ -85,8 +85,8 @@ export function toWrappedView(input: {
 }): WrappedView {
   const { owner, isOwner, stats, passages, wenqu } = input
   const books = new Map(stats.books.map((book) => [book.key, book]))
-  // History is counted in UTC years; the report's own year is counted in the
-  // reader's time zone, so it replaces that year's entry.
+  // The report's own year comes from the statistics, so the page's numbers
+  // agree with each other; the loader counts every year in the same zone.
   const history = [
     ...input.history.filter((entry) => entry.year !== stats.year),
     ...(stats.highlights > 0
