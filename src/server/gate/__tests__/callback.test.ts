@@ -33,7 +33,6 @@ vi.mock('../oidc', () => ({ exchangeCode: mocks.exchange }))
 vi.mock('../verify', () => ({ verifyIdToken: mocks.verify }))
 vi.mock('../user', () => ({
   ensureLocalUser: mocks.user,
-  provisionMember: vi.fn(async () => undefined),
 }))
 vi.mock('../session', () => ({
   createSession: mocks.session,

@@ -15,7 +15,7 @@ import {
   revokeToken,
 } from './oidc'
 import { createSession, destroySession, readSession } from './session'
-import { ensureLocalUser, provisionMember } from './user'
+import { ensureLocalUser } from './user'
 import { verifyIdToken } from './verify'
 
 /**
@@ -128,7 +128,6 @@ export async function exchangeNative(input: {
       )
     const identity = await verifyIdToken(tokens.idToken, tx.nonce, tx.clientId)
     const user = await ensureLocalUser(identity)
-    await provisionMember(user.id)
     const token = NATIVE_PREFIX + randomToken()
     const session = await createSession(
       {

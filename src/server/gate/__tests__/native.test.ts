@@ -10,7 +10,6 @@ const state = vi.hoisted(() => ({
   refresh: vi.fn(),
   revoke: vi.fn(),
   verify: vi.fn(),
-  provision: vi.fn(),
   config: {
     issuer: 'https://gate.test/api/auth',
     clientId: 'web-client',
@@ -32,7 +31,6 @@ vi.mock('../config', () => ({ gateConfig: () => state.config }))
 vi.mock('../verify', () => ({ verifyIdToken: state.verify }))
 vi.mock('../user', () => ({
   ensureLocalUser: vi.fn(async () => user),
-  provisionMember: state.provision,
 }))
 vi.mock('../../db', () => ({
   getDatabase: () => ({
@@ -110,7 +108,6 @@ beforeEach(() => {
     state.refresh,
     state.revoke,
     state.verify,
-    state.provision,
   ])
     mock.mockReset()
   state.config.nativeClientId = 'native-client'
@@ -181,7 +178,6 @@ it('exchanges into an opaque credential backed by a native session', async () =>
     expect.stringMatching(/^[\w-]{43}$/),
     'native-client'
   )
-  expect(state.provision).toHaveBeenCalledWith(7)
   expect(
     [...state.values.keys(), ...state.values.values()].join()
   ).not.toContain(result.token)

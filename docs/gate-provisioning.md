@@ -1,6 +1,6 @@
 # ClippingKK on Evonia Gate
 
-Gate owns sign-in, verification/reset email, product roles, and new Stripe billing. ClippingKK keeps numeric user IDs, profiles, and reading data. There are no paid subscriptions to import. Athena (`../../athena/webapp`) supplied the integration reference; its global identity deletion behavior is deliberately not used.
+Gate owns sign-in, verification/reset email, and new Stripe billing. ClippingKK keeps numeric user IDs, profiles, and reading data. There are no paid subscriptions to import. Athena (`../../athena/webapp`) supplied the integration reference; its global identity deletion behavior is deliberately not used.
 
 ## Deploy Gate first
 
@@ -29,16 +29,9 @@ The iOS app signs in through this backend (`/api/auth/native/*`, see [native-ios
 - Redirect URI: `com.annatarhe.clippingkk://oauth/callback`, identical in every environment. Gate matches it exactly and a client's redirect URIs cannot be edited; a typo means registering a new client.
 - No post-logout URIs.
 
-Put the resulting client id in `GATE_NATIVE_CLIENT_ID`. The native client uses the same `GATE_RESOURCE` audience, roles and service key as the web client.
+Put the resulting client id in `GATE_NATIVE_CLIENT_ID`. The native client uses the same `GATE_RESOURCE` audience and service key as the web client.
 
-Create roles:
-
-| Slug | Permissions |
-| --- | --- |
-| `clippingkk-member` | `profile:read`, `clippingkk:write` |
-| `clippingkk-admin` | `profile:read`, `clippingkk:write`, `clippingkk:admin` |
-
-The first successful link provisions the member role once. Subsequent logins do not restore revoked roles. ClippingKK administrators are the local user ids in `ROOT_USERS`. Gate v0.1.9 removed `/authorize` and product roles, so Gate holds no product permissions; being a Gate platform administrator does not make someone a ClippingKK administrator.
+Gate v0.1.9 removed `/authorize` and project roles, so there are no roles to create and sign-in makes no Gate API call after the token exchange. ClippingKK keeps its own authorization: administrators are the local user ids in `ROOT_USERS`, and being a Gate platform administrator does not make someone a ClippingKK administrator. The `users.gate_provisioned_at` column is left from the role era and is no longer written.
 
 Create a project API key with `billing:read`, `billing:write`, and `users:write` (Gate's migration 0010 rewrote older service keys to these scopes). Keep the key on the server. A key used for project deletion must be authorized for every environment in which this product has a billing account; a pinned key cannot erase another environment's subscriptions. Prefer separate Gate projects for independently operated staging and production deployments.
 
@@ -73,7 +66,7 @@ Verify ownership of **both** the old ClippingKK account and the target Gate iden
 node --env-file=.env.local scripts/recover-gate-account.mjs --user-id 42 --gate-subject gate-subject-id --ticket support-123 --operator support-operator --verified
 ```
 
-Review the preview, then repeat with `--apply`. The binding and `account_recovery_audit` entry commit together. The user's next verified Gate login provisions member access. Use the intended environment's database; never run migration tests against production.
+Review the preview, then repeat with `--apply`. The binding and `account_recovery_audit` entry commit together. The user's next verified Gate login signs in to that account. Use the intended environment's database; never run migration tests against production.
 
 ## Deletion and operations
 

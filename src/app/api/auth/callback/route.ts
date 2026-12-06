@@ -17,7 +17,7 @@ import {
   destroySession,
   SESSION_TTL,
 } from '@/server/gate/session'
-import { ensureLocalUser, provisionMember } from '@/server/gate/user'
+import { ensureLocalUser } from '@/server/gate/user'
 import { verifyIdToken } from '@/server/gate/verify'
 import { route } from '@/server/http'
 import { getRedis } from '@/server/redis'
@@ -56,7 +56,6 @@ export const GET = route(async (request) => {
     })
     const identity = await verifyIdToken(tokens.idToken, attempt.nonce)
     const user = await ensureLocalUser(identity)
-    await provisionMember(user.id)
     const session = await createSession({
       localUserId: user.id,
       gateUserId: identity.gateUserId,

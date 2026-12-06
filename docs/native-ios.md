@@ -30,7 +30,7 @@ GraphQL and every other authenticated route accept the same `Authorization: Bear
 2. The server creates `state` and `nonce`, stores the transaction in Redis for 10 minutes under the hash of its id, and returns Gate's authorization URL. The URL carries the native client id, the fixed redirect URI `com.annatarhe.clippingkk://oauth/callback`, and `resource`.
 3. The app opens the URL in `ASWebAuthenticationSession`, checks `state` on the callback, and posts the code and verifier to `exchange`.
 4. The server verifies `state` and the PKCE binding, then consumes the transaction atomically, so exactly one exchange reaches Gate. A failed exchange is retried by starting a new sign-in.
-5. The ID token is verified against the **native** client id as audience (ES256, issuer, expiry, nonce, `azp`). The account is linked or created exactly as for web (`ensureLocalUser`, then `provisionMember`), so an existing user keeps their numeric id.
+5. The ID token is verified against the **native** client id as audience (ES256, issuer, expiry, nonce, `azp`). The account is linked or created exactly as for web (`ensureLocalUser`), so an existing user keeps their numeric id.
 
 ### Sessions
 
