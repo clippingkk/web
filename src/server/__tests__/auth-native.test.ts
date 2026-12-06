@@ -89,3 +89,46 @@ test('a live browser session resolves to its reader', async () => {
   })
   await expect(optionalUserId(live)).resolves.toBe(7)
 })
+
+// The iOS app opens web pages in its own browser with the credential as a
+// `ck-native` cookie, so they render signed in.
+test('the native credential as a cookie signs the in-app browser in', async () => {
+  state.native.mockResolvedValue({ localUserId: 42 })
+  const page = new Request('https://clippingkk.example/report/wrapped/2026', {
+    headers: { Cookie: `ck-tz=Asia/Shanghai; ck-native=${token}` },
+  })
+  await expect(optionalUserId(page)).resolves.toBe(42)
+  expect(state.native).toHaveBeenCalledWith(token)
+  expect(state.cookie).not.toHaveBeenCalled()
+})
+
+test('an ended native cookie reads as signed out, like a browser session', async () => {
+  state.native.mockResolvedValue(null)
+  const page = new Request('https://clippingkk.example/report/wrapped/2026', {
+    headers: { Cookie: `ck-native=${token}` },
+  })
+  await expect(optionalUserId(page)).resolves.toBe(0)
+})
+
+test('a live browser session is used before the native cookie', async () => {
+  state.cookie.mockResolvedValue({ localUserId: 7 })
+  state.native.mockResolvedValue({ localUserId: 42 })
+  const page = new Request('https://clippingkk.example/square', {
+    headers: { Cookie: `ck-session=${'c'.repeat(43)}; ck-native=${token}` },
+  })
+  await expect(optionalUserId(page)).resolves.toBe(7)
+  expect(state.native).not.toHaveBeenCalled()
+})
+
+test('a write carrying the native cookie must come from our own origin', async () => {
+  state.native.mockResolvedValue({ localUserId: 42 })
+  await expect(
+    optionalUserId(
+      request({
+        Cookie: `ck-native=${token}`,
+        Origin: 'https://evil.example',
+      })
+    )
+  ).rejects.toMatchObject({ status: 403 })
+  expect(state.native).not.toHaveBeenCalled()
+})

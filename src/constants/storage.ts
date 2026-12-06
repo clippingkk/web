@@ -7,3 +7,5 @@ export type IUserToken = {
   token: string
   createdAt: number
 }
+/** The reader's IANA time zone, so the server counts their days as they do. */
+export const STORAGE_TZ_KEY = 'ck-tz'

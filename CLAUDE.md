@@ -251,6 +251,18 @@ highlight comments (`comments`), behind `bookComments` / `createBookComment` / `
 characters; 20 an hour; the author or an administrator deletes. The web reuses
 `src/components/comment/*` with a `CommentTarget`. See `docs/book-comments.md`.
 
+## Wrapped
+
+`/report/wrapped/[year]` (`?uid=` for another reader) is the year as a full-screen story, outside the
+marketing shell (the other report pages sit in the `(shell)` route group). `loadWrapped`
+(`src/server/reports/wrapped.ts`) reads the year's highlights that the viewer may see;
+`buildWrapped`, `buildShelf` (Wenqu facts) and `toWrappedView` in `src/lib/wrapped/` are pure and
+tested. Days are counted in the reader's time zone (`ck-tz` cookie). The player and pages are in
+`src/components/wrapped/`, and all of their styling in `src/styles/wrapped.css`: fixed ink, paper,
+blue and marker grounds (not lake tokens), and `wr-*` utilities that scale with the page (`--u`), so
+never use `text-*` or `p-*` sizes inside a page. The iOS app opens it in a web view with the
+`ck-native` cookie. See `docs/wrapped.md`.
+
 ## AI Features
 
 Book summaries, passage notes and recommendations stream as structured objects through TanStack AI:

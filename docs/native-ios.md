@@ -44,6 +44,27 @@ A native session is an ordinary Gate session (`src/server/gate/session.ts`) with
 
 `src/server/auth.ts` checks for a native credential before the cookie and before legacy credentials, and never falls back. The iOS app therefore works with `LEGACY_AUTH_ENABLED=0`.
 
+### Web pages inside the app
+
+The app opens some pages (Wrapped, `/report/wrapped/{year}`) in its own `WKWebView`, and they must
+render signed in. Before loading, the app sets two cookies for this origin:
+
+| Cookie      | Value                                   | Notes                                              |
+| ----------- | --------------------------------------- | -------------------------------------------------- |
+| `ck-native` | The app's `ck_ios_…` credential         | HttpOnly, `Secure` in production, `SameSite=Lax`   |
+| `ck-tz`     | The device's IANA time zone             | So days are counted where the reader lives         |
+
+`ck-native` (`NATIVE_COOKIE`, `src/server/gate/security.ts`) is read as a **native** session, by
+`currentSession` for server components and by `optionalUserId` for the API. It is the same session
+as the app's `Authorization: Bearer` header, so it refreshes and ends with it, and nothing new is
+minted. A `ck-session` cookie, when present, wins. As with the browser session, a non-GET request
+carrying the cookie must come from this origin. Signing out on the web clears the cookie but leaves
+the app's session alone.
+
+The page can ask the app to dismiss the browser:
+`window.webkit.messageHandlers.clippingkk.postMessage({ type: 'close' })`
+(`src/components/wrapped/native.ts`).
+
 ### Status codes the app relies on
 
 | Status | Meaning | App behaviour |

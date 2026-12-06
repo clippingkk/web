@@ -9,6 +9,7 @@
     "title": "{{name}}'s {{year}} in reading",
     "summary": "A year of reading, told through the passages {{name}} chose to keep.",
     "profile": "View profile",
+    "wrapped": "Play {{year}} Wrapped",
     "years": {
       "label": "Choose a year"
     },
@@ -27,6 +28,133 @@
       "highlights_other": "{{count}} highlights this year",
       "all": "All highlights from this book",
       "rest": "Also read this year"
+    },
+    "empty": {
+      "title": "No highlights in {{year}}",
+      "description": "{{name}} didn't keep any highlights this year. Try another year."
+    }
+  },
+  "wrapped": {
+    "title": "{{name}}'s {{year}} Wrapped",
+    "label": "Wrapped",
+    "meta": {
+      "description": "{{passages}} from {{books}}: {{name}}'s {{year}} in reading."
+    },
+    "count": {
+      "passages_one": "{{formatted}} passage",
+      "passages_other": "{{formatted}} passages",
+      "books_one": "{{formatted}} book",
+      "books_other": "{{formatted}} books",
+      "highlights_one": "{{formatted}} highlight",
+      "highlights_other": "{{formatted}} highlights"
+    },
+    "controls": {
+      "close": "Close",
+      "previous": "Previous page",
+      "next": "Next",
+      "begin": "Begin",
+      "replay": "Replay",
+      "pause": "Pause",
+      "play": "Play",
+      "page": "Page {{current}} of {{total}}",
+      "hint": "Arrow keys turn the page · Space pauses · Esc closes",
+      "years": "Choose a year",
+      "fullReport": "Full report",
+      "share": "Share"
+    },
+    "cover": {
+      "eyebrow": "A year in highlights",
+      "lead": "{{passages}} from {{books}}. {{name}}'s year of reading, told in the lines worth keeping.",
+      "publicOnly": "Counted from public highlights only."
+    },
+    "numbers": {
+      "eyebrow": "The year in numbers",
+      "unit_one": "passage kept",
+      "unit_other": "passages kept",
+      "books_one": "book",
+      "books_other": "books",
+      "days_one": "day with a highlight",
+      "days_other": "days with a highlight",
+      "more": "more than {{year}}",
+      "fewer": "fewer than {{year}}",
+      "since_one": "{{formatted}} passage since {{year}}",
+      "since_other": "{{formatted}} passages since {{year}}",
+      "chart": "Highlights per year, {{from}} to {{to}}"
+    },
+    "rhythm": {
+      "eyebrow": "The rhythm of the year",
+      "title": "{{month}} was the month.",
+      "lead_one": "{{formatted}} highlight, {{share}} of the year.",
+      "lead_other": "{{formatted}} highlights, {{share}} of the year.",
+      "then_one": "Then {{month}}, with {{formatted}}.",
+      "then_other": "Then {{month}}, with {{formatted}}."
+    },
+    "book": {
+      "eyebrow": "Book of the year",
+      "rating": "Douban {{rating}}",
+      "pages_one": "{{formatted}} page",
+      "pages_other": "{{formatted}} pages",
+      "oneDay_one": "highlight, on {{day}}. {{share}} of the year.",
+      "oneDay_other": "highlights, all on {{day}}. {{share}} of the year.",
+      "span_one": "highlight, from {{from}} to {{to}}. {{share}} of the year.",
+      "span_other": "highlights, from {{from}} to {{to}}. {{share}} of the year."
+    },
+    "top": {
+      "eyebrow": "Where the highlights went",
+      "title": "The most highlighted",
+      "more_one": "And {{formatted}} more book made the year.",
+      "more_other": "And {{formatted}} more books made the year."
+    },
+    "shelf": {
+      "eyebrow": "Behind the highlights",
+      "title": "What the books add up to",
+      "author": "Author of the year",
+      "authorDetail": "{{highlights}} across {{books}}",
+      "pages": "Pages on the shelf",
+      "pagesDetail": "Longest: {{title}}, {{formatted}} pages",
+      "rating": "Average Douban rating",
+      "ratingDetail": "Highest: {{title}}, {{rating}}",
+      "published": "Published",
+      "publishedDetail": "Oldest: {{title}}",
+      "tags": "Subjects"
+    },
+    "habits": {
+      "eyebrow": "How the reading went",
+      "title": "{{weekday}}s were for reading.",
+      "streak": "Longest streak",
+      "streakValue_one": "{{formatted}} day",
+      "streakValue_other": "{{formatted}} days",
+      "streakRange": "{{from}} to {{to}}",
+      "busiest": "Biggest day",
+      "busiestDetail_one": "{{day}}, from one book",
+      "busiestDetail_other": "{{day}}, across {{count}} books"
+    },
+    "passage": {
+      "eyebrow": "A passage worth keeping",
+      "another": "Another passage",
+      "open": "Open highlight",
+      "kept": "kept on {{day}}"
+    },
+    "summary": {
+      "eyebrow": "{{name}}'s year in highlights",
+      "highlights_one": "highlight",
+      "highlights_other": "highlights",
+      "books_one": "book",
+      "books_other": "books",
+      "days_one": "reading day",
+      "days_other": "reading days",
+      "streak_one": "day streak",
+      "streak_other": "day streak",
+      "topBooks": "Top books",
+      "footer": "ClippingKK · clippingkk.annatarhe.com",
+      "shareImage": "Share image",
+      "busy": "Preparing…",
+      "copyLink": "Copy link",
+      "copied": "Link copied.",
+      "copyFailed": "Couldn't copy the link.",
+      "saved": "Image saved.",
+      "failed": "Couldn't create the image. Please try again.",
+      "fullReport": "See every book and passage"
     },
     "empty": {
       "title": "No highlights in {{year}}",

@@ -9,6 +9,7 @@
     "title": "{{name}} 的 {{year}} 阅读年报",
     "summary": "用 {{name}} 留下的句子，讲述这一年的阅读。",
     "profile": "查看主页",
+    "wrapped": "播放 {{year}} 年度回顾",
     "years": {
       "label": "选择年份"
     },
@@ -24,6 +25,114 @@
       "highlights_other": "今年 {{count}} 条书摘",
       "all": "查看这本书的全部书摘",
       "rest": "今年还读了"
+    },
+    "empty": {
+      "title": "{{year}} 年没有书摘",
+      "description": "{{name}} 这一年没有留下书摘，换个年份看看吧。"
+    }
+  },
+  "wrapped": {
+    "title": "{{name}} 的 {{year}} 年度回顾",
+    "label": "年度回顾",
+    "meta": {
+      "description": "{{name}} 的 {{year}}：{{books}}，{{passages}}。"
+    },
+    "count": {
+      "passages_other": "{{formatted}} 条书摘",
+      "books_other": "{{formatted}} 本书",
+      "highlights_other": "{{formatted}} 条书摘"
+    },
+    "controls": {
+      "close": "关闭",
+      "previous": "上一页",
+      "next": "下一页",
+      "begin": "开始",
+      "replay": "重播",
+      "pause": "暂停",
+      "play": "播放",
+      "page": "第 {{current}} 页，共 {{total}} 页",
+      "hint": "方向键翻页 · 空格暂停 · Esc 关闭",
+      "years": "选择年份",
+      "fullReport": "完整年报",
+      "share": "分享"
+    },
+    "cover": {
+      "eyebrow": "这一年的书摘",
+      "lead": "{{books}}，{{passages}}。{{name}} 这一年的阅读，都在这些值得留住的句子里。",
+      "publicOnly": "仅统计公开的书摘。"
+    },
+    "numbers": {
+      "eyebrow": "这一年的数字",
+      "unit_other": "条书摘",
+      "books_other": "本书",
+      "days_other": "天留下了书摘",
+      "more": "比 {{year}} 年多",
+      "fewer": "比 {{year}} 年少",
+      "since_other": "自 {{year}} 年以来共 {{formatted}} 条",
+      "chart": "{{from}} 至 {{to}} 年每年的书摘数"
+    },
+    "rhythm": {
+      "eyebrow": "这一年的节奏",
+      "title": "{{month}}，读得最多。",
+      "lead_other": "{{formatted}} 条书摘，占全年的 {{share}}。",
+      "then_other": "其次是{{month}}，{{formatted}} 条。"
+    },
+    "book": {
+      "eyebrow": "年度之书",
+      "rating": "豆瓣 {{rating}}",
+      "pages_other": "{{formatted}} 页",
+      "oneDay_other": "条书摘，都在 {{day}}。占全年的 {{share}}。",
+      "span_other": "条书摘，从 {{from}} 到 {{to}}。占全年的 {{share}}。"
+    },
+    "top": {
+      "eyebrow": "书摘都去了哪里",
+      "title": "划线最多的书",
+      "more_other": "还有 {{formatted}} 本书陪伴了这一年。"
+    },
+    "shelf": {
+      "eyebrow": "书摘之外",
+      "title": "这些书加在一起",
+      "author": "年度作者",
+      "authorDetail": "{{books}}，{{highlights}}",
+      "pages": "总页数",
+      "pagesDetail": "最厚的一本：{{title}}，{{formatted}} 页",
+      "rating": "豆瓣平均分",
+      "ratingDetail": "最高分：{{title}}，{{rating}}",
+      "published": "出版年份",
+      "publishedDetail": "最早的一本：{{title}}",
+      "tags": "主题"
+    },
+    "habits": {
+      "eyebrow": "阅读的习惯",
+      "title": "{{weekday}}，最常读书。",
+      "streak": "最长连续",
+      "streakValue_other": "{{formatted}} 天",
+      "streakRange": "{{from}} 至 {{to}}",
+      "busiest": "最多的一天",
+      "busiestDetail_other": "{{day}}，来自 {{count}} 本书"
+    },
+    "passage": {
+      "eyebrow": "一段值得留住的话",
+      "another": "换一段",
+      "open": "查看书摘",
+      "kept": "摘于 {{day}}"
+    },
+    "summary": {
+      "eyebrow": "{{name}} 的年度书摘",
+      "highlights_other": "条书摘",
+      "books_other": "本书",
+      "days_other": "个阅读日",
+      "streak_other": "天连续阅读",
+      "topBooks": "年度书单",
+      "footer": "ClippingKK · clippingkk.annatarhe.com",
+      "shareImage": "分享图片",
+      "busy": "生成中…",
+      "copyLink": "复制链接",
+      "copied": "链接已复制。",
+      "copyFailed": "复制链接失败。",
+      "saved": "图片已保存。",
+      "failed": "生成图片失败，请重试。",
+      "fullReport": "查看每一本书和书摘"
     },
     "empty": {
       "title": "{{year}} 年没有书摘",

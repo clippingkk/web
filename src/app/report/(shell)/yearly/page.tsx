@@ -1,6 +1,8 @@
+import Button from '@annatarhe/lake-ui/button'
 import EmptyState from '@annatarhe/lake-ui/empty-state'
-import { CalendarX } from 'lucide-react'
+import { CalendarX, Play } from 'lucide-react'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
@@ -24,6 +26,7 @@ import { FetchYearlyReportDocument } from '@/gql/graphql'
 import { getTranslation } from '@/i18n'
 import { pageMetadata } from '@/lib/metadata'
 import { toHtmlLang } from '@/lib/theme'
+import { wrappedHref } from '@/lib/wrapped/href'
 import { serverQuery } from '@/server/data/query'
 import { prefetchWenquBooks } from '@/server/data/wenqu'
 import { resolveMediaUrl } from '@/utils/image'
@@ -139,12 +142,23 @@ async function YearlyReportPage(props: YearlyPageProps) {
             {t('yearly.summary', { name: user.name, ...raw })}
           </p>
         </div>
-        <YearSwitcher
-          uid={uid}
-          current={year}
-          years={reportYears(user.createdAt, year, now)}
-          label={t('yearly.years.label')}
-        />
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <YearSwitcher
+            uid={uid}
+            current={year}
+            years={reportYears(user.createdAt, year, now)}
+            label={t('yearly.years.label')}
+          />
+          {highlights > 0 ? (
+            <Button
+              variant="primary"
+              leadingIcon={<Play aria-hidden className="size-4" />}
+              render={<Link href={wrappedHref(year, uid)} />}
+            >
+              {t('yearly.wrapped', { year })}
+            </Button>
+          ) : null}
+        </div>
       </header>
 
       {highlights === 0 ? (
