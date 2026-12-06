@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.19.10](https://github.com/clippingkk/web/compare/v5.19.9...v5.19.10) (2026-12-06)
+
+
+### Features
+
+* **ai:** redesign summaries and recommendations with structured output ([87afac5](https://github.com/clippingkk/web/commit/87afac5a95077cdd5a8ed329806cbc27335387c2))
+* **ai:** redesign summaries and recommendations with structured output ([b684dcf](https://github.com/clippingkk/web/commit/b684dcf71255bf8ebf6c9f36f2f4e431b4d645df))
+* **report:** add Wrapped, the year as a full-screen story ([4d208b0](https://github.com/clippingkk/web/commit/4d208b0f3cc3b896283cf3b01689228f5b57a0f1))
+* **report:** Wrapped, the year as a full-screen story ([11671e9](https://github.com/clippingkk/web/commit/11671e99ed916edfbaa3a1801aaed6cff184f113))
+
+
+### Bug Fixes
+
+* **auth:** stop calling Gate's removed roles API on sign-in ([acca089](https://github.com/clippingkk/web/commit/acca08941d2af68af8ad616aa3cce08f6233f60d))
+* **auth:** stop calling Gate's removed roles API on sign-in ([8ac000c](https://github.com/clippingkk/web/commit/8ac000cf9f28a8c2c05db29a7a8d911d3590328a))
+* **report:** count Wrapped's yearly history in the reader's time zone ([ac81635](https://github.com/clippingkk/web/commit/ac81635a3f33896ab63bbaf65d2ddd99c16ae236))
+
 ## [5.19.9](https://github.com/clippingkk/web/compare/v5.19.8...v5.19.9) (2026-11-04)
 
 
