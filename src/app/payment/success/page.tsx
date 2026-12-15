@@ -5,6 +5,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import Page from '@/components/layout/page'
+import { PageTransition } from '@/components/motion/view-transition'
 import { getTranslation } from '@/i18n'
 import { pageMetadata } from '@/lib/metadata'
 import { requireViewer } from '@/server/data/viewer'
@@ -39,35 +40,39 @@ async function PaymentSuccessPage(props: PaymentSuccessPageProps) {
   const subscriptionHref = dashHref(viewer, 'settings/orders')
 
   return (
-    <Page width="reading" className="flex-1 justify-center py-20 md:py-28">
-      {sessionId ? (
-        <PaymentSuccessContent
-          sessionId={sessionId}
-          libraryHref={dashHref(viewer, 'home')}
-          subscriptionHref={subscriptionHref}
-        />
-      ) : (
-        <EmptyState
-          headingLevel={1}
-          icon={<ReceiptText className="size-6" />}
-          title={t('success.missing.title')}
-          description={t('success.missing.description')}
-          action={
-            <div className="flex flex-wrap justify-center gap-2">
-              <Button
-                variant="primary"
-                render={<Link href={subscriptionHref} />}
-              >
-                {t('success.subscriptionSettings')}
-              </Button>
-              <Button variant="ghost" render={<Link href="/pricing" />}>
-                {t('success.pricing')}
-              </Button>
-            </div>
-          }
-        />
-      )}
-    </Page>
+    <PageTransition>
+      <Page width="reading" className="flex-1 justify-center py-16 md:py-24">
+        {sessionId ? (
+          <PaymentSuccessContent
+            sessionId={sessionId}
+            libraryHref={dashHref(viewer, 'home')}
+            subscriptionHref={subscriptionHref}
+            webhooksHref={dashHref(viewer, 'settings/webhooks')}
+            profileHref={dashHref(viewer, 'profile')}
+          />
+        ) : (
+          <EmptyState
+            headingLevel={1}
+            icon={<ReceiptText className="size-6" />}
+            title={t('success.missing.title')}
+            description={t('success.missing.description')}
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button
+                  variant="primary"
+                  render={<Link href={subscriptionHref} />}
+                >
+                  {t('success.subscriptionSettings')}
+                </Button>
+                <Button variant="ghost" render={<Link href="/pricing" />}>
+                  {t('success.pricing')}
+                </Button>
+              </div>
+            }
+          />
+        )}
+      </Page>
+    </PageTransition>
   )
 }
 

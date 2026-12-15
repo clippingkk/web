@@ -7,6 +7,9 @@ import { cn } from '@/lib/utils'
 export const APP_STORE_SUBSCRIPTIONS_URL =
   'https://apps.apple.com/account/subscriptions'
 
+/** ClippingKK on the App Store (Apple ID 1537830952). */
+export const APP_STORE_APP_URL = 'https://apps.apple.com/app/id1537830952'
+
 type AppStoreLinkProps = {
   label: string
   size?: 'sm' | 'md' | 'lg'

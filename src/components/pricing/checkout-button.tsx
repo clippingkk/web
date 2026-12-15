@@ -14,6 +14,8 @@ type CheckoutButtonProps = {
   variant?: 'primary' | 'secondary' | 'ghost'
   size?: 'sm' | 'md' | 'lg'
   fullWidth?: boolean
+  /** Replaces the default "Upgrade to Premium", e.g. "Return to checkout". */
+  label?: string
 }
 
 export default function CheckoutButton({
@@ -22,6 +24,7 @@ export default function CheckoutButton({
   variant,
   size = 'md',
   fullWidth = false,
+  label: customLabel,
 }: CheckoutButtonProps) {
   const { t } = useTranslation(undefined, 'pricing')
   const [busy, setBusy] = useState(false)
@@ -63,7 +66,7 @@ export default function CheckoutButton({
   const label = portal
     ? t('checkout.manage')
     : signedIn
-      ? t('checkout.upgrade')
+      ? (customLabel ?? t('checkout.upgrade'))
       : t('checkout.signIn')
 
   return (

@@ -3,22 +3,73 @@
     "meta": {
       "title": "Payment received"
     },
+    "eyebrow": "Payment received",
     "confirming": {
       "title": "Confirming your payment",
-      "description": "This usually takes a few seconds. You can keep this page open — it checks on its own."
+      "description": "This usually takes a few seconds. You can keep this page open — it checks on its own.",
+      "steps": {
+        "paid": "Stripe took your payment",
+        "premium": "Turning on Premium",
+        "receipt": "Your receipt"
+      }
     },
     "active": {
-      "title": "Premium is active",
+      "title": "<mark>Premium</mark> is active",
       "description": "Thank you for supporting ClippingKK. Unlimited highlights, more AI and every developer tool are yours now."
     },
     "pending": {
       "title": "Still confirming",
-      "description": "Stripe hasn't finished confirming your payment yet. Premium will activate automatically as soon as it does — there's no need to pay again."
+      "description": "Stripe hasn't finished confirming your payment yet. Premium will activate automatically as soon as it does — there's no need to pay again.",
+      "checkAgain": "Check again",
+      "help": "Not on within an hour? <link>Write to support</link>."
     },
     "missing": {
       "title": "We couldn't find this checkout",
       "description": "This link is missing its checkout reference. If you just paid, your subscription will appear in Subscription settings shortly."
     },
+    "ai": {
+      "eyebrow": "Unlocked just now",
+      "title": "Ask AI about what you've read",
+      "body": "Open any book on your shelf for a summary built from your highlights, or one passage for a note on it. Answers quote only what you saved.",
+      "example": "Book summary · Walden",
+      "action": "Summarize a book"
+    },
+    "receipt": {
+      "title": "Your receipt",
+      "plan": "Plan",
+      "planName": "Premium",
+      "promotion": "Promotion code",
+      "paid": "Paid today",
+      "next": "Next payment",
+      "nextValue": "{{amount}} on {{date}}",
+      "regularFrom": "From {{date}} you pay the regular {{amount}}.",
+      "email": "Stripe emails this receipt to the address on your account.",
+      "off": {
+        "percent": "{{value}}% off",
+        "amount": "{{value}} off"
+      },
+      "duration": {
+        "once": "{{off}} your first payment",
+        "repeating_one": "{{off}} for {{count}} month",
+        "repeating_other": "{{off}} for {{count}} months",
+        "forever": "{{off}} every payment",
+        "other": "{{off}}"
+      }
+    },
+    "also": {
+      "title": "Also new on your account",
+      "webhooks": {
+        "title": "Webhooks",
+        "body": "Send each new highlight to your own services.",
+        "action": "Set up webhooks"
+      },
+      "feed": {
+        "title": "A longer public feed",
+        "body": "Your RSS feed now carries your latest 100 highlights.",
+        "action": "Open your profile"
+      }
+    },
+    "help": "Something look wrong on your receipt? <link>Write to ClippingKK support</link>.",
     "library": "Start reading",
     "subscription": "Manage subscription",
     "subscriptionSettings": "Subscription settings",
@@ -28,10 +79,37 @@
     "meta": {
       "title": "Checkout canceled"
     },
+    "eyebrow": "Nothing was charged",
     "title": "Checkout canceled",
     "description": "No payment was taken and your plan hasn't changed. You can upgrade whenever you're ready.",
+    "checkout": "Return to checkout",
     "pricing": "Back to pricing",
     "library": "Open your library",
-    "home": "Go home"
+    "home": "Go home",
+    "ai": {
+      "title": "Still deciding? This is what Premium's AI does",
+      "body": "It summarizes your books, writes notes on any passage and suggests what to read next, all from your own highlights.",
+      "link": "See examples"
+    },
+    "help": {
+      "title": "Ran into a problem?",
+      "card": {
+        "title": "Card declined",
+        "body": "Stripe shows the reason on its payment page. Try another card, or ask your bank to allow the charge, then return to checkout."
+      },
+      "code": {
+        "title": "Promotion code not accepted?",
+        "body": "Stripe checks each code on its payment page: it may have expired, reached its limit or be meant for new subscribers only. Check the spelling, then try again."
+      },
+      "iphone": {
+        "title": "Rather pay on your iPhone?",
+        "body": "Premium is also sold in the ClippingKK app through the App Store, and works here on the web too.",
+        "action": "Get the iOS app"
+      },
+      "other": {
+        "title": "Something else",
+        "body": "Write to <link>ClippingKK support</link> and we'll help you sort it out."
+      }
+    }
   }
 }
