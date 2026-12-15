@@ -1184,6 +1184,118 @@
           "secret"
         ]
       },
+      "CheckoutStatus": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "description": "Amount due today in minor units, after discounts"
+          },
+          "paymentStatus": {
+            "type": "string",
+            "description": "Stripe's payment_status: paid, unpaid or no_payment_required"
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "amountSubtotal": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Amount before discounts in minor units: the plan's regular price"
+          },
+          "amountDiscount": {
+            "type": "integer",
+            "description": "Sum of the discounts in minor units"
+          },
+          "discount": {
+            "$ref": "#/components/schemas/CheckoutDiscount"
+          },
+          "currentPeriodEnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the subscription renews, so the next payment is due; null until Stripe creates it"
+          }
+        },
+        "required": [
+          "amount",
+          "paymentStatus",
+          "currency",
+          "amountSubtotal",
+          "amountDiscount",
+          "discount",
+          "currentPeriodEnd"
+        ]
+      },
+      "CheckoutDiscount": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The promotion code the customer entered"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The coupon's name in Stripe"
+          },
+          "percentOff": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "amountOff": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Minor units, in the session's currency"
+          },
+          "duration": {
+            "type": "string",
+            "description": "Stripe's coupon duration: once, repeating or forever (Stripe may add more)"
+          },
+          "durationInMonths": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the discount stops applying to the subscription; null while it is unknown or forever"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "percentOff",
+          "amountOff",
+          "duration",
+          "durationInMonths",
+          "endsAt"
+        ]
+      },
       "AnalyticsSummary": {
         "type": "object",
         "properties": {
@@ -5136,7 +5248,8 @@
                 "properties": {
                   "secretKey": {
                     "type": "string",
-                    "minLength": 20
+                    "minLength": 20,
+                    "pattern": "^(sk|rk)_"
                   },
                   "webhookSecret": {
                     "type": "string",
@@ -5383,7 +5496,8 @@
                 "properties": {
                   "secretKey": {
                     "type": "string",
-                    "minLength": 20
+                    "minLength": 20,
+                    "pattern": "^(sk|rk)_"
                   },
                   "webhookSecret": {
                     "type": "string",
@@ -5953,6 +6067,11 @@
                   "cancelUrl": {
                     "type": "string",
                     "format": "uri"
+                  },
+                  "allowPromotionCodes": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Show Stripe Checkout's promotion code field. Codes are made in the Stripe Dashboard"
                   }
                 },
                 "required": [
@@ -7376,19 +7495,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "amount": {
-                          "type": "number"
-                        },
-                        "paymentStatus": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "amount",
-                        "paymentStatus"
-                      ]
+                      "$ref": "#/components/schemas/CheckoutStatus"
                     }
                   },
                   "required": [

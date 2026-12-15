@@ -5,7 +5,8 @@
   },
   "eyebrow": "Pricing",
   "title": "A library that grows with your reading.",
-  "subtitle": "Start free and keep every highlight in one place. Upgrade for AI, webhooks and a longer public feed.",
+  "subtitle": "Start free and keep every highlight in one place. Upgrade for AI that reads with you, webhooks and a longer public feed.",
+  "aiLink": "See what Premium's AI does with your highlights",
   "badge": {
     "current": "Your plan",
     "recommended": "Recommended"
@@ -24,11 +25,16 @@
       "price": "Billed through Stripe · cancel anytime",
       "active": "Premium is active on your account.",
       "unavailable": "Premium purchases are paused right now. Please check back soon.",
-      "appStore": "Your Premium is billed through the App Store. Change or cancel it there."
+      "appStore": "Your Premium is billed through the App Store. Change or cancel it there.",
+      "ai": {
+        "title": "AI that reads with you",
+        "body": "Book summaries, notes on any passage and what to read next, quoting only your own highlights."
+      }
     }
   },
   "features": {
     "label": "What's included",
+    "alsoIncluded": "Also included",
     "highlights": "Unlimited highlights",
     "books": "Unlimited books",
     "web": "Full library on the web",
@@ -36,7 +42,6 @@
     "privacy": "Private highlights and secure storage",
     "rss": "Public RSS feed of your latest 30 highlights",
     "rssExtended": "Public RSS feed of your latest 100 highlights",
-    "ai": "AI explanations of your highlights",
     "webhooks": "Webhooks for new highlights",
     "mcp": "MCP access for AI assistants",
     "support": "Email support",
@@ -49,7 +54,14 @@
     "opening": "Opening…",
     "unavailable": "Checkout is unavailable right now. Please try again.",
     "failed": "Something went wrong. Please try again.",
-    "appStore": "Manage in the App Store"
+    "appStore": "Manage in the App Store",
+    "promotion": "Have a promotion code? Add it on Stripe's payment page."
+  },
+  "ai": {
+    "eyebrow": "Premium · AI",
+    "title": "AI that reads with you",
+    "body": "Ask about a book or a single passage and get an answer built from your own highlights. Every quotation it shows is one you saved, so it never puts words in an author's mouth.",
+    "footnote": "Included with Premium. Nothing runs until you ask."
   },
   "help": {
     "title": "Questions about plans or billing?",

@@ -1,0 +1,158 @@
+/*
+ * Motion: calm, quick and always optional. Content rises into place as a page
+ * arrives, state changes morph through view transitions, AI answers are written
+ * out in front of the reader. With reduced motion every one of them is instant.
+ *
+ *   ease-soft  colour, morphs and crossfades
+ *   ease-out   anything arriving: content, the seal
+ *   rise       480ms, 14px, 70ms apart (set --i on each item)
+ *   morph      360ms, named elements between states and pages
+ *   page       240ms crossfade on route changes; the header never moves
+ *   write      3 characters every 24ms, with a caret (use-written-text.ts)
+ *   mark       700ms highlighter stroke, left to right
+ */
+:root {
+  --ck-ease-soft: cubic-bezier(0.2, 0, 0, 1);
+  --ck-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ck-rise: 480ms;
+  --ck-rise-gap: 70ms;
+  --ck-morph: 360ms;
+  --ck-page: 240ms;
+  --ck-mark: 700ms;
+}
+
+@keyframes ck-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes ck-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ck-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes ck-mark {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+@keyframes ck-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ck-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Content arriving with the page, top to bottom: give each item `--i`. */
+@utility motion-rise {
+  animation: ck-rise var(--ck-rise) var(--ck-ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--ck-rise-gap));
+}
+
+@utility motion-pop {
+  animation: ck-pop var(--ck-morph) var(--ck-ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--ck-rise-gap));
+}
+
+/* The highlighter drawn under a word, e.g. "Premium" on the success page. */
+@utility marker-sweep {
+  background-image: linear-gradient(
+    transparent 55%,
+    var(--app-marker) 55%,
+    var(--app-marker) 92%,
+    transparent 92%
+  );
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: ck-mark var(--ck-mark) var(--ck-ease-soft) both;
+  animation-delay: calc(var(--i, 0) * var(--ck-rise-gap));
+}
+
+/* An SVG stroke drawing itself: set pathLength="1" on the path. */
+@utility motion-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ck-draw 420ms var(--ck-ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--ck-rise-gap));
+}
+
+/* The caret after an AI answer that is still being written. */
+@utility write-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-inline-start: 2px;
+  vertical-align: -0.15em;
+  background-color: var(--lake-accent-text);
+  animation: ck-caret 1s steps(1) infinite;
+}
+
+/* --- View transitions ---------------------------------------------------- */
+
+::view-transition-group(*) {
+  animation-duration: var(--ck-morph);
+  animation-timing-function: var(--ck-ease-soft);
+}
+
+/* A route change crossfades the page; `PageTransition` tags its content. */
+::view-transition-old(.ck-page) {
+  animation: ck-fade var(--ck-page) var(--ck-ease-soft) both reverse;
+}
+::view-transition-new(.ck-page) {
+  animation: ck-fade var(--ck-page) var(--ck-ease-soft) both;
+}
+
+/* The marketing header is the fixed frame the page changes under. */
+::view-transition-group(ck-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(ck-header) {
+  display: none;
+}
+::view-transition-new(ck-header) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  .motion-rise,
+  .motion-pop,
+  .marker-sweep,
+  .motion-draw {
+    animation: none;
+  }
+
+  .motion-draw {
+    stroke-dashoffset: 0;
+  }
+
+  .write-caret {
+    animation: none;
+  }
+}

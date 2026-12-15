@@ -10,6 +10,8 @@ type PlanCardProps = {
   description: string
   price: string
   badge?: React.ReactNode
+  /** Something to lead with above the feature list, e.g. Premium's AI. */
+  callout?: React.ReactNode
   featuresLabel: string
   features: string[]
   action: React.ReactNode
@@ -24,6 +26,7 @@ function PlanCard(props: PlanCardProps) {
     description,
     price,
     badge,
+    callout,
     featuresLabel,
     features,
     action,
@@ -50,6 +53,7 @@ function PlanCard(props: PlanCardProps) {
           <p className="type-body text-lake-fg-muted">{description}</p>
           <p className="type-meta">{price}</p>
         </header>
+        {callout}
         <div className="border-lake-line flex-1 border-t pt-5">
           <p className="type-eyebrow mb-3">{featuresLabel}</p>
           <ul className="flex flex-col gap-2.5">

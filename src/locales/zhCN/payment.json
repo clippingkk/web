@@ -3,22 +3,72 @@
     "meta": {
       "title": "已收到付款"
     },
+    "eyebrow": "已收到付款",
     "confirming": {
       "title": "正在确认付款",
-      "description": "通常只需几秒钟。保持页面打开即可，它会自动刷新状态。"
+      "description": "通常只需几秒钟。保持页面打开即可，它会自动刷新状态。",
+      "steps": {
+        "paid": "Stripe 已收款",
+        "premium": "正在开通高级会员",
+        "receipt": "你的收据"
+      }
     },
     "active": {
-      "title": "高级会员已开通",
+      "title": "<mark>高级会员</mark>已开通",
       "description": "感谢你支持 ClippingKK。无限书摘、更多 AI 次数和全部开发者工具，现在都归你了。"
     },
     "pending": {
       "title": "仍在确认中",
-      "description": "Stripe 还没有完成付款确认。一旦确认，高级会员会自动开通，无需重复付款。"
+      "description": "Stripe 还没有完成付款确认。一旦确认，高级会员会自动开通，无需重复付款。",
+      "checkAgain": "再查一次",
+      "help": "一小时后还没开通？<link>联系客服</link>。"
     },
     "missing": {
       "title": "没有找到这笔结账",
       "description": "这个链接缺少结账信息。如果你刚刚完成付款，订阅很快会出现在订阅设置里。"
     },
+    "ai": {
+      "eyebrow": "刚刚解锁",
+      "title": "让 AI 聊聊你读过的书",
+      "body": "打开书架上的任意一本书，就能得到由你的划线写成的总结；选中一段话，就能得到对它的解读。回答只引用你收藏过的内容。",
+      "example": "全书总结 · 《瓦尔登湖》",
+      "action": "总结一本书"
+    },
+    "receipt": {
+      "title": "你的收据",
+      "plan": "方案",
+      "planName": "高级版",
+      "promotion": "优惠码",
+      "paid": "今日已付",
+      "next": "下次扣款",
+      "nextValue": "{{date}} 扣款 {{amount}}",
+      "regularFrom": "从 {{date}} 起按原价 {{amount}} 扣款。",
+      "email": "Stripe 会把这张收据发到你账户的邮箱。",
+      "off": {
+        "percent": "减 {{value}}%",
+        "amount": "减 {{value}}"
+      },
+      "duration": {
+        "once": "首次付款{{off}}",
+        "repeating_other": "前 {{count}} 个月{{off}}",
+        "forever": "每次付款{{off}}",
+        "other": "{{off}}"
+      }
+    },
+    "also": {
+      "title": "你的账户还新增了",
+      "webhooks": {
+        "title": "Webhook",
+        "body": "把每一条新划线推送到你自己的服务。",
+        "action": "设置 Webhook"
+      },
+      "feed": {
+        "title": "更长的公开订阅",
+        "body": "你的 RSS 订阅现在包含最新的 100 条划线。",
+        "action": "打开个人主页"
+      }
+    },
+    "help": "收据看起来不对？<link>联系 ClippingKK 客服</link>。",
     "library": "开始阅读",
     "subscription": "管理订阅",
     "subscriptionSettings": "订阅设置",
@@ -28,10 +78,37 @@
     "meta": {
       "title": "已取消结账"
     },
+    "eyebrow": "没有产生任何扣款",
     "title": "已取消结账",
     "description": "没有产生任何扣款，你的方案也没有变化。准备好了随时可以升级。",
+    "checkout": "返回结账",
     "pricing": "返回价格页",
     "library": "打开我的书房",
-    "home": "回到首页"
+    "home": "回到首页",
+    "ai": {
+      "title": "还在犹豫？看看高级版的 AI 能做什么",
+      "body": "它会总结你读过的书、解读任意一段话、推荐接下来读什么，依据全是你自己的划线。",
+      "link": "查看示例"
+    },
+    "help": {
+      "title": "遇到问题了？",
+      "card": {
+        "title": "银行卡被拒",
+        "body": "Stripe 会在付款页面写明原因。换一张卡，或请银行放行这笔扣款，然后返回结账。"
+      },
+      "code": {
+        "title": "优惠码用不了？",
+        "body": "Stripe 会在付款页面校验每个优惠码：它可能已过期、已达使用上限，或只限新订阅用户。检查拼写后再试一次。"
+      },
+      "iphone": {
+        "title": "想在 iPhone 上付款？",
+        "body": "ClippingKK App 里也能通过 App Store 购买高级会员，在网页上同样可用。",
+        "action": "下载 iOS App"
+      },
+      "other": {
+        "title": "其他问题",
+        "body": "写信给 <link>ClippingKK 客服</link>，我们会帮你解决。"
+      }
+    }
   }
 }

@@ -29,7 +29,7 @@ ClippingKK holds no Stripe keys. The legacy `/api/v2/stripe/webhooks` and `/api/
 | Route | Auth | Purpose |
 | --- | --- | --- |
 | `POST /api/v2/payment-subscription` | reader | Gate Stripe checkout URL. Returns 409 `ALREADY_PREMIUM` if the reader already has Premium |
-| `GET /api/v2/payment-order-info?sessionId=` | reader | Checkout status plus `premiumActive`, polled by `/payment/success` |
+| `GET /api/v2/payment-order-info?sessionId=` | reader | Checkout status plus `premiumActive`, polled by `/payment/success`: the amount paid and, from a Gate release that reports them, the currency, regular price, promotion code and next payment date |
 | `POST /api/billing/portal` | reader | Stripe customer portal URL (Stripe subscribers only) |
 | `GET /api/billing/subscriptions` | reader | `{premiumEndAt, appAccountToken, subscriptions[]}` |
 | `POST /api/billing/apple/transactions` | reader | `{signedTransaction, signedRenewalInfo?}` from StoreKit. Returns the billing state above |
@@ -58,6 +58,15 @@ REST errors now carry `code` (for example `PREMIUM_REQUIRED`, `ALREADY_PREMIUM`,
   - Unsigned Xcode StoreKit-testing data is accepted only when `APPLE_IAP_ALLOW_XCODE=1` and `NODE_ENV` is not `production`.
 - **Account deletion.** Deleting an account removes its App Store rows. Gate removes its grants. Apple keeps billing until the reader cancels in the App Store; the iOS app tells them so.
 
+## Promotion codes
+
+Coupons are Stripe's own: there is no coupon field, table or check in ClippingKK.
+
+- **Making one.** In the Stripe Dashboard, **Product catalog → Coupons**: make a coupon (percent or amount off; once, for some months, or forever), then give it a customer-facing promotion code such as `READER30`. Expiry, redemption limits and first-time-customer rules are set on the code, and Stripe enforces them on its checkout page.
+- **Redeeming.** Every web checkout asks Gate for `allowPromotionCodes: true`; the reader types the code on Stripe's page. The pricing page says so under the Upgrade button, and the canceled page explains a refused code.
+- **Receipt.** `/payment/success` shows what Stripe applied: the code, its terms, the amount paid, the next payment and when the regular price returns. Gate reads them back from the Checkout Session (`GET …/billing/checkout/{sessionId}`). A Gate release without those fields still reports the amount, and the page leaves the receipt out.
+- **Order.** An older Gate ignores `allowPromotionCodes`, so the web can deploy first: Checkout just shows no code field until Gate is updated.
+
 ## Setup checklist
 
 ### Gate (per environment)
@@ -71,6 +80,7 @@ REST errors now carry `code` (for example `PREMIUM_REQUIRED`, `ALREADY_PREMIUM`,
    - `invoice.paid`
 4. **Service key.** Give the service key `billing:read` and `billing:write` (see [gate-provisioning.md](gate-provisioning.md)). If the key is pinned to an environment, that environment must be `GATE_ENVIRONMENT_ID`; otherwise every billing call fails with 403.
 5. **Grant resolution.** Use a Gate release that resolves grants with the "latest end wins" rule (EvoniaAI/gate `fix(billing): resolve Premium and grants deterministically`). Earlier releases let an App Store grant *replace* a longer Stripe period.
+6. **Promotion codes.** Checkout sends `allowPromotionCodes: true`, so Stripe Checkout shows its own code field. See [Promotion codes](#promotion-codes).
 
 ### App Store Connect
 

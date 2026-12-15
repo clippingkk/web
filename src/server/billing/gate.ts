@@ -86,6 +86,9 @@ export async function createCheckout(
         planKey: PREMIUM_PLAN_KEY,
         successUrl: `${config.appOrigin}/payment/success?sessionId={CHECKOUT_SESSION_ID}`,
         cancelUrl: `${config.appOrigin}/payment/canceled`,
+        // Stripe's own promotion code field. Coupons and codes are made in the
+        // Stripe Dashboard; the success page reads back what was redeemed.
+        allowPromotionCodes: true,
       }),
     }
   )

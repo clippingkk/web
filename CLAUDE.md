@@ -214,11 +214,13 @@ real image when `TEST_DATABASE_URL` is set. See `docs/database.md`.
 
 ## Billing and Premium
 
-Gate owns Stripe (checkout, portal, webhook); the iOS app sells App Store subscriptions that
-ClippingKK verifies (`src/server/billing/apple/`) and writes to Gate as one `apple_iap` grant per
-reader. Premium is decided only by `isPremium(userId)` (`src/server/billing/premium.ts`), which reads
-Gate's `premiumEndAt`; badges use the lenient `userPremiumEndAt` loader. Never read
-`users.premium_end_at` or the `orders` table (legacy). See `docs/billing.md`.
+Gate owns Stripe (checkout, portal, webhook); promotion codes are Stripe's own, typed on Stripe
+Checkout's page (`allowPromotionCodes`) and read back for the success page's receipt. The iOS app
+sells App Store subscriptions that ClippingKK verifies (`src/server/billing/apple/`) and writes to
+Gate as one `apple_iap` grant per reader. Premium is decided only by `isPremium(userId)`
+(`src/server/billing/premium.ts`), which reads Gate's `premiumEndAt`; badges use the lenient
+`userPremiumEndAt` loader. Never read `users.premium_end_at` or the `orders` table (legacy). See
+`docs/billing.md`.
 
 ## MCP Server
 
@@ -357,8 +359,19 @@ The UI is built on **`@annatarhe/lake-ui`** (the maintainer's component library)
 
 ### Motion and interaction
 
-- 150–250ms color/opacity transitions; no gradients, glassmorphism, glow or hover lift.
-- Respect `motion-reduce`; focus rings via `focus-visible:ring-2 focus-visible:ring-lake-ring`.
+- Tokens and utilities live in `src/styles/motion.css`: colour and opacity changes stay 150–250ms on
+  `ease-soft`; content arriving with a page uses `motion-rise` (480ms, 14px, staggered by `--i` × 70ms),
+  `motion-pop`, `motion-draw` (an SVG stroke with `pathLength="1"`) and `marker-sweep` (the
+  highlighter drawn under a word). AI sample answers are written out with `useWrittenText` and a
+  `write-caret`. No gradients, glassmorphism, glow or hover lift.
+- View transitions go through `src/components/motion/view-transition.tsx`: React's `<ViewTransition>`
+  (the App Router's React canary has it; tests on plain React get a passthrough). Wrap a page's own
+  content in `<PageTransition>` (in `page.tsx`, not a layout) for the 240ms route crossfade under the
+  fixed `ck-header`; name elements that persist across a state change (`ck-seal`, `ck-title`,
+  `ck-ai-demo`), and drive the change through `startTransition` or `useDeferredValue`. Plain state
+  updates never animate.
+- Reduced motion turns every animation and view transition into an instant change (`motion.css`);
+  focus rings via `focus-visible:ring-2 focus-visible:ring-lake-ring`.
 
 ### Theme
 

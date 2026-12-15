@@ -3,22 +3,72 @@
     "meta": {
       "title": "결제 완료"
     },
+    "eyebrow": "결제 완료",
     "confirming": {
       "title": "결제를 확인하고 있어요",
-      "description": "보통 몇 초면 끝나요. 이 페이지를 열어 두시면 알아서 확인합니다."
+      "description": "보통 몇 초면 끝나요. 이 페이지를 열어 두시면 알아서 확인합니다.",
+      "steps": {
+        "paid": "Stripe 결제 완료",
+        "premium": "프리미엄을 켜는 중",
+        "receipt": "영수증"
+      }
     },
     "active": {
-      "title": "프리미엄이 활성화되었어요",
+      "title": "<mark>프리미엄</mark>이 활성화되었어요",
       "description": "ClippingKK를 응원해 주셔서 고맙습니다. 무제한 하이라이트, 더 많은 AI, 모든 개발자 도구를 이제 쓰실 수 있어요."
     },
     "pending": {
       "title": "아직 확인 중이에요",
-      "description": "Stripe에서 결제 확인이 아직 끝나지 않았어요. 확인되는 대로 프리미엄이 자동으로 활성화되니 다시 결제하실 필요는 없어요."
+      "description": "Stripe에서 결제 확인이 아직 끝나지 않았어요. 확인되는 대로 프리미엄이 자동으로 활성화되니 다시 결제하실 필요는 없어요.",
+      "checkAgain": "다시 확인",
+      "help": "한 시간이 지나도 켜지지 않나요? <link>지원팀에 문의하세요</link>."
     },
     "missing": {
       "title": "이 결제를 찾을 수 없어요",
       "description": "이 링크에는 결제 정보가 빠져 있어요. 방금 결제하셨다면 곧 구독 설정에 표시됩니다."
     },
+    "ai": {
+      "eyebrow": "방금 열렸어요",
+      "title": "읽은 책에 대해 AI에게 물어보세요",
+      "body": "서재의 책을 열면 하이라이트로 만든 요약을, 구절 하나를 고르면 그 구절에 대한 노트를 받아요. 답은 간직한 문장만 인용해요.",
+      "example": "책 요약 · 월든",
+      "action": "책 요약하기"
+    },
+    "receipt": {
+      "title": "영수증",
+      "plan": "요금제",
+      "planName": "프리미엄",
+      "promotion": "프로모션 코드",
+      "paid": "오늘 결제",
+      "next": "다음 결제",
+      "nextValue": "{{date}}에 {{amount}}",
+      "regularFrom": "{{date}}부터 정가 {{amount}}로 결제돼요.",
+      "email": "Stripe가 이 영수증을 계정 이메일로 보내 드려요.",
+      "off": {
+        "percent": "{{value}}% 할인",
+        "amount": "{{value}} 할인"
+      },
+      "duration": {
+        "once": "첫 결제 {{off}}",
+        "repeating_other": "{{count}}개월간 {{off}}",
+        "forever": "매 결제 {{off}}",
+        "other": "{{off}}"
+      }
+    },
+    "also": {
+      "title": "계정에 새로 생긴 것",
+      "webhooks": {
+        "title": "웹훅",
+        "body": "새 하이라이트를 내 서비스로 보내세요.",
+        "action": "웹훅 설정"
+      },
+      "feed": {
+        "title": "더 긴 공개 피드",
+        "body": "이제 RSS 피드에 최근 하이라이트 100개가 담겨요.",
+        "action": "프로필 열기"
+      }
+    },
+    "help": "영수증에 이상한 점이 있나요? <link>ClippingKK 지원팀에 문의하세요</link>.",
     "library": "읽기 시작하기",
     "subscription": "구독 관리",
     "subscriptionSettings": "구독 설정",
@@ -28,10 +78,37 @@
     "meta": {
       "title": "결제 취소됨"
     },
+    "eyebrow": "결제되지 않았어요",
     "title": "결제가 취소되었어요",
     "description": "결제된 금액은 없고 플랜도 그대로예요. 준비되면 언제든 업그레이드하세요.",
+    "checkout": "결제로 돌아가기",
     "pricing": "요금제로 돌아가기",
     "library": "내 서재 열기",
-    "home": "홈으로"
+    "home": "홈으로",
+    "ai": {
+      "title": "아직 고민 중이세요? 프리미엄 AI는 이런 일을 해요",
+      "body": "읽은 책을 요약하고, 어떤 구절이든 노트를 쓰고, 다음에 읽을 책을 추천해요. 모두 내 하이라이트를 바탕으로요.",
+      "link": "예시 보기"
+    },
+    "help": {
+      "title": "문제가 있었나요?",
+      "card": {
+        "title": "카드가 거절됐어요",
+        "body": "Stripe 결제 페이지에 이유가 표시돼요. 다른 카드를 쓰거나 은행에 결제 승인을 요청한 뒤 결제로 돌아오세요."
+      },
+      "code": {
+        "title": "프로모션 코드가 적용되지 않나요?",
+        "body": "Stripe가 결제 페이지에서 코드를 확인해요. 만료됐거나, 사용 한도에 도달했거나, 신규 구독자 전용일 수 있어요. 철자를 확인하고 다시 시도하세요."
+      },
+      "iphone": {
+        "title": "iPhone에서 결제하고 싶나요?",
+        "body": "ClippingKK 앱에서도 App Store로 프리미엄을 살 수 있고, 웹에서도 그대로 쓸 수 있어요.",
+        "action": "iOS 앱 받기"
+      },
+      "other": {
+        "title": "그 밖의 문제",
+        "body": "<link>ClippingKK 지원팀</link>에 메일을 보내 주시면 도와드릴게요."
+      }
+    }
   }
 }

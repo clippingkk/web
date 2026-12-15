@@ -55,5 +55,35 @@
       "counterpoint": "A different view",
       "wildcard": "A surprise"
     }
+  },
+  "examples": {
+    "label": "Example",
+    "writing": "Writing…",
+    "tabs": "AI examples",
+    "summary": {
+      "label": "Book summary",
+      "source": "Walden · Henry David Thoreau",
+      "quote": "Our life is frittered away by detail. Simplify, simplify.",
+      "answer": "Your highlights keep circling one idea: a life grows larger as it grows simpler. You marked why Thoreau went to the pond, what the cabin cost him and how he spent his mornings, and almost nothing about his neighbors. Read through what you saved, your Walden is a book about attention.",
+      "ref1": "Your highlight · ch. 2",
+      "ref2": "Your highlight · ch. 1",
+      "ref3": "Your highlight · ch. 5"
+    },
+    "passage": {
+      "label": "Passage note",
+      "source": "Walden · Henry David Thoreau",
+      "quote": "I went to the woods because I wished to live deliberately, to front only the essential facts of life.",
+      "answer": "“Deliberately” carries the sentence: Thoreau presents the cabin as an experiment, not an escape. Two pages earlier you marked his ledger of what the house cost him, the same habit of measuring a life before living it.",
+      "ref1": "This highlight · ch. 2",
+      "ref2": "Your highlight · ch. 1"
+    },
+    "next": {
+      "label": "What to read next",
+      "source": "From your shelf",
+      "quote": "Walden · Meditations",
+      "answer": "You save short, practical sentences about how to live, from Thoreau and Marcus Aurelius alike. Seneca wrote his letters in that register, one idea at a time, and Montaigne turns the same questions on everyday life.",
+      "ref1": "Letters from a Stoic · Seneca",
+      "ref2": "Essays · Montaigne"
+    }
   }
 }
