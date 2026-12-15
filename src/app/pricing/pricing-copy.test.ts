@@ -14,7 +14,7 @@ describe('pricing copy', () => {
     const rendered = new Set<string>([...FREE_FEATURES, ...PREMIUM_FEATURES])
     for (const [lng, messages] of Object.entries(locales)) {
       expect(Object.keys(messages.features).sort(), lng).toEqual(
-        ['label', ...rendered].sort()
+        ['label', 'alsoIncluded', ...rendered].sort()
       )
     }
   })
@@ -31,12 +31,17 @@ describe('pricing copy', () => {
 
   it('keeps AI, webhooks and the longer RSS feed on Premium', () => {
     expect(PREMIUM_FEATURES).toEqual(
-      expect.arrayContaining(['ai', 'webhooks', 'rssExtended', 'mcp'])
+      expect.arrayContaining(['webhooks', 'rssExtended', 'mcp'])
     )
     expect(en.features.rssExtended).toContain(String(RSS_FEED_LIMIT.premium))
     expect(zh.features.rssExtended).toContain(String(RSS_FEED_LIMIT.premium))
     expect(ko.features.rssExtended).toContain(String(RSS_FEED_LIMIT.premium))
-    expect(en.features.ai).not.toMatch(/\d/)
+    // AI leads the Premium card as its own callout, never with a quota.
+    for (const [lng, messages] of Object.entries(locales)) {
+      expect(messages.plan.premium.ai.title, lng).toBeTruthy()
+      expect(messages.plan.premium.ai.body, lng).not.toMatch(/\d/)
+      expect(messages.ai.body, lng).not.toMatch(/\d/)
+    }
   })
 
   it('does not advertise a highlight cap, a free AI quota, or Premium-only uploads', () => {

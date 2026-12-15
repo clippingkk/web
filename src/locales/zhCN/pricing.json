@@ -5,7 +5,8 @@
   },
   "eyebrow": "价格",
   "title": "一座随阅读一起生长的书房。",
-  "subtitle": "免费开始，把每一处划线收在一个地方。想要 AI、Webhook 或更长的公开订阅，再升级也不迟。",
+  "subtitle": "免费开始，把每一处划线收在一个地方。想要陪你读书的 AI、Webhook 或更长的公开订阅，再升级也不迟。",
+  "aiLink": "看看高级版的 AI 能为你的划线做什么",
   "badge": {
     "current": "当前方案",
     "recommended": "推荐"
@@ -24,11 +25,16 @@
       "price": "通过 Stripe 付款 · 随时取消",
       "active": "你的账户已开通高级会员。",
       "unavailable": "高级会员暂时无法购买，请稍后再来看看。",
-      "appStore": "你的高级会员通过 App Store 计费，请在那里修改或取消。"
+      "appStore": "你的高级会员通过 App Store 计费，请在那里修改或取消。",
+      "ai": {
+        "title": "陪你读书的 AI",
+        "body": "全书总结、任意一段的解读，还有接下来读什么，引用的都只是你自己的划线。"
+      }
     }
   },
   "features": {
     "label": "包含内容",
+    "alsoIncluded": "还包括",
     "highlights": "无限书摘",
     "books": "不限书籍数量",
     "web": "网页端完整书房",
@@ -36,7 +42,6 @@
     "privacy": "私密书摘与安全存储",
     "rss": "公开 RSS，最近 30 条书摘",
     "rssExtended": "公开 RSS，最近 100 条书摘",
-    "ai": "书摘的 AI 解读",
     "webhooks": "新书摘 Webhook 推送",
     "mcp": "供 AI 助手使用的 MCP",
     "support": "邮件支持",
@@ -49,7 +54,14 @@
     "opening": "正在打开…",
     "unavailable": "暂时无法结账，请再试一次。",
     "failed": "出了点问题，请再试一次。",
-    "appStore": "在 App Store 中管理"
+    "appStore": "在 App Store 中管理",
+    "promotion": "有优惠码？在 Stripe 的付款页面填写即可。"
+  },
+  "ai": {
+    "eyebrow": "高级版 · AI",
+    "title": "陪你读书的 AI",
+    "body": "问一本书，或者只问一段话，得到的回答都由你自己的划线组成。它展示的每一句引文都是你收藏过的，绝不会替作者编造原话。",
+    "footnote": "高级版包含。你不点，它就不会运行。"
   },
   "help": {
     "title": "对方案或付款有疑问？",
