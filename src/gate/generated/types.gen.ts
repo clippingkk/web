@@ -276,6 +276,56 @@ export type CreatedApiKey = {
   secret: string
 }
 
+export type CheckoutStatus = {
+  /**
+   * Amount due today in minor units, after discounts
+   */
+  amount: number
+  /**
+   * Stripe's payment_status: paid, unpaid or no_payment_required
+   */
+  paymentStatus: string
+  currency: string | null
+  /**
+   * Amount before discounts in minor units: the plan's regular price
+   */
+  amountSubtotal: number | null
+  /**
+   * Sum of the discounts in minor units
+   */
+  amountDiscount: number
+  discount: CheckoutDiscount
+  /**
+   * When the subscription renews, so the next payment is due; null until Stripe creates it
+   */
+  currentPeriodEnd: string | null
+}
+
+export type CheckoutDiscount = {
+  /**
+   * The promotion code the customer entered
+   */
+  code: string | null
+  /**
+   * The coupon's name in Stripe
+   */
+  name: string | null
+  percentOff: number | null
+  /**
+   * Minor units, in the session's currency
+   */
+  amountOff: number | null
+  /**
+   * Stripe's coupon duration: once, repeating or forever (Stripe may add more)
+   */
+  duration: string
+  durationInMonths: number | null
+  /**
+   * When the discount stops applying to the subscription; null while it is unknown or forever
+   */
+  endsAt: string | null
+} | null
+
 export type AnalyticsSummary = {
   asOf: string
   timezone: 'UTC'
@@ -2349,6 +2399,10 @@ export type CreateCheckoutSessionData = {
     planKey: string
     successUrl: string
     cancelUrl: string
+    /**
+     * Show Stripe Checkout's promotion code field. Codes are made in the Stripe Dashboard
+     */
+    allowPromotionCodes?: boolean
   }
   headers: {
     'idempotency-key': string
@@ -2991,10 +3045,7 @@ export type GetSubjectCheckoutResponses = {
    * Checkout status
    */
   200: {
-    data: {
-      amount: number
-      paymentStatus: string
-    }
+    data: CheckoutStatus
   }
 }
 
