@@ -62,7 +62,8 @@ function MarketingShell({ children }: MarketingShellProps) {
     <div className="bg-lake-canvas text-lake-fg flex min-h-dvh flex-col">
       <NavbarContainer
         animated={false}
-        className="border-lake-line bg-lake-canvas/85 shadow-none backdrop-blur-sm"
+        // Named so a route change happens under a header that stays put (motion.css).
+        className="border-lake-line bg-lake-canvas/85 shadow-none backdrop-blur-sm [view-transition-name:ck-header]"
         innerClassName="flex h-14 items-center gap-4 py-0 sm:gap-6"
       >
         <Brand href="/" />
