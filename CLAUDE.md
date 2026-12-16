@@ -215,6 +215,14 @@ changes with the query plan. Tests that need a database run on PGlite through `m
 (`src/server/db/__tests__/pglite.ts`, a stand-in for PGroonga); `pgroonga.test.ts` runs against the
 real image when `TEST_DATABASE_URL` is set. See `docs/database.md`.
 
+## Deployment
+
+A release deploys itself to `qcloud-gz` (podman): Node.js CI pushes the image, then calls
+`.github/workflows/docker.yml`, which runs `scripts/deploy.sh <tag>` over SSH (`--dry-run` to check
+by hand). It runs the server's `,run-ck-web` fish alias with the new tag and rolls back when `/probe`
+is not `204`. It never migrates: a release with a migration `ck2` lacks stops before the swap (exit 3)
+until `pnpm db:migrate` is run by hand. See `DEPLOY.md`.
+
 ## Billing and Premium
 
 Gate owns Stripe (checkout, portal, webhook); promotion codes are Stripe's own, typed on Stripe

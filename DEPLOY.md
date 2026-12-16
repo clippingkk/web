@@ -161,3 +161,33 @@ starts processing queued jobs as soon as it boots.
 To roll back, recreate the container from the previous pinned image. Database
 migrations may not be backward-compatible; restore the pre-upgrade backup when
 the older application cannot use the migrated schema.
+
+## ClippingKK's own server
+
+clippingkk.annatarhe.com runs on `qcloud-gz` under podman. Each release deploys
+itself: once Node.js CI has pushed the release's image, it calls the Docker
+Deployment workflow (`.github/workflows/docker.yml`), which runs
+`scripts/deploy.sh <tag>` over SSH. By hand, from a checkout with the tag:
+
+```bash
+scripts/deploy.sh --dry-run v5.19.12 # checks and plan only
+scripts/deploy.sh v5.19.12
+```
+
+The script runs the release through the `,run-ck-web` alias in the server's
+`config.fish`, which holds the run flags and their secrets; it swaps only the
+image tag, then moves the alias to the new version once `/probe` answers `204`.
+It pulls first, stops the old container (it keeps it, stopped) and, when the new
+one is not healthy, starts the old one again. Redeploy an older tag the same
+way to roll back, or run the workflow from the Actions tab.
+
+Migrations stay manual. When the release brings a migration that `ck2` has not
+applied, the script exits `3` before pulling or stopping anything, and the
+running version keeps serving. Back up `ck2` (`pg_dump -Fc`), run
+`pnpm db:migrate` from the release's checkout over an SSH tunnel to the
+server's PostgreSQL, then re-run the failed job.
+
+CI connects with its own key, marked `restrict` in `authorized_keys`, through
+the `DEPLOY_SSH_KEY`, `DEPLOY_SSH_HOST` and `DEPLOY_SSH_KNOWN_HOSTS` secrets.
+The repository is public, and so are its Actions logs, so the script never
+prints container logs there; read them on the server with `podman logs`.
