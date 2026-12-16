@@ -38,7 +38,7 @@ export function errorJson(error: unknown) {
     status,
     msg: message,
     error: message,
-    ...(error instanceof ApiError ? { code: error.code } : {}),
+    ...(error instanceof ApiError ? { ...error.extra, code: error.code } : {}),
   }
   return Response.json(payload, { status })
 }

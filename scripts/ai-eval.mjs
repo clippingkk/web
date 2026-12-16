@@ -2,17 +2,25 @@
  * Runs the AI prompts against the real model with public-domain text, so a
  * prompt edit can be judged by reading what it writes. This costs a few cents.
  *
- *   OPENAI_API_KEY=… OPENAI_MODEL=gpt-5-mini pnpm ai:eval
- *   OPENAI_API_KEY=… OPENAI_MODEL=gpt-5-mini pnpm ai:eval book-zh,recs-en
+ *   ANTHROPIC_API_KEY=… pnpm ai:eval
+ *   ANTHROPIC_API_KEY=… AI_CHAT_MODEL=claude-sonnet-5-5 pnpm ai:eval book-zh,recs-en
+ *
+ * It calls the model with the server's own settings (src/server/ai/call-settings.ts).
  */
-import { chat } from '@tanstack/ai'
-import { createOpenaiChat, OPENAI_CHAT_MODELS } from '@tanstack/ai-openai'
+import { createAnthropic } from '@ai-sdk/anthropic'
+import { Output, streamText } from 'ai'
 
 import {
   bookSummarySchema,
   passageNoteSchema,
   recommendationsSchema,
 } from '../src/lib/ai/schemas.ts'
+import {
+  anthropicOptions,
+  GENERATION_TIMEOUT_MS,
+  MAX_OUTPUT_TOKENS,
+  modelInput,
+} from '../src/server/ai/call-settings.ts'
 import {
   bookSummaryPrompt,
   passageNotePrompt,
@@ -118,13 +126,12 @@ const cases = {
   ],
 }
 
-const { OPENAI_API_KEY: apiKey, OPENAI_MODEL: configured } = process.env
-const model = OPENAI_CHAT_MODELS.find((item) => item === configured)
-if (!apiKey || !model) {
-  console.error('Set OPENAI_API_KEY and a supported OPENAI_MODEL.')
+const { ANTHROPIC_API_KEY: apiKey, AI_CHAT_MODEL: configured } = process.env
+if (!apiKey) {
+  console.error('Set ANTHROPIC_API_KEY (and AI_CHAT_MODEL for another model).')
   process.exit(1)
 }
-const adapter = createOpenaiChat(model, apiKey, { timeout: 120_000 })
+const model = createAnthropic({ apiKey })(configured || 'claude-sonnet-5-5')
 
 const only = process.argv[2]?.split(',')
 const names = Object.keys(cases).filter((name) => !only || only.includes(name))
@@ -135,25 +142,31 @@ async function run(name) {
   let firstWord = 0
   let object
   let failure = ''
-  for await (const chunk of chat({
-    adapter,
-    systemPrompts: prompt.system,
-    messages: [{ role: 'user', content: JSON.stringify(prompt.data) }],
-    threadId: `eval-${name}`,
-    outputSchema: schema,
-    stream: true,
-    reasoning: { level: 'low', summary: false },
-    modelOptions: { store: false, max_output_tokens: 8_000 },
-  })) {
-    if (chunk.type === 'TEXT_MESSAGE_CONTENT' && !firstWord)
+  let usage
+  const result = streamText({
+    model,
+    ...modelInput(prompt),
+    output: Output.object({ schema }),
+    maxOutputTokens: MAX_OUTPUT_TOKENS,
+    abortSignal: AbortSignal.timeout(GENERATION_TIMEOUT_MS),
+    providerOptions: { anthropic: anthropicOptions },
+    onError: () => {},
+  })
+  for await (const part of result.fullStream) {
+    if (part.type === 'text-delta' && !firstWord)
       firstWord = performance.now() - started
-    if (chunk.type === 'CUSTOM' && chunk.name === 'structured-output.complete')
-      object = chunk.value.object
-    if (chunk.type === 'RUN_ERROR') failure = `${chunk.code}: ${chunk.message}`
+    if (part.type === 'error')
+      failure = String(part.error?.message ?? part.error)
+    if (part.type === 'finish') usage = part.totalUsage
   }
+  if (!failure)
+    object = await result.output.catch((error) => {
+      failure = `invalid output: ${error.message}`
+    })
   const seconds = (ms) => `${(ms / 1000).toFixed(1)}s`
   console.log(
-    `\n=== ${name}: first word ${seconds(firstWord)}, done ${seconds(performance.now() - started)}`
+    `\n=== ${name}: first word ${seconds(firstWord)}, done ${seconds(performance.now() - started)}, ` +
+      `${usage?.inputTokens ?? 0} in / ${usage?.outputTokens ?? 0} out tokens`
   )
   console.log(failure || JSON.stringify(object, null, 2))
 }

@@ -9,7 +9,7 @@ Premium has two payment sources and one source of truth.
 
 Gate resolves both into one `premiumEndAt` per Gate subject: the latest end date across the Stripe plan and any unexpired `premium: true` grants. ClippingKK reads only that value (`src/server/billing/premium.ts`):
 
-- **`isPremium(userId)`** decides access for the AI routes, `aiEnhanceComment`, `personalityByAI`, `aiSummary`, webhooks, checkout and the payment status page. It throws a 503 when Gate can't answer, so an outage never looks like "Free".
+- **`isPremium(userId)`** decides access for webhooks, checkout and the payment status page, and (through `premiumEndAt`) which AI credit plan a reader's month gets. The AI features themselves need credits, not Premium (`docs/ai-chat.md`). It throws a 503 when Gate can't answer, so an outage never looks like "Free".
 - **`userPremiumEndAt`** (`premium-loader.ts`) feeds badges and the GraphQL `premiumEndAt` field. It shows Free during an outage and logs `billing: Premium display state unavailable`. RSS and MCP also fall back to Free rather than failing.
 
 ClippingKK holds no Stripe keys. The legacy `/api/v2/stripe/webhooks` and `/api/v2/payment-sheet` endpoints answer 410.
@@ -122,7 +122,7 @@ APPLE_IAP_ALLOW_SANDBOX=1
 2. Test the web purchase:
    1. Buy with a Stripe test card.
    2. `/payment/success` turns Premium on once Gate has processed `customer.subscription.created`.
-   3. The Premium badge and the AI features unlock together.
+   3. The Premium badge turns on and the AI credits move to the Premium allowance.
 3. Test the App Store purchase:
    1. Buy in TestFlight (sandbox).
    2. The app unlocks immediately.

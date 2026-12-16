@@ -14,7 +14,9 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly status = 400,
-    code?: string
+    code?: string,
+    /** Extra fields for the REST error body, beside `code`. */
+    readonly extra?: Record<string, unknown>
   ) {
     super(message)
     this.name = 'ApiError'

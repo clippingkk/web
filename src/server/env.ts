@@ -71,8 +71,16 @@ const envSchema = z.object({
   APPLE_IAP_ALLOW_XCODE: z.enum(['0', '1']).default('0'),
   WENQU_ENDPOINT: z.string().url().default('https://wenqu.annatarhe.cn/api/v1'),
   WENQU_TOKEN: z.string().optional(),
-  OPENAI_API_KEY: z.string().optional(),
-  OPENAI_MODEL: z.string().optional(),
+  // AI chat, the reading features and credits (docs/ai.md, docs/ai-chat.md).
+  // Auto, the chat picker's only choice, and the reading features run on
+  // AI_CHAT_MODEL; titles come from the cheaper AI_TITLE_MODEL.
+  ANTHROPIC_API_KEY: z.string().optional(),
+  AI_CHAT_MODEL: z.string().min(1).default('claude-sonnet-5-5'),
+  AI_TITLE_MODEL: z.string().min(1).default('claude-haiku-5-5'),
+  AI_CREDITS_FREE: z.coerce.number().int().min(0).default(30),
+  AI_CREDITS_PREMIUM: z.coerce.number().int().min(0).default(500),
+  // `whsec_…` of the Gate webhook endpoint that forwards paid Stripe invoices.
+  GATE_WEBHOOK_SECRET: z.string().optional(),
   MORALIS_KEY: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
   // Signing secret of the Resend `email.received` webhook (see docs/email-import.md).

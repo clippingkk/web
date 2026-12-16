@@ -19,19 +19,27 @@ import {
   SimpleSpanProcessor,
 } from '@opentelemetry/sdk-trace-base'
 
-import { fakeAdapter, providerError, reply } from './fake-ai-adapter'
+import { fakeModel, providerError, reply } from './fake-ai-model'
 
 const state = vi.hoisted(() => ({
   phase: 0,
   cache: new Map<string, unknown>(),
-  createAdapter: vi.fn(),
+  model: undefined as unknown,
 }))
 vi.mock('../env', () => ({
-  getServerEnv: () => ({ OPENAI_API_KEY: 'test', OPENAI_MODEL: 'test-model' }),
+  getServerEnv: () => ({
+    ANTHROPIC_API_KEY: 'test',
+    AI_CHAT_MODEL: 'claude-sonnet-5-5',
+  }),
 }))
-vi.mock('@tanstack/ai-openai', () => ({
-  OPENAI_CHAT_MODELS: ['test-model'],
-  createOpenaiChat: state.createAdapter,
+vi.mock('@ai-sdk/anthropic', () => ({
+  createAnthropic: () => () => state.model,
+}))
+vi.mock('../ai/credits', async (original) => ({
+  ...(await original<typeof import('../ai/credits')>()),
+  holdCredits: async () => ({ usageId: 1 }),
+  settleCredits: async () => ({ costMicros: 0, credits: 0, remaining: 30 }),
+  releaseHold: async () => {},
 }))
 vi.mock('@/services/wenqu', async (original) => ({
   ...(await original<typeof import('@/services/wenqu')>()),
@@ -123,19 +131,21 @@ test('generation exports real OTLP spans, metrics, and correlated logs without r
   logs.setGlobalLoggerProvider(logging)
   try {
     const { streamBookSummary } = await import('../ai/book-summary')
+    const { paidRun } = await import('../ai/charge')
     const { generateAIText } = await import('../ai/generate')
     const { readingPortraitPrompt } = await import('../ai/prompts')
     let script = reply('hello')
-    state.createAdapter.mockImplementation(
-      () => fakeAdapter(() => script).adapter
-    )
+    state.model = fakeModel(() => script).model
     await expect(
-      generateAIText({
-        useCase: 'reading_portrait',
-        prompt: readingPortraitPrompt('English', [
-          'private smoke-test passage',
-        ]),
-      })
+      paidRun('reading_portrait', { userId: 7 }, (charge) =>
+        generateAIText({
+          useCase: 'reading_portrait',
+          prompt: readingPortraitPrompt('English', [
+            'private smoke-test passage',
+          ]),
+          charge,
+        })
+      )
     ).resolves.toBe('hello')
 
     script = reply(SUMMARY)
@@ -180,7 +190,8 @@ test('generation exports real OTLP spans, metrics, and correlated logs without r
     expect(logBody).toContain('AI result finished')
     // An expired key must be findable in the logs, without the provider's text.
     expect(logBody).toContain('AI provider returned an error')
-    expect(logBody).toContain('invalid_api_key')
+    expect(logBody).toContain('authentication_error')
+    expect(traces).toContain('anthropic')
 
     const spans = (received['/v1/traces'] ?? []).flatMap(
       (body) =>
@@ -214,6 +225,7 @@ test('generation exports real OTLP spans, metrics, and correlated logs without r
     expect(exported).not.toContain('private smoke-test passage')
     expect(exported).not.toContain('private highlight text that must not leak')
     expect(exported).not.toContain('private model reply that must not leak')
+    expect(exported).not.toContain('PRIVATE-REASONING')
     expect(exported).not.toContain('private provider error text')
   } finally {
     await Promise.all([

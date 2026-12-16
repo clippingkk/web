@@ -7,7 +7,6 @@ import { Sparkles } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import AIErrorNotice from '@/components/ai/ai-error-notice'
-import AIPremiumPrompt from '@/components/ai/ai-premium-prompt'
 import AIResultActions from '@/components/ai/ai-result-actions'
 import { useAIObject } from '@/hooks/use-ai-object'
 import { useTranslation } from '@/i18n/client'
@@ -50,27 +49,14 @@ function RecommendButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-function FreeRecommendations() {
-  const { t } = useTranslation(undefined, 'ai')
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <RecommendButton onClick={() => setOpen(true)} />
-      <Sheet
-        isOpen={open}
-        onClose={() => setOpen(false)}
-        title={t('recommendations.premiumTitle')}
-        width={SHEET_WIDTH}
-      >
-        <AIPremiumPrompt
-          description={t('recommendations.premiumDescription')}
-        />
-      </Sheet>
-    </>
-  )
+type AIBookRecommendationButtonProps = {
+  owner: SlugSource
 }
 
-function PremiumRecommendations({ owner }: { owner: SlugSource }) {
+/** Recommendations from the reader's shelf, paid from their credits. */
+function AIBookRecommendationButton({
+  owner,
+}: AIBookRecommendationButtonProps) {
   const { t } = useTranslation(undefined, 'ai')
   const [open, setOpen] = useState(false)
   const ai = useAIObject<typeof recommendationsSchema, RecommendationsContext>({
@@ -172,19 +158,6 @@ function PremiumRecommendations({ owner }: { owner: SlugSource }) {
         </div>
       </Sheet>
     </>
-  )
-}
-
-type AIBookRecommendationButtonProps = {
-  owner: SlugSource
-  isPremium: boolean
-}
-
-function AIBookRecommendationButton(props: AIBookRecommendationButtonProps) {
-  return props.isPremium ? (
-    <PremiumRecommendations owner={props.owner} />
-  ) : (
-    <FreeRecommendations />
   )
 }
 

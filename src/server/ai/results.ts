@@ -6,12 +6,13 @@ import type { z } from 'zod'
 import { AI_CONTEXT_EVENT } from '@/lib/ai/schemas'
 
 import { cacheGet, cacheSet } from '../redis'
+import { holdRun, paidRun, type Billing, type PaidRun } from './charge'
+import { CreditsExhaustedError } from './credits'
 import {
   generateAIObject,
   generationFailure,
   streamAIObject,
   type AIUseCase,
-  type GenerationRequest,
 } from './generate'
 import type { BuiltPrompt } from './prompts'
 import { logResultWarning, resultTelemetry } from './telemetry'
@@ -136,16 +137,28 @@ export type ResultTask<TSchema extends z.ZodType, TContext> = {
   }>
   /** Span attributes. Never a reader's text. */
   attributes?: Record<string, string | number>
+  /** Who pays when the model runs. A replay is free. */
+  billing: Billing
   signal: AbortSignal
 }
 
-/** Replays the stored result for this input, or streams and stores a new one. */
+function failedOutcome(error: unknown, signal: AbortSignal) {
+  if (error instanceof CreditsExhaustedError) return 'no_credits' as const
+  return signal.aborted ? ('cancelled' as const) : ('error' as const)
+}
+
+/**
+ * Replays the stored result for this input, or streams and stores a new one.
+ * Credits are held before the first event, so a reader without any gets a 402
+ * from the route, and settled however the stream ends.
+ */
 export async function* resultStream<TSchema extends z.ZodType, TContext>(
   task: ResultTask<TSchema, TContext>,
   run: { threadId: string; runId: string }
 ): AsyncGenerator<StreamChunk> {
   const { useCase, key, schema, fingerprint, force, signal } = task
   using telemetry = resultTelemetry(useCase, task.attributes)
+  let charge: PaidRun | undefined
   try {
     const stored = await readStored<TSchema, TContext>(useCase, key, schema)
     if (!force && stored?.fingerprint === fingerprint) {
@@ -155,10 +168,14 @@ export async function* resultStream<TSchema extends z.ZodType, TContext>(
       return
     }
     telemetry.cache = force ? 'bypass' : 'miss'
+    charge = await holdRun(useCase, task.billing)
+    yield { type: EventType.RUN_STARTED, ...run, timestamp: Date.now() }
     const { prompt, context } = await task.prepare(stored?.object ?? null)
+    yield contextEvent(context)
     let failed = false
+    let completed = false
     for await (const chunk of streamAIObject(
-      { useCase, prompt, signal, run, parent: telemetry.parent },
+      { useCase, prompt, charge, signal, run, parent: telemetry.parent },
       schema
     )) {
       if (chunk.type === EventType.RUN_ERROR) failed = true
@@ -166,16 +183,18 @@ export async function* resultStream<TSchema extends z.ZodType, TContext>(
         chunk.type === EventType.CUSTOM &&
         chunk.name === 'structured-output.complete'
       ) {
+        completed = true
         const { object } = chunk.value as { object: z.infer<TSchema> }
         await writeStored(useCase, key, fingerprint, { object, context })
       }
       yield chunk
-      if (chunk.type === EventType.RUN_STARTED) yield contextEvent(context)
     }
-    telemetry.outcome = failed ? 'error' : 'generated'
+    telemetry.outcome = completed ? 'generated' : failed ? 'error' : 'cancelled'
   } catch (error) {
-    telemetry.outcome = signal.aborted ? 'cancelled' : 'error'
+    telemetry.outcome = failedOutcome(error, signal)
     throw generationFailure(useCase, error)
+  } finally {
+    await charge?.settle()
   }
 }
 
@@ -193,19 +212,19 @@ export async function resultObject<TSchema extends z.ZodType, TContext>(
       return { object: stored.object, context: stored.context }
     }
     telemetry.cache = force ? 'bypass' : 'miss'
-    const { prompt, context } = await task.prepare(stored?.object ?? null)
-    const request: GenerationRequest = {
-      useCase,
-      prompt,
-      signal,
-      parent: telemetry.parent,
-    }
-    const object = await generateAIObject(request, schema)
-    await writeStored(useCase, key, fingerprint, { object, context })
+    const result = await paidRun(useCase, task.billing, async (charge) => {
+      const { prompt, context } = await task.prepare(stored?.object ?? null)
+      const object = await generateAIObject(
+        { useCase, prompt, charge, signal, parent: telemetry.parent },
+        schema
+      )
+      return { object, context }
+    })
+    await writeStored(useCase, key, fingerprint, result)
     telemetry.outcome = 'generated'
-    return { object, context }
+    return result
   } catch (error) {
-    telemetry.outcome = signal.aborted ? 'cancelled' : 'error'
+    telemetry.outcome = failedOutcome(error, signal)
     throw generationFailure(useCase, error)
   }
 }

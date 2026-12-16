@@ -17,7 +17,9 @@ import {
 
 import { DOMAIN_PATTERN } from '@/utils/profile.utils'
 
-import { requirePremium, aiClipping } from '../ai/access'
+import { aiClipping, requirePremium, requireReader } from '../ai/access'
+import { paidRun } from '../ai/charge'
+import { CreditsExhaustedError } from '../ai/credits'
 import { generateAIText } from '../ai/generate'
 import { outputLanguage } from '../ai/language'
 import { passageNoteText } from '../ai/passage-note'
@@ -1302,25 +1304,28 @@ export const resolvers: Record<string, Record<string, any>> = {
       args: Args,
       context: GraphQLContext
     ) => {
-      await requirePremium(context.userId)
+      await requireReader(context.userId)
       const style = commentStyles[args.promptId]
       if (!style) throw new ApiError('prompt not found')
       const clipping = args.clippingId
         ? await aiClipping(args.clippingId, context.userId)
         : undefined
-      const content = await generateAIText({
-        useCase: 'comment_rewrite',
-        prompt: commentRewritePrompt(
-          outputLanguage(context.language).name,
-          style,
-          {
-            comment: args.content,
-            book: args.bookName ?? clipping?.title ?? '',
-            passage: clipping?.content ?? '',
-          }
-        ),
-        signal: context.request.signal,
-      })
+      const book: string = args.bookName ?? clipping?.title ?? ''
+      const content = await paidRun(
+        'comment_rewrite',
+        { userId: context.userId, title: book },
+        (charge) =>
+          generateAIText({
+            useCase: 'comment_rewrite',
+            prompt: commentRewritePrompt(
+              outputLanguage(context.language).name,
+              style,
+              { comment: args.content, book, passage: clipping?.content ?? '' }
+            ),
+            charge,
+            signal: context.request.signal,
+          })
+      )
       return { content }
     },
     createNoun: async (_: unknown, args: Args, context: GraphQLContext) => {
@@ -1607,7 +1612,7 @@ export const resolvers: Record<string, Record<string, any>> = {
       return { count: edges.length, edges }
     },
     personalityByAI: async (user: User, _: Args, context: GraphQLContext) => {
-      await requirePremium(context.userId)
+      await requireReader(context.userId)
       const recent = await db()
         .select({ content: clippings.content })
         .from(clippings)
@@ -1622,15 +1627,23 @@ export const resolvers: Record<string, Record<string, any>> = {
         .limit(30)
       if (!recent.length) return ''
       try {
-        return await generateAIText({
-          useCase: 'reading_portrait',
-          prompt: readingPortraitPrompt(
-            outputLanguage(context.language).name,
-            recent.map((row) => row.content)
-          ),
-          signal: context.request.signal,
-        })
-      } catch {
+        // The viewer asked, so the viewer's credits pay.
+        return await paidRun(
+          'reading_portrait',
+          { userId: context.userId, title: user.name },
+          (charge) =>
+            generateAIText({
+              useCase: 'reading_portrait',
+              prompt: readingPortraitPrompt(
+                outputLanguage(context.language).name,
+                recent.map((row) => row.content)
+              ),
+              charge,
+              signal: context.request.signal,
+            })
+        )
+      } catch (error) {
+        if (error instanceof CreditsExhaustedError) throw error
         return ''
       }
     },
@@ -1818,7 +1831,7 @@ export const resolvers: Record<string, Record<string, any>> = {
       }
     },
     aiSummary: async (clipping: Clipping, _: Args, context: GraphQLContext) => {
-      await requirePremium(context.userId)
+      await requireReader(context.userId)
       await aiClipping(clipping.id, context.userId)
       try {
         return await passageNoteText(
@@ -1827,7 +1840,8 @@ export const resolvers: Record<string, Record<string, any>> = {
           context.language,
           context.request.signal
         )
-      } catch {
+      } catch (error) {
+        if (error instanceof CreditsExhaustedError) throw error
         return ''
       }
     },

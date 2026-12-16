@@ -7,7 +7,6 @@ import Link from 'next/link'
 import { useState } from 'react'
 
 import AIErrorNotice from '@/components/ai/ai-error-notice'
-import AIPremiumPrompt from '@/components/ai/ai-premium-prompt'
 import AIResultActions from '@/components/ai/ai-result-actions'
 import { useAIObject, type AIResult } from '@/hooks/use-ai-object'
 import { useTranslation } from '@/i18n/client'
@@ -25,8 +24,6 @@ type BookAiSummaryProps = {
   title: string
   /** Whose highlights these are, for links back to them. */
   owner: SlugSource
-  /** Visitors never see this card. Free readers get the Premium upsell. */
-  access: 'free' | 'premium'
   /** A stored summary for these highlights. Showing it does not call the model. */
   initial: AIResult<BookSummary, BookSummaryContext> | null
 }
@@ -38,7 +35,7 @@ function themeColumns(count: number) {
   return 'md:grid-cols-2'
 }
 
-function PremiumSummary(props: Omit<BookAiSummaryProps, 'access'>) {
+function SummaryBody(props: BookAiSummaryProps) {
   const { bookId, title, owner, initial } = props
   const { t } = useTranslation(undefined, 'ai')
   const ai = useAIObject<typeof bookSummarySchema, BookSummaryContext>({
@@ -185,7 +182,6 @@ function PremiumSummary(props: Omit<BookAiSummaryProps, 'access'>) {
 }
 
 function BookAiSummary(props: BookAiSummaryProps) {
-  const { access, ...summary } = props
   const { t } = useTranslation(undefined, 'ai')
   const [open, setOpen] = useState(true)
 
@@ -201,9 +197,7 @@ function BookAiSummary(props: BookAiSummaryProps) {
             className="text-lake-accent-text size-4"
             aria-hidden="true"
           />
-          {access === 'premium'
-            ? t('bookSummary.title')
-            : t('bookSummary.premiumTitle')}
+          {t('bookSummary.title')}
         </span>
         <ChevronDown
           className="text-lake-fg-subtle size-4 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
@@ -211,11 +205,7 @@ function BookAiSummary(props: BookAiSummaryProps) {
         />
       </summary>
       <div className="px-5 pb-5 md:px-7 md:pb-6">
-        {access === 'free' ? (
-          <AIPremiumPrompt description={t('bookSummary.premiumDescription')} />
-        ) : (
-          <PremiumSummary {...summary} />
-        )}
+        <SummaryBody {...props} />
       </div>
     </details>
   )

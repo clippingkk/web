@@ -49,6 +49,7 @@ function passageTask(
     fingerprint: fingerprintFor(clipping.content),
     force,
     signal,
+    billing: { userId, title: shortBookTitle(clipping.title) },
     attributes: { 'user.id': userId, 'clipping.id': clipping.id },
     prepare: async () => {
       const book = isValidDoubanId(clipping.bookId)

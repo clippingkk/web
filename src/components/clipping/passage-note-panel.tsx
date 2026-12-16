@@ -6,7 +6,6 @@ import { Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import AIErrorNotice from '@/components/ai/ai-error-notice'
-import AIPremiumPrompt from '@/components/ai/ai-premium-prompt'
 import AIResultActions from '@/components/ai/ai-result-actions'
 import { useAIObject, type AIResult } from '@/hooks/use-ai-object'
 import { useTranslation } from '@/i18n/client'
@@ -17,8 +16,8 @@ import { cn } from '@/lib/utils'
 
 type PassageNotePanelProps = {
   clippingId: number
-  /** Signed-out readers see nothing; free readers see the Premium upsell. */
-  access: 'anonymous' | 'free' | 'premium'
+  /** Signed-out readers see nothing. Notes are paid from the reader's credits. */
+  signedIn: boolean
   /** A stored note for this passage. Showing it does not call the model. */
   initial: AIResult<PassageNote, null> | null
 }
@@ -38,10 +37,10 @@ function NoteSection({
   )
 }
 
-function PremiumNote({
+function NoteBody({
   clippingId,
   initial,
-}: Omit<PassageNotePanelProps, 'access'>) {
+}: Omit<PassageNotePanelProps, 'signedIn'>) {
   const { t } = useTranslation(undefined, 'ai')
   const ai = useAIObject<typeof passageNoteSchema>({
     kind: 'passage',
@@ -145,9 +144,9 @@ function PremiumNote({
   )
 }
 
-function PassageNotePanel({ access, ...note }: PassageNotePanelProps) {
+function PassageNotePanel({ signedIn, ...note }: PassageNotePanelProps) {
   const { t } = useTranslation(undefined, 'ai')
-  if (access === 'anonymous') return null
+  if (!signedIn) return null
 
   return (
     <section
@@ -159,15 +158,9 @@ function PassageNotePanel({ access, ...note }: PassageNotePanelProps) {
         className="type-eyebrow inline-flex items-center gap-2"
       >
         <Sparkles className="text-lake-accent-text size-4" aria-hidden="true" />
-        {access === 'premium'
-          ? t('passageNote.title')
-          : t('passageNote.premiumTitle')}
+        {t('passageNote.title')}
       </h2>
-      {access === 'free' ? (
-        <AIPremiumPrompt description={t('passageNote.premiumDescription')} />
-      ) : (
-        <PremiumNote {...note} />
-      )}
+      <NoteBody {...note} />
     </section>
   )
 }

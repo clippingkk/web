@@ -5,10 +5,12 @@
     "openLibrary": "Open library",
     "nav": {
       "label": "Main",
+      "ask": "Ask",
       "library": "Library",
       "square": "Square",
       "upload": "Import",
-      "me": "Me"
+      "me": "Me",
+      "about": "About"
     },
     "search": {
       "open": "Search"

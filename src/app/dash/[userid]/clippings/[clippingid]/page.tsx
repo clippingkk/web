@@ -90,9 +90,8 @@ async function ClippingPage(props: PageProps) {
     clipping.prevClipping,
     clipping.nextClipping
   )
-  const access = !viewer ? 'anonymous' : viewer.isPremium ? 'premium' : 'free'
   const initialNote =
-    viewer?.isPremium && clipping.content
+    viewer && clipping.content
       ? await cachedPassageNote(
           viewer.id,
           { id: clipping.id, content: clipping.content },
@@ -237,7 +236,7 @@ async function ClippingPage(props: PageProps) {
           ) : null}
           <PassageNotePanel
             clippingId={clipping.id}
-            access={access}
+            signedIn={!!viewer}
             initial={initialNote}
           />
         </aside>

@@ -135,7 +135,7 @@ function CommentComposer(props: CommentComposerProps) {
             {t('comments.markdownTip')}
           </p>
           <div className="flex items-center gap-2">
-            {viewer.isPremium && ready ? (
+            {ready ? (
               <AICommentEnhancer
                 bookName={bookTitle ?? undefined}
                 clippingId={

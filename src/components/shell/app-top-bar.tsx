@@ -8,7 +8,7 @@ import { useTranslation } from '@/i18n/client'
 import { dashHref } from '@/utils/profile.utils'
 
 import Brand from './brand'
-import { PRIMARY_NAV_ITEMS } from './nav-items'
+import { navHref, PRIMARY_NAV_ITEMS } from './nav-items'
 import SearchTrigger from './search-trigger'
 import SignInButton from './sign-in-button'
 import type { ShellViewer } from './types'
@@ -41,8 +41,8 @@ function AppTopBar({ viewer }: AppTopBarProps) {
               key: item.key,
               label: t(`shell.nav.${item.key}`),
               icon: <Icon className="size-4" aria-hidden="true" />,
-              active: isActive(item.segment),
-              render: <Link href={dashHref(viewer.slug, item.segment)} />,
+              active: item.segment ? isActive(item.segment) : false,
+              render: <Link href={navHref(item, viewer.slug)} />,
             }
           })}
         />

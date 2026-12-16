@@ -80,7 +80,6 @@ afterEach(() => {
 })
 
 function renderSummary(
-  access: 'free' | 'premium',
   state: Record<string, unknown> = idle,
   initial: Parameters<typeof BookAiSummary>[0]['initial'] = null
 ) {
@@ -90,21 +89,27 @@ function renderSummary(
       bookId="42"
       title="Walden"
       owner="reader"
-      access={access}
       initial={initial}
     />
   )
 }
 
-it('offers a free reader Premium and never loads the hook', () => {
-  renderSummary('free')
-  expect(screen.getByText(ai.bookSummary.premiumDescription)).toBeTruthy()
-  expect(screen.getByRole('link', { name: /See Premium/ })).toBeTruthy()
-  expect(hook.options).not.toHaveBeenCalled()
+it('says when credits run out, with no retry that could not work', () => {
+  renderSummary({
+    ...idle,
+    error: Object.assign(new Error('Out of credits'), {
+      code: 'CREDITS_EXHAUSTED',
+      plan: 'free',
+      resetsAt: null,
+    }),
+  })
+  expect(screen.getByText('credits.outFreeTitle')).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'credits.seePremium' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: ai.actions.retry })).toBeNull()
 })
 
 it('starts with one clear action that does not call the model on its own', () => {
-  renderSummary('premium')
+  renderSummary()
   expect(screen.getByText(ai.bookSummary.description)).toBeTruthy()
   expect(hook.generate).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: ai.bookSummary.generate }))
@@ -112,13 +117,13 @@ it('starts with one clear action that does not call the model on its own', () =>
 })
 
 it('shows progress before the first word', () => {
-  renderSummary('premium', { ...idle, isLoading: true })
+  renderSummary({ ...idle, isLoading: true })
   expect(screen.getByText(ai.bookSummary.working)).toBeTruthy()
   expect(screen.getByRole('button', { name: ai.actions.stop })).toBeTruthy()
 })
 
 it('renders the fields that have arrived while the rest are still coming', () => {
-  renderSummary('premium', {
+  renderSummary({
     ...idle,
     isLoading: true,
     context: CONTEXT,
@@ -133,11 +138,7 @@ it('renders the fields that have arrived while the rest are still coming', () =>
 
 it('shows a stored summary with real, linked highlights and its source', () => {
   const stored = { object: SUMMARY, context: CONTEXT }
-  renderSummary(
-    'premium',
-    { ...idle, result: stored, context: CONTEXT },
-    stored
-  )
+  renderSummary({ ...idle, result: stored, context: CONTEXT }, stored)
   expect(hook.generate).not.toHaveBeenCalled()
   expect(hook.options).toHaveBeenCalledWith(
     expect.objectContaining({ initial: stored })
@@ -158,11 +159,7 @@ it('copying and asking again are one click once it has finished', () => {
   const writeText = vi.fn().mockResolvedValue(undefined)
   vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } })
   const stored = { object: SUMMARY, context: CONTEXT }
-  renderSummary(
-    'premium',
-    { ...idle, result: stored, context: CONTEXT },
-    stored
-  )
+  renderSummary({ ...idle, result: stored, context: CONTEXT }, stored)
 
   fireEvent.click(screen.getByRole('button', { name: ai.actions.copy }))
   expect(writeText.mock.calls[0][0]).toContain('# Walden')
@@ -176,7 +173,6 @@ it('copying and asking again are one click once it has finished', () => {
 it('a failure keeps the old summary and offers a way forward', () => {
   const stored = { object: SUMMARY, context: CONTEXT }
   renderSummary(
-    'premium',
     {
       ...idle,
       result: stored,
@@ -195,7 +191,7 @@ it('a failure keeps the old summary and offers a way forward', () => {
 })
 
 it('names a known error in the reader’s language', () => {
-  renderSummary('premium', {
+  renderSummary({
     ...idle,
     error: Object.assign(new Error('x'), { code: 'AI_UNAVAILABLE' }),
   })

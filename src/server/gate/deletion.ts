@@ -174,6 +174,14 @@ export async function processPendingDeletions() {
       .delete(tables.appleSubscriptions)
       .where(eq(tables.appleSubscriptions.userId, uid))
     await tx.delete(tables.mcpTokens).where(eq(tables.mcpTokens.userId, uid))
+    await tx.delete(tables.aiUsage).where(eq(tables.aiUsage.userId, uid))
+    await tx
+      .delete(tables.aiCreditPeriods)
+      .where(eq(tables.aiCreditPeriods.userId, uid))
+    // Messages go with their conversations (ON DELETE CASCADE).
+    await tx
+      .delete(tables.aiConversations)
+      .where(eq(tables.aiConversations.userId, uid))
     await tx.delete(tables.users).where(eq(tables.users.id, uid))
     await tx
       .update(tables.accountDeletions)

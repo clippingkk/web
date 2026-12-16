@@ -6,6 +6,7 @@
 export const NAMESPACES = [
   'ai',
   'auth',
+  'chat',
   'common',
   'error',
   'import',

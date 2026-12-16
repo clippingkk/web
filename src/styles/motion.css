@@ -107,6 +107,42 @@
   animation: ck-caret 1s steps(1) infinite;
 }
 
+/* A card taking another's place in the showcase: the new one rises in, the old one lifts away. */
+@keyframes ck-swap-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.98;
+  }
+}
+
+@keyframes ck-swap-out {
+  to {
+    opacity: 0;
+    translate: 0 -10px;
+    scale: 0.98;
+  }
+}
+
+@keyframes ck-shimmer {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@utility motion-swap-in {
+  animation: ck-swap-in 560ms var(--ck-ease-out) both;
+}
+
+@utility motion-swap-out {
+  animation: ck-swap-out 420ms var(--ck-ease-soft) both;
+}
+
+/* Work in progress: a tool running, a card being drawn. */
+@utility motion-shimmer {
+  animation: ck-shimmer 1.6s ease-in-out infinite;
+}
+
 /* --- View transitions ---------------------------------------------------- */
 
 ::view-transition-group(*) {
@@ -144,8 +180,14 @@
   .motion-rise,
   .motion-pop,
   .marker-sweep,
-  .motion-draw {
+  .motion-draw,
+  .motion-swap-in,
+  .motion-shimmer {
     animation: none;
+  }
+
+  .motion-swap-out {
+    display: none;
   }
 
   .motion-draw {

@@ -75,7 +75,7 @@ async function BookPage(props: PageProps) {
   const bookTitle = book?.title ?? fallbackTitle
   const commentsCount = comments.bookComments.count
   const initialSummary =
-    isOwner && viewer?.isPremium && Number.isInteger(bookId)
+    isOwner && viewer && Number.isInteger(bookId)
       ? await cachedBookSummary(viewer.id, String(bookId))
       : null
 
@@ -102,7 +102,6 @@ async function BookPage(props: PageProps) {
           bookId={String(bookId)}
           title={bookTitle}
           owner={pathUser}
-          access={viewer.isPremium ? 'premium' : 'free'}
           initial={initialSummary}
         />
       ) : null}

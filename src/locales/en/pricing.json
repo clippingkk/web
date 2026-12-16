@@ -1,12 +1,12 @@
 {
   "meta": {
     "title": "Pricing",
-    "description": "ClippingKK is free for everyday reading, with unlimited highlights. Premium adds AI, webhooks and a longer RSS feed."
+    "description": "ClippingKK is free for everyday reading, with unlimited highlights and ClippingKK AI. Premium adds more AI credits, webhooks and a longer RSS feed."
   },
   "eyebrow": "Pricing",
   "title": "A library that grows with your reading.",
-  "subtitle": "Start free and keep every highlight in one place. Upgrade for AI that reads with you, webhooks and a longer public feed.",
-  "aiLink": "See what Premium's AI does with your highlights",
+  "subtitle": "Start free and keep every highlight in one place. Upgrade for more AI, webhooks and a longer public feed.",
+  "aiLink": "See what ClippingKK AI does with your highlights",
   "badge": {
     "current": "Your plan",
     "recommended": "Recommended"
@@ -21,14 +21,14 @@
     },
     "premium": {
       "name": "Premium",
-      "description": "For readers who want AI on their highlights, and for those who build on them.",
+      "description": "For readers who talk with their highlights every day, and for those who build on them.",
       "price": "Billed through Stripe · cancel anytime",
       "active": "Premium is active on your account.",
       "unavailable": "Premium purchases are paused right now. Please check back soon.",
       "appStore": "Your Premium is billed through the App Store. Change or cancel it there.",
       "ai": {
-        "title": "AI that reads with you",
-        "body": "Book summaries, notes on any passage and what to read next, quoting only your own highlights."
+        "title": "500 AI credits a month",
+        "body": "Chat with your library, book summaries, notes on any passage and what to read next, quoting only your own highlights."
       }
     }
   },
@@ -37,6 +37,7 @@
     "alsoIncluded": "Also included",
     "highlights": "Unlimited highlights",
     "books": "Unlimited books",
+    "aiCredits": "ClippingKK AI, 30 credits a month",
     "web": "Full library on the web",
     "widget": "iOS home-screen widget",
     "privacy": "Private highlights and secure storage",
@@ -58,10 +59,10 @@
     "promotion": "Have a promotion code? Add it on Stripe's payment page."
   },
   "ai": {
-    "eyebrow": "Premium · AI",
+    "eyebrow": "ClippingKK AI",
     "title": "AI that reads with you",
     "body": "Ask about a book or a single passage and get an answer built from your own highlights. Every quotation it shows is one you saved, so it never puts words in an author's mouth.",
-    "footnote": "Included with Premium. Nothing runs until you ask."
+    "footnote": "Free includes 30 credits a month and Premium 500. Nothing runs until you ask."
   },
   "help": {
     "title": "Questions about plans or billing?",

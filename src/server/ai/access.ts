@@ -5,14 +5,24 @@ import { getDatabase } from '../db'
 import { clippings, users } from '../db/schema'
 import { ApiError, assertFound } from '../errors'
 
-export async function requirePremium(userId: number) {
+/**
+ * AI features need a signed-in reader, whose AI credits pay for each model
+ * call (docs/ai-chat.md). A deleted account cannot use them.
+ */
+export async function requireReader(userId: number) {
   if (!userId)
     throw new ApiError('Sign in to use AI features.', 401, 'UNAUTHORIZED')
   const user = await getDatabase().db.query.users.findFirst({
     where: and(eq(users.id, userId), isNull(users.deletedAt)),
+    columns: { id: true },
   })
   if (!user)
     throw new ApiError('Sign in to use AI features.', 401, 'UNAUTHORIZED')
+}
+
+/** Webhooks are still a Premium feature. */
+export async function requirePremium(userId: number) {
+  await requireReader(userId)
   if (!(await isPremium(userId))) {
     throw new ApiError(
       'An active Premium subscription is required. Visit Pricing to upgrade.',

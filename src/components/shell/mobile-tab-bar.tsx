@@ -4,9 +4,8 @@ import Link from 'next/link'
 
 import { useTranslation } from '@/i18n/client'
 import { cn } from '@/lib/utils'
-import { dashHref } from '@/utils/profile.utils'
 
-import { MOBILE_NAV_ITEMS } from './nav-items'
+import { MOBILE_NAV_ITEMS, navHref } from './nav-items'
 import type { ShellViewer } from './types'
 import { useActiveSegment } from './use-active-segment'
 
@@ -23,14 +22,14 @@ function MobileTabBar({ viewer }: MobileTabBarProps) {
       aria-label={t('shell.nav.label')}
       className="border-lake-line bg-lake-canvas/90 fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-4">
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
         {MOBILE_NAV_ITEMS.map((item) => {
           const Icon = item.icon
-          const active = isActive(item.segment)
+          const active = item.segment ? isActive(item.segment) : false
           return (
             <li key={item.key}>
               <Link
-                href={dashHref(viewer.slug, item.segment)}
+                href={navHref(item, viewer.slug)}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex flex-col items-center gap-1 py-2 text-[0.6875rem] font-medium transition-colors duration-150 outline-none focus-visible:bg-lake-surface-muted',

@@ -2,6 +2,7 @@
 
 import NavTabs from '@annatarhe/lake-ui/nav-tabs'
 import {
+  Coins,
   CreditCard,
   FileDown,
   type LucideIcon,
@@ -25,6 +26,7 @@ const SECTIONS: {
     | 'orders'
     | 'webhooks'
     | 'mcp'
+    | 'credits'
     | 'email'
     | 'notes'
     | 'exports'
@@ -35,6 +37,7 @@ const SECTIONS: {
   { key: 'orders', icon: CreditCard },
   { key: 'webhooks', icon: Webhook },
   { key: 'mcp', icon: PlugZap },
+  { key: 'credits', icon: Coins },
   { key: 'email', icon: Mail },
   { key: 'notes', icon: NotebookPen },
   { key: 'exports', icon: FileDown },

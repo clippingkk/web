@@ -1,12 +1,12 @@
 {
   "meta": {
     "title": "价格",
-    "description": "ClippingKK 的日常阅读免费，书摘数量不限。高级会员增加 AI 解读、Webhook 和更长的 RSS。"
+    "description": "ClippingKK 的日常阅读免费，书摘数量不限，还能用 ClippingKK AI。高级会员增加更多 AI 额度、Webhook 和更长的 RSS。"
   },
   "eyebrow": "价格",
   "title": "一座随阅读一起生长的书房。",
-  "subtitle": "免费开始，把每一处划线收在一个地方。想要陪你读书的 AI、Webhook 或更长的公开订阅，再升级也不迟。",
-  "aiLink": "看看高级版的 AI 能为你的划线做什么",
+  "subtitle": "免费开始，把每一处划线收在一个地方。想要更多 AI、Webhook 或更长的公开订阅，再升级也不迟。",
+  "aiLink": "看看 ClippingKK AI 能为你的划线做什么",
   "badge": {
     "current": "当前方案",
     "recommended": "推荐"
@@ -21,14 +21,14 @@
     },
     "premium": {
       "name": "高级版",
-      "description": "写给想用 AI 读懂划线的人，也写给想把书摘接到自己工具上的人。",
+      "description": "写给每天都想和划线聊聊的人，也写给想把书摘接到自己工具上的人。",
       "price": "通过 Stripe 付款 · 随时取消",
       "active": "你的账户已开通高级会员。",
       "unavailable": "高级会员暂时无法购买，请稍后再来看看。",
       "appStore": "你的高级会员通过 App Store 计费，请在那里修改或取消。",
       "ai": {
-        "title": "陪你读书的 AI",
-        "body": "全书总结、任意一段的解读，还有接下来读什么，引用的都只是你自己的划线。"
+        "title": "每月 500 AI 额度",
+        "body": "和你的书库对话、全书总结、任意一段的解读，还有接下来读什么，引用的都只是你自己的划线。"
       }
     }
   },
@@ -37,6 +37,7 @@
     "alsoIncluded": "还包括",
     "highlights": "无限书摘",
     "books": "不限书籍数量",
+    "aiCredits": "ClippingKK AI，每月 30 额度",
     "web": "网页端完整书房",
     "widget": "iOS 桌面小组件",
     "privacy": "私密书摘与安全存储",
@@ -58,10 +59,10 @@
     "promotion": "有优惠码？在 Stripe 的付款页面填写即可。"
   },
   "ai": {
-    "eyebrow": "高级版 · AI",
+    "eyebrow": "ClippingKK AI",
     "title": "陪你读书的 AI",
     "body": "问一本书，或者只问一段话，得到的回答都由你自己的划线组成。它展示的每一句引文都是你收藏过的，绝不会替作者编造原话。",
-    "footnote": "高级版包含。你不点，它就不会运行。"
+    "footnote": "免费版每月 30 额度，高级版每月 500。你不问，它就不会运行。"
   },
   "help": {
     "title": "对方案或付款有疑问？",

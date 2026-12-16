@@ -26,6 +26,12 @@ async function MarketingNav() {
     <>
       <nav aria-label={t('shell.nav.label')} className="flex items-center">
         <Link
+          href="/about"
+          className="rounded-lake-control text-lake-fg-muted hover:text-lake-fg focus-visible:ring-lake-ring px-2 py-1.5 text-sm transition-colors duration-150 outline-none focus-visible:ring-2"
+        >
+          {t('shell.nav.about')}
+        </Link>
+        <Link
           href="/pricing"
           className="rounded-lake-control text-lake-fg-muted hover:text-lake-fg focus-visible:ring-lake-ring px-2 py-1.5 text-sm transition-colors duration-150 outline-none focus-visible:ring-2"
         >

@@ -1,6 +1,7 @@
 import { AutoRenewStatus } from '@apple/app-store-server-library'
 import { and, eq, isNull } from 'drizzle-orm'
 
+import { refillForPayment } from '../../ai/credits'
 import { getDatabase } from '../../db'
 import {
   appleSubscriptions,
@@ -167,6 +168,31 @@ export async function applyAppleUpdate(
       .where(eq(appleSubscriptions.userId, userId))
     await upsertAppleGrant(user.gateUserId, appleGrantEnd(rows))
   })
+  await refillForPurchase(userId, transaction)
+}
+
+/**
+ * A paid App Store period refills the reader's AI credits, once per
+ * transaction (docs/ai-chat.md). A replaced, refunded or past transaction
+ * refills nothing.
+ */
+export async function refillForPurchase(
+  userId: number,
+  transaction: AppleTransaction,
+  now = new Date()
+) {
+  if (transaction.isUpgraded || transaction.revocationDate) return null
+  if (!transaction.transactionId || !transaction.expiresDate) return null
+  return refillForPayment(
+    {
+      userId,
+      source: 'apple',
+      ref: transaction.transactionId,
+      periodStart: new Date(transaction.purchaseDate ?? now.getTime()),
+      periodEnd: new Date(transaction.expiresDate),
+    },
+    now
+  )
 }
 
 /**

@@ -112,10 +112,7 @@ async function LibraryPage(props: PageProps) {
           isOwner ? (
             <>
               {books.length > 0 ? (
-                <AIBookRecommendationButton
-                  owner={pathUser}
-                  isPremium={Boolean(viewer?.isPremium)}
-                />
+                <AIBookRecommendationButton owner={pathUser} />
               ) : null}
               <Button
                 variant="primary"

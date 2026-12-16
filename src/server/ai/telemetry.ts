@@ -7,7 +7,7 @@ import {
   type Span,
 } from '@opentelemetry/api'
 import { logs, SeverityNumber } from '@opentelemetry/api-logs'
-import type { ChatMiddleware } from '@tanstack/ai'
+import type { LanguageModelUsage } from 'ai'
 
 const tracer = trace.getTracer('clippingkk.web.ai')
 const meter = metrics.getMeter('clippingkk.web.ai')
@@ -26,58 +26,57 @@ const resultDuration = meter.createHistogram('app.ai.result.duration', {
   unit: 'ms',
 })
 
+export type GenerationOutcome = 'success' | 'cancelled' | 'error'
+
 /**
- * One model call: a span, token counts, and its outcome. The SDK runs exactly
- * one of onFinish, onAbort, and onError, so every span ends exactly once.
- * Neither the prompt nor the reply is recorded, because both are a reader's text.
+ * One model call: a span, token counts, and its outcome. Call `usage` for each
+ * step the model answered and `finish` once it ends; a second `finish` does
+ * nothing, so every span ends exactly once. Neither the prompt nor the reply
+ * is recorded, because both are a reader's text.
  */
 export function generationTelemetry(
   useCase: string,
   model: string,
   parent?: Context
-): ChatMiddleware {
+) {
   const attributes = {
-    'gen_ai.provider.name': 'openai',
+    'gen_ai.provider.name': 'anthropic',
     'gen_ai.request.model': model,
     'app.gen_ai.use_case': useCase,
   }
-  let span: Span | undefined
-  let started = 0
-
-  function finish(outcome: 'success' | 'cancelled' | 'error') {
-    if (!span) return
-    span.setAttribute('outcome', outcome)
-    if (outcome === 'error') span.setStatus({ code: SpanStatusCode.ERROR })
-    logger.emit({
-      context: trace.setSpan(context.active(), span),
-      severityNumber:
-        outcome === 'error' ? SeverityNumber.WARN : SeverityNumber.INFO,
-      severityText: outcome === 'error' ? 'WARN' : 'INFO',
-      body: 'AI generation completed',
-      attributes: { ...attributes, outcome },
-    })
-    generations.add(1, { ...attributes, outcome })
-    generationDuration.record(performance.now() - started, {
-      ...attributes,
-      outcome,
-    })
-    span.end()
-    span = undefined
-  }
+  const started = performance.now()
+  let span: Span | undefined = tracer.startSpan(
+    'ai.generate',
+    { attributes },
+    parent
+  )
 
   return {
-    name: 'clippingkk-telemetry',
-    onStart() {
-      started = performance.now()
-      span = tracer.startSpan('ai.generate', { attributes }, parent)
+    /** What one step used. Cache reads and writes count as input. */
+    usage(usage: LanguageModelUsage) {
+      inputTokens.add(usage.inputTokens ?? 0, attributes)
+      outputTokens.add(usage.outputTokens ?? 0, attributes)
     },
-    onUsage(_ctx, usage) {
-      inputTokens.add(usage.promptTokens, attributes)
-      outputTokens.add(usage.completionTokens, attributes)
+    finish(outcome: GenerationOutcome) {
+      if (!span) return
+      span.setAttribute('outcome', outcome)
+      if (outcome === 'error') span.setStatus({ code: SpanStatusCode.ERROR })
+      logger.emit({
+        context: trace.setSpan(context.active(), span),
+        severityNumber:
+          outcome === 'error' ? SeverityNumber.WARN : SeverityNumber.INFO,
+        severityText: outcome === 'error' ? 'WARN' : 'INFO',
+        body: 'AI generation completed',
+        attributes: { ...attributes, outcome },
+      })
+      generations.add(1, { ...attributes, outcome })
+      generationDuration.record(performance.now() - started, {
+        ...attributes,
+        outcome,
+      })
+      span.end()
+      span = undefined
     },
-    onFinish: () => finish('success'),
-    onAbort: () => finish('cancelled'),
-    onError: () => finish('error'),
   }
 }
 
@@ -94,6 +93,16 @@ export function logGenerationFailure(useCase: string, code?: string) {
   })
 }
 
+/** Settling a run's credits failed; the hold frees itself after ten minutes. */
+export function logCreditsFailure(useCase: string) {
+  logger.emit({
+    severityNumber: SeverityNumber.WARN,
+    severityText: 'WARN',
+    body: 'AI credits could not be settled',
+    attributes: { 'app.gen_ai.use_case': useCase },
+  })
+}
+
 export function logResultWarning(body: string, useCase: string) {
   logger.emit({
     severityNumber: SeverityNumber.WARN,
@@ -103,7 +112,13 @@ export function logResultWarning(body: string, useCase: string) {
   })
 }
 
-export type ResultOutcome = 'cache_hit' | 'generated' | 'cancelled' | 'error'
+export type ResultOutcome =
+  | 'cache_hit'
+  | 'generated'
+  | 'cancelled'
+  | 'error'
+  /** The reader had less than a credit left, so nothing ran. */
+  | 'no_credits'
 export type ResultCache = 'hit' | 'miss' | 'bypass'
 
 /**
