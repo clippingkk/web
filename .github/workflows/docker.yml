@@ -1,69 +1,68 @@
-# This workflow will do a clean install of node dependencies, build the source code and run tests across different versions of node
-# For more information see: https://help.github.com/actions/language-and-framework-guides/using-nodejs-with-github-actions
+# Deploys a released image to qcloud-gz with podman, through scripts/deploy.sh.
+#
+# Node.js CI calls this once release-please has cut a release and the image is pushed.
+# Run it by hand (Actions → Docker Deployment → Run workflow, or
+# `gh workflow run docker.yml -f version=v5.19.11`) to redeploy or roll back.
+#
+# A release that brings drizzle migrations stops here before touching the server:
+# apply them by hand (DEPLOY.md), then re-run the failed job.
+#
+# Secrets: DEPLOY_SSH_KEY (a key restricted on the server), DEPLOY_SSH_HOST and
+# DEPLOY_SSH_KNOWN_HOSTS (the server's host keys).
 
 name: Docker Deployment
 on:
-  push:
-    tags:
-      - '*'
+  workflow_call:
+    inputs:
+      version:
+        description: Release tag to deploy, such as v5.19.12
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release tag to deploy, such as v5.19.12
+        required: true
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [26.x]
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://clippingkk.annatarhe.com
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
 
     steps:
+      # The tag, for the release's drizzle journal and this version of the script.
       - uses: actions/checkout@v7.0.1
-      - uses: actions/cache@v6.1.0
         with:
-          path: ${{ github.workspace }}/.next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/pnpm-lock.yaml') }}-${{ hashFiles('**/*.ts', '**/*.tsx') }}
-          restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('**/pnpm-lock.yaml') }}-
-      - uses: pnpm/action-setup@v6.1.0
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v7.0.0
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: pnpm
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - run: pnpm run codegen
-      - run: pnpm run typecheck:server
-      - run: pnpm run test:server
-      - name: Docker meta
-        id: meta
-        uses: docker/metadata-action@v6.2.0
-        with:
-          # list of Docker images to use as base name for tags
-          images: |
-            registry.cn-shanghai.aliyuncs.com/annatarhe/clippingkk-web
-          # generate Docker tags based on the following events/attributes
-          tags: |
-            type=schedule
-            type=ref,event=branch
-            type=ref,event=pr
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}}
-            type=sha
-      - name: Login to Docker Hub
-        uses: docker/login-action@v4.6.0
-        with:
-          registry: registry.cn-shanghai.aliyuncs.com
-          username: ${{ secrets.ALIYUN_USERNAME }}
-          password: ${{ secrets.ALIYUN_PWD }}
-      - name: Build and push
-        uses: docker/build-push-action@v7.3.0
+          ref: ${{ inputs.version }}
+      - name: Configure SSH for qcloud-gz
         env:
-          GIT_COMMIT: ${{ github.sha }}
-        with:
-          context: .
-          push: true
-          build-args: |
-            GIT_COMMIT=${{ github.sha }}
-            STANDALONE=1
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+          cat >> ~/.ssh/config <<EOF
+          Host qcloud-gz
+            HostName $SSH_HOST
+            User annatarhe
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+          EOF
+      - name: Deploy ${{ inputs.version }}
+        run: scripts/deploy.sh "$VERSION"
+        env:
+          VERSION: ${{ inputs.version }}

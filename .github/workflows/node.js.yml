@@ -21,6 +21,9 @@ jobs:
     strategy:
       matrix:
         node-version: [26.x]
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
 
     # The production database image, so src/server/db/__tests__/pgroonga.test.ts
     # runs against real PGroonga instead of skipping. The image is public.
@@ -103,3 +106,12 @@ jobs:
             STANDALONE=1
           tags: registry.cn-shanghai.aliyuncs.com/annatarhe/clippingkk-web:latest,${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  # Once a release's image is pushed, put it on qcloud-gz (see docker.yml).
+  deploy:
+    needs: build
+    if: ${{ needs.build.outputs.release_created == 'true' }}
+    uses: ./.github/workflows/docker.yml
+    with:
+      version: ${{ needs.build.outputs.tag_name }}
+    secrets: inherit
