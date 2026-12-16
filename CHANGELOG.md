@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.19.11](https://github.com/clippingkk/web/compare/v5.19.10...v5.19.11) (2026-12-16)
+
+
+### Features
+
+* **ai:** chat-first home, AI credits and Claude through the AI SDK ([#271](https://github.com/clippingkk/web/issues/271)) ([81b5c49](https://github.com/clippingkk/web/commit/81b5c4968d3466ea742688b312802763472c7621))
+* **billing:** accept Stripe promotion codes at checkout ([7ec94c0](https://github.com/clippingkk/web/commit/7ec94c0603d20ce9b65eab24b514dc070bdc3fc4))
+* **motion:** motion utilities and page view transitions ([714b967](https://github.com/clippingkk/web/commit/714b9671862478380fa6cf70d7300664714378a2))
+* **payment:** redesign the payment success and canceled pages ([d02b6ad](https://github.com/clippingkk/web/commit/d02b6ad68bc5b4c66da8e34b85118c700984e635))
+* **payment:** Stripe promotion codes, AI-first pricing, and redesigned payment pages ([bb1f75f](https://github.com/clippingkk/web/commit/bb1f75f04afe198d74c368f5b1e454169fc8cbb3))
+* **pricing:** put AI first on the pricing page ([34f9907](https://github.com/clippingkk/web/commit/34f99079ea395ad9ff4c8f3f456a1df07c6a4564))
+
+
+### Bug Fixes
+
+* **graphql:** wrap non-ApiError context exceptions as GraphQLError to prevent 500s ([f940043](https://github.com/clippingkk/web/commit/f94004342aee7e0785715879763e9150ae6f14cf))
+* **graphql:** wrap non-ApiError context exceptions as GraphQLError to prevent 500s ([73c7c81](https://github.com/clippingkk/web/commit/73c7c81071354fee955bc5fcf91c9f61adc707c5))
+
 ## [5.19.10](https://github.com/clippingkk/web/compare/v5.19.9...v5.19.10) (2026-12-06)
 
 
