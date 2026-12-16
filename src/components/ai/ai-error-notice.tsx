@@ -2,6 +2,7 @@
 
 import Button from '@annatarhe/lake-ui/button'
 
+import { OutOfCredits } from '@/components/ai-chat/credits-meter'
 import { useTranslation } from '@/i18n/client'
 
 const KNOWN_CODES = [
@@ -12,7 +13,11 @@ const KNOWN_CODES = [
 ] as const
 
 type AIErrorNoticeProps = {
-  error: Error & { code?: string }
+  error: Error & {
+    code?: string
+    plan?: 'free' | 'premium'
+    resetsAt?: string | null
+  }
   onRetry: () => void
 }
 
@@ -20,6 +25,15 @@ type AIErrorNoticeProps = {
 function AIErrorNotice({ error, onRetry }: AIErrorNoticeProps) {
   const { t } = useTranslation(undefined, 'ai')
   const code = KNOWN_CODES.find((item) => item === error.code)
+  // Out of credits: retrying can't help until they refill (docs/ai-chat.md).
+  if (error.code === 'CREDITS_EXHAUSTED') {
+    return (
+      <OutOfCredits
+        plan={error.plan ?? 'free'}
+        resetsAt={error.resetsAt ?? null}
+      />
+    )
+  }
 
   return (
     <div

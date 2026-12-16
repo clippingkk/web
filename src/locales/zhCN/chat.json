@@ -1,0 +1,238 @@
+{
+  "meta": {
+    "title": "ClippingKK — 和你的书摘聊聊",
+    "description": "和你划过的每一句话对话。问一段文字、一本书，或一整年的阅读，答案里是你自己的 Kindle 与微信读书书摘。"
+  },
+  "hero": {
+    "eyebrow": "ClippingKK AI · 读懂你的 Kindle 与微信读书书摘",
+    "titleStart": "和你划过的每一句",
+    "titleMark": "对话。",
+    "lede": "问一段文字、一本书，或一整年的阅读。答案以你自己的书摘呈现，可以打开、搜索，也可以分享。",
+    "greeting": "{{name}}，最近在读什么？",
+    "greetingLede": "问问你的书摘、你的书，或和你读同一本书的人。"
+  },
+  "composer": {
+    "label": "问问 ClippingKK",
+    "followUp": "继续追问…",
+    "placeholders": {
+      "passage": "问问你喜欢的一段文字…",
+      "solitude": "我划过哪些关于孤独的句子？",
+      "readers": "找找也喜欢《三体》的读者",
+      "share": "把我最新的书摘做成分享卡片"
+    },
+    "send": "发送",
+    "stop": "停止",
+    "model": "模型：{{model}}",
+    "models": {
+      "auto": "自动",
+      "autoHint": "为每个问题选择合适的模型"
+    },
+    "moreModels": "更多模型即将推出。",
+    "removeRef": "移除{{label}}",
+    "refBook": "书",
+    "tooLong": "请控制在 {{count}} 字以内。",
+    "hint": "Enter 发送 · Shift+Enter 换行"
+  },
+  "suggestions": {
+    "solitude": "我划过哪些关于孤独的句子？",
+    "year": "总结一下我今年的阅读",
+    "readers": "还有谁喜欢《三体》？",
+    "share": "把我最新的书摘做成分享卡片",
+    "recent": "我这周划了些什么？",
+    "next": "接下来读什么好？"
+  },
+  "pending": {
+    "title": "问题已保存在这台设备上",
+    "body": "登录后会自动发送，你会回到这里，看着答案一行行写出来。",
+    "edit": "修改问题",
+    "signIn": "登录后提问"
+  },
+  "showcase": {
+    "label": "ClippingKK 上的此刻",
+    "hint": "点一张卡片，就问问它",
+    "highlightedBy": "{{name}} 划过",
+    "bookHighlights_other": "{{count}} 条公开书摘",
+    "readerHint": "ClippingKK 上的一位读者",
+    "askClipping": "这段话在说什么？「{{quote}}」",
+    "askBook": "介绍一下《{{title}}》，读者们都划了哪些句子？",
+    "askReader": "{{name}} 喜欢划什么样的句子？"
+  },
+  "sidebar": {
+    "label": "对话",
+    "newChat": "新对话",
+    "library": "我的书库",
+    "discover": "发现",
+    "settings": "设置",
+    "today": "今天",
+    "yesterday": "昨天",
+    "week": "过去 7 天",
+    "month": "过去 30 天",
+    "earlier": "更早",
+    "untitled": "新对话",
+    "empty": "你的对话会出现在这里。",
+    "loadMore": "显示更多",
+    "options": "「{{title}}」的选项",
+    "rename": "重命名",
+    "delete": "删除",
+    "renameTitle": "重命名对话",
+    "renameLabel": "标题",
+    "save": "保存",
+    "cancel": "取消",
+    "deleteTitle": "删除这段对话？",
+    "deleteBody": "「{{title}}」和其中的回答会被永久删除，你的书摘不受影响。",
+    "deleted": "对话已删除",
+    "open": "对话列表",
+    "close": "关闭对话列表",
+    "failed": "无法加载你的对话。"
+  },
+  "credits": {
+    "label": "AI 点数",
+    "meter": "{{remaining}} / {{granted}} 点",
+    "count_other": "{{count}} 点",
+    "refillsOn": "{{date}} 补充",
+    "renewsOn": "Premium 续费时补充",
+    "plan": {
+      "free": "免费版",
+      "premium": "Premium"
+    },
+    "low": "点数不多了：还剩 {{count}} 点。",
+    "outFreeTitle": "本月的免费点数已用完",
+    "outFreeBody": "Premium 每月有 500 点。你的免费点数会在 {{date}} 补充。",
+    "outPremiumTitle": "本期点数已用完",
+    "outPremiumBody": "会在你的订阅于 {{date}} 续费时补充。在此之前，你仍可以阅读和搜索书库。",
+    "seePremium": "了解 Premium",
+    "details": "点数详情"
+  },
+  "thread": {
+    "you": "你",
+    "assistant": "ClippingKK",
+    "copy": "复制回答",
+    "copied": "已复制",
+    "regenerate": "重新生成",
+    "cost_other": "{{count}} 点",
+    "stopped": "回答在完成前中断了。",
+    "stoppedFree": "回答在完成前中断了，没有消耗点数。",
+    "retry": "重试",
+    "rateLimited": "一下子问得太多了，请稍等片刻再试。",
+    "unavailable": "暂时无法回答，请过几分钟再试。",
+    "failed": "出了点问题，请重试。",
+    "loadFailed": "无法打开这段对话。",
+    "notFound": "这段对话已经不存在了。",
+    "writing": "正在书写…",
+    "thinking": "正在翻阅你的书库…",
+    "attachedClipping": "书摘 #{{id}}",
+    "attachedBook": "书架上的一本书"
+  },
+  "tools": {
+    "search_clippings": {
+      "running": "正在你的书摘中搜索「{{query}}」…",
+      "runningAll": "正在搜索你的书摘…",
+      "runningPublic": "正在公开书摘中搜索「{{query}}」…",
+      "done_other": "搜索了你的书摘 · 找到 {{count}} 条",
+      "donePublic_other": "搜索了公开书摘 · 找到 {{count}} 条"
+    },
+    "get_clipping": {
+      "running": "正在打开一条书摘…",
+      "done": "打开了一条书摘"
+    },
+    "list_books": {
+      "running": "正在浏览你的书架…",
+      "done_other": "浏览了你的书架 · {{count}} 本书"
+    },
+    "get_book": {
+      "running": "正在打开一本书…",
+      "done": "打开了《{{title}}》"
+    },
+    "find_readers": {
+      "running": "正在寻找其他读者…",
+      "done_other": "找到 {{count}} 位读者"
+    },
+    "get_reading_stats": {
+      "running": "正在统计你的书摘…",
+      "done": "统计了你的书摘"
+    },
+    "get_yearly_report": {
+      "running": "正在回顾你的 {{year}} 年…",
+      "done": "回顾了你的 {{year}} 年"
+    },
+    "make_share_card": {
+      "running": "正在绘制分享卡片…",
+      "done": "画好了一张分享卡片"
+    },
+    "recommend_books": {
+      "running": "正在为你挑书…",
+      "done_other": "挑了 {{count}} 本书"
+    },
+    "error": "这一步没能完成",
+    "showAll_other": "显示全部 {{count}} 条书摘",
+    "showFewer": "收起",
+    "noResults": "没有找到匹配的内容。",
+    "private": "仅自己可见"
+  },
+  "cards": {
+    "rating": "评分 {{rating}}",
+    "highlights_other": "{{count}} 条书摘",
+    "publicHighlights_other": "{{count}} 条公开书摘",
+    "comments_other": "讨论 · {{count}}",
+    "openBook": "打开这本书",
+    "summarize": "总结",
+    "summarizeAsk": "总结一下我在《{{title}}》里划的内容",
+    "askBook": "问问这本书",
+    "askBookPrompt": "介绍一下《{{title}}》",
+    "readingSince": "{{date}} 开始读",
+    "lastRead": "最近一次划线 {{date}}",
+    "statsTitle": "{{year}} 年的书摘",
+    "statsTitleAll": "每年的书摘",
+    "statsTotal_other": "{{count}} 条书摘",
+    "yearTitle": "你的 {{year}} 阅读年",
+    "yearBooks_other": "{{count}} 本书",
+    "yearHighlights_other": "{{count}} 条书摘",
+    "busiestDay": "最忙的一天：{{date}} · {{count}} 条",
+    "playWrapped": "播放年度回顾",
+    "pickBecause": "因为你划过",
+    "pickSearch": "去找找",
+    "viewProfile": "查看主页",
+    "download": "下载",
+    "editCard": "编辑卡片",
+    "shareCardAlt": "《{{title}}》书摘的分享卡片"
+  },
+  "detail": {
+    "title": "书摘",
+    "openPage": "打开页面",
+    "shareCard": "分享卡片",
+    "copyLink": "复制链接",
+    "linkCopied": "链接已复制",
+    "copyText": "复制文字",
+    "textCopied": "文字已复制",
+    "findSimilar": "相似书摘",
+    "findSimilarAsk": "找找和这条相似的书摘：「{{quote}}」",
+    "whoElse": "还有谁",
+    "whoElseAsk": "还有谁划过《{{title}}》？",
+    "askAbout": "问问这条书摘",
+    "askPrompts": {
+      "explain": "这段话在说什么？",
+      "connect": "我的书库里还有哪些地方提到了它？",
+      "context": "书里这一段前后发生了什么？"
+    },
+    "onlyMe": "这条书摘仅你自己可见。",
+    "by": "{{name}} 划过",
+    "page": "位置 {{page}}"
+  },
+  "share": {
+    "title": "分享卡片",
+    "style": "样式",
+    "styles": {
+      "paper": "纸张",
+      "ink": "墨色",
+      "marker": "荧光笔"
+    },
+    "note": "附言",
+    "notePlaceholder": "写在引文下方的一句话（可选）",
+    "noteHint": "最多 140 字。",
+    "download": "下载",
+    "copyImage": "复制图片",
+    "imageCopied": "图片已复制",
+    "copyFailed": "浏览器无法复制图片，请改为下载。",
+    "loading": "正在绘制…"
+  }
+}

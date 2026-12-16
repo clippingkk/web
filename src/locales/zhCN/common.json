@@ -5,10 +5,12 @@
     "openLibrary": "打开书房",
     "nav": {
       "label": "主导航",
+      "ask": "提问",
       "library": "书房",
       "square": "广场",
       "upload": "导入",
-      "me": "我的"
+      "me": "我的",
+      "about": "关于"
     },
     "search": {
       "open": "搜索"

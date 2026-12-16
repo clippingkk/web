@@ -8,35 +8,40 @@ import { AI_CONTEXT_EVENT, type BookSummaryContext } from '@/lib/ai/schemas'
 
 import {
   aiRequest,
-  fakeAdapter,
+  fakeModel,
   promptData,
   promptSystem,
   providerError,
   reply,
   sseEvents,
+  usage,
   type FakeReply,
-} from './fake-ai-adapter'
+} from './fake-ai-model'
 
 const mocks = vi.hoisted(() => ({
-  createAdapter: vi.fn(),
+  model: undefined as unknown,
   auth: vi.fn(),
-  isPremium: vi.fn(),
+  premiumEndAt: vi.fn(),
   wenqu: vi.fn(),
   cache: new Map<string, unknown>(),
 }))
 const getDatabase = vi.hoisted(() => vi.fn())
 
-vi.mock('@tanstack/ai-openai', () => ({
-  createOpenaiChat: mocks.createAdapter,
-  OPENAI_CHAT_MODELS: ['test-model'],
+vi.mock('@ai-sdk/anthropic', () => ({
+  createAnthropic: () => () => mocks.model,
 }))
 vi.mock('../env', () => ({
   getServerEnv: () => ({
-    OPENAI_API_KEY: 'test-key',
-    OPENAI_MODEL: 'test-model',
+    ANTHROPIC_API_KEY: 'test-key',
+    AI_CHAT_MODEL: 'claude-sonnet-5-5',
+    AI_CREDITS_FREE: 30,
+    AI_CREDITS_PREMIUM: 500,
   }),
 }))
-vi.mock('../billing/premium', () => ({ isPremium: mocks.isPremium }))
+vi.mock('../billing/premium', () => ({
+  isPremium: async () => false,
+  premiumEndAt: mocks.premiumEndAt,
+}))
 vi.mock('../auth', async (original) => ({
   ...(await original<typeof import('../auth')>()),
   optionalUserId: mocks.auth,
@@ -60,6 +65,7 @@ import {
   sampleHighlights,
 } from '../ai/book-highlights'
 import { cachedBookSummary } from '../ai/book-summary'
+import { creditBalance } from '../ai/credits'
 import { aiStreamResponse } from '../ai/routes'
 import { migratePglite } from '../db/__tests__/pglite'
 import * as schema from '../db/schema'
@@ -79,7 +85,7 @@ const pg = new PGlite()
 const db = drizzle(pg, { schema })
 
 let scripted: FakeReply
-let harness: ReturnType<typeof fakeAdapter>
+let harness: ReturnType<typeof fakeModel>
 
 type PromptData = {
   title: string
@@ -96,14 +102,16 @@ beforeAll(async () => {
 }, 30_000)
 
 beforeEach(async () => {
-  await pg.exec('TRUNCATE users, clippings RESTART IDENTITY')
+  await pg.exec(
+    'TRUNCATE users, clippings, ai_credit_periods, ai_usage RESTART IDENTITY CASCADE'
+  )
   getDatabase.mockReturnValue({ db })
   mocks.cache.clear()
   scripted = reply(SUMMARY)
-  harness = fakeAdapter(() => scripted)
-  mocks.createAdapter.mockImplementation(() => harness.adapter)
+  harness = fakeModel(() => scripted)
+  mocks.model = harness.model
   mocks.auth.mockResolvedValue(READER)
-  mocks.isPremium.mockResolvedValue(true)
+  mocks.premiumEndAt.mockResolvedValue(null)
   mocks.wenqu.mockResolvedValue({
     books: [{ doubanId: Number(BOOK), title: '瓦尔登湖', author: '梭罗' }],
   })
@@ -385,18 +393,12 @@ describe('book summary stream', () => {
       aiStreamResponse(request({ bookId: BOOK }), 'book')
     ).rejects.toMatchObject({ status: 404 })
 
-    mocks.isPremium.mockResolvedValue(false)
-    await expect(
-      aiStreamResponse(request({ bookId: BOOK }), 'book')
-    ).rejects.toMatchObject({ status: 403, code: 'PREMIUM_REQUIRED' })
-
     mocks.auth.mockResolvedValue(0)
     await expect(
       aiStreamResponse(request({ bookId: BOOK }), 'book')
-    ).rejects.toMatchObject({ status: 401 })
+    ).rejects.toMatchObject({ status: 401, code: 'UNAUTHORIZED' })
 
     mocks.auth.mockResolvedValue(READER)
-    mocks.isPremium.mockResolvedValue(true)
     await expect(
       aiStreamResponse(request({ bookId: 'nope' }), 'book')
     ).rejects.toMatchObject({ status: 400 })
@@ -410,5 +412,113 @@ describe('book summary stream', () => {
       )
     ).rejects.toMatchObject({ status: 400 })
     expect(harness.calls).toHaveLength(0)
+  })
+})
+
+describe('book summary credits', () => {
+  const usageRows = () =>
+    db.select().from(schema.aiUsage).orderBy(schema.aiUsage.id)
+  const ask = (input: object = {}) =>
+    aiStreamResponse(request({ bookId: BOOK, ...input }), 'book')
+
+  beforeEach(async () => {
+    await db.insert(schema.clippings).values({
+      title: 'Walden (Penguin Classics)',
+      content: 'I went to the woods because I wished to live deliberately.',
+      bookId: BOOK,
+      dataId: 'a',
+      createdBy: READER,
+    })
+  })
+
+  test('a new summary holds credits, then settles them with the model’s usage', async () => {
+    scripted = reply(SUMMARY, usage(12_000, 900, 3_000))
+    const response = await ask()
+    // Held before the first event reaches the reader.
+    const [held] = await usageRows()
+    expect(held).toMatchObject({
+      userId: READER,
+      feature: 'book-summary',
+      model: 'claude-sonnet-5-5',
+      title: 'Walden',
+    })
+    await response.text()
+
+    const [settled] = await usageRows()
+    expect(settled).toMatchObject({
+      status: 'settled',
+      inputTokens: 12_000,
+      cacheReadTokens: 3_000,
+      cacheWriteTokens: 0,
+      outputTokens: 900,
+      steps: 1,
+    })
+    // $2/M in, $0.10/M cache reads, $10/M out: 24 000 + 300 + 9 000 µ$.
+    expect(settled.costMicros).toBe(33_300)
+    await expect(creditBalance(READER)).resolves.toMatchObject({
+      granted: 30,
+      used: 4,
+      remaining: 26,
+    })
+  })
+
+  test('a stored summary replays without holding credits', async () => {
+    await (await ask()).text()
+    expect(await usageRows()).toHaveLength(1)
+    const replayed = await sseEvents(await ask())
+    expect(replayed.at(-1)?.type).toBe('RUN_FINISHED')
+    expect(await usageRows()).toHaveLength(1)
+    expect(harness.calls).toHaveLength(1)
+  })
+
+  test('a reader with no credits left gets a 402 before any stream, but still sees a stored summary', async () => {
+    await (await ask()).text()
+    await db
+      .update(schema.aiCreditPeriods)
+      .set({ usedMicros: 300_000 })
+      .where(eq(schema.aiCreditPeriods.userId, READER))
+
+    await expect(ask({ force: true })).rejects.toMatchObject({
+      status: 402,
+      code: 'CREDITS_EXHAUSTED',
+      extra: { plan: 'free' },
+    })
+    expect(harness.calls).toHaveLength(1)
+    expect(await usageRows()).toHaveLength(1)
+
+    const replayed = await sseEvents(await ask())
+    expect(
+      replayed.find(({ name }) => name === 'structured-output.complete')
+    ).toBeTruthy()
+  })
+
+  test('a signed-out caller gets a 401 and holds nothing', async () => {
+    mocks.auth.mockResolvedValue(0)
+    await expect(ask()).rejects.toMatchObject({
+      status: 401,
+      code: 'UNAUTHORIZED',
+    })
+    expect(await usageRows()).toHaveLength(0)
+  })
+
+  test('a call the provider refused releases its hold', async () => {
+    scripted = providerError('nope')
+    const body = await (await ask()).text()
+    expect(body).toContain('RUN_ERROR')
+    const [row] = await usageRows()
+    expect(row).toMatchObject({ status: 'released', costMicros: 0 })
+    await expect(creditBalance(READER)).resolves.toMatchObject({
+      used: 0,
+      remaining: 30,
+    })
+  })
+
+  test('a reader who leaves mid-stream still settles the hold', async () => {
+    const response = await ask()
+    await response.body?.cancel()
+    await vi.waitFor(async () => {
+      const [row] = await usageRows()
+      expect(row.status).not.toBe('reserved')
+    })
   })
 })

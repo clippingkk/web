@@ -1,6 +1,8 @@
 import { hash } from 'node:crypto'
 
 import bookSummary from './book-summary.md' with { type: 'text' }
+import chatTitle from './chat-title.md' with { type: 'text' }
+import chat from './chat.md' with { type: 'text' }
 import commentRewrite from './comment-rewrite.md' with { type: 'text' }
 import casual from './comment-styles/casual.md' with { type: 'text' }
 import deeper from './comment-styles/deeper.md' with { type: 'text' }
@@ -125,4 +127,17 @@ export function commentRewritePrompt(
   data: { comment: string; book: string; passage: string }
 ): BuiltPrompt {
   return { system: system(commentRewrite, { language, style }), data }
+}
+
+/** The chat's instructions. Stable within a day, so the prompt cache holds. */
+export function chatInstructions(values: {
+  readerName: string
+  today: string
+  timeZone: string
+}) {
+  return renderPrompt(chat, values)
+}
+
+export function chatTitleInstructions() {
+  return chatTitle.trim()
 }

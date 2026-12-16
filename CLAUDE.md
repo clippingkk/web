@@ -144,7 +144,10 @@ When schema changes occur:
 
 - `CACHE_REDIS_URI` - Redis connection for caching
 - `RSC_LOGGED_INFO_SECRET` - Server component logging
-- `OPENAI_API_KEY` and `OPENAI_MODEL` - server-only AI configuration
+- `ANTHROPIC_API_KEY`, `AI_CHAT_MODEL`, `AI_TITLE_MODEL` - server-only AI configuration (Claude
+  through the AI SDK); `AI_CREDITS_FREE` / `AI_CREDITS_PREMIUM` - monthly AI credits
+- `GATE_WEBHOOK_SECRET` - the `whsec_` secret of the Gate webhook endpoint that refills Premium
+  credits on a paid invoice
 
 ## State Management Guidelines
 
@@ -222,6 +225,15 @@ Gate as one `apple_iap` grant per reader. Premium is decided only by `isPremium(
 `userPremiumEndAt` loader. Never read `users.premium_end_at` or the `orders` table (legacy). See
 `docs/billing.md`.
 
+AI is paid in credits, not gated on Premium (`src/server/ai/credits.ts`, `docs/ai-chat.md`). One
+credit is 10,000 µ$ of model cost (`src/server/ai/pricing.ts`), and readers only ever see credits.
+Free gets 30 a month, refilled on the 1st; Premium gets 500, refilled on each payment: Gate forwards
+Stripe's paid invoices as signed webhooks to `/api/billing/gate/webhooks`
+(`src/server/billing/gate-webhooks.ts`), and an Apple transaction refills through `refillForPurchase`.
+Every run holds credits first (`holdCredits`, a 402 `CREDITS_EXHAUSTED` with `plan` and `resetsAt`)
+and settles the real usage or releases the hold. There are no top-ups: Free upgrades, Premium waits.
+`/api/v3/credits` and `/api/v3/credits/usage` back Settings → AI credits and the apps' meters.
+
 ## MCP Server
 
 `/api/v3/mcp` is a read-only MCP server (protocol 2026-07-28, `@modelcontextprotocol/server` v2)
@@ -265,11 +277,28 @@ blue and marker grounds (not lake tokens), and `wr-*` utilities that scale with 
 never use `text-*` or `p-*` sizes inside a page. The iOS app opens it in a web view with the
 `ck-native` cookie. See `docs/wrapped.md`.
 
+## AI Chat
+
+`/` is the chat. Signed out it is `GuestHome` (`src/components/ai-chat/`): the composer, suggestion
+chips and a strip of public highlights, books and readers that swap one card at a time. A question
+asked there is kept in `localStorage` (`ck:pending-ask`) and sends itself after sign-in (`/?ask=1`).
+Signed in it is `ChatApp`: a full-screen layout like Wrapped (no `<Page>`), conversations in the
+sidebar, `?c=<id>` for the open one. The old landing page lives at `/about`. Chat uses the AI SDK's
+`useChat` against `POST /api/v3/chat` (`src/server/ai/chat/`): Claude with tools over the reader's
+library (`src/lib/ai/chat-tools.ts`, shared with the cards and mirrored by iOS), stored conversations
+under `/api/v3/chat/conversations`, and share images from `/api/v3/share-card/[id]`. `AI_CHAT_MODEL`
+picks the model behind "Auto". Tool outputs render as cards (`cards/`), and a highlight opens
+`ClippingDetail` (share card, copy, search, ask). REST answers come in the `{ status, msg, data }`
+envelope; `chatFetch` unwraps it. See `docs/ai-chat.md`.
+
 ## AI Features
 
-Book summaries, passage notes and recommendations stream as structured objects through TanStack AI:
-`chat({ outputSchema, stream: true })` on the server (`src/server/ai/`), `useAIObject` on the client
-(`partial` while writing, then the finished result). Schemas shared by both are in
+Book summaries, passage notes and recommendations stream as structured objects from Claude through
+the Vercel AI SDK: `streamText` with `Output.object({ schema })` on the server (`src/server/ai/`),
+written out as TanStack AI's AG-UI events, and `useAIObject` on the client (`partial` while writing,
+then the finished result). Any signed-in reader can use them; each model call holds credits first
+(`holdRun` / `paidRun`, `src/server/ai/charge.ts`, a 402 before any stream) and settles them with the
+real usage however it ends, and a stored result replays free (`docs/ai-chat.md`). Schemas shared by both are in
 `src/lib/ai/schemas.ts`. Prompts are Markdown in `src/server/ai/prompts/`, inlined by the bundler;
 never write prompt text in TypeScript, and try an edit with `pnpm ai:eval`. Results are cached per
 reader; a prompt edit invalidates them on its own. The model cites highlights and shelf books by

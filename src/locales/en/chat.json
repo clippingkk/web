@@ -1,0 +1,253 @@
+{
+  "meta": {
+    "title": "ClippingKK — ask your highlights",
+    "description": "Talk to everything you’ve ever highlighted. Ask about a passage, a book or a year of reading, and get your own Kindle and WeRead highlights back."
+  },
+  "hero": {
+    "eyebrow": "ClippingKK AI · reads your Kindle & WeRead highlights",
+    "titleStart": "Talk to everything you’ve ever",
+    "titleMark": "highlighted.",
+    "lede": "Ask about a passage, a book or a year of reading. Answers come back as your own highlights, ready to open, search and share.",
+    "greeting": "What are you reading, {{name}}?",
+    "greetingLede": "Ask about your highlights, your books or the readers who share them."
+  },
+  "composer": {
+    "label": "Ask ClippingKK",
+    "followUp": "Ask a follow-up…",
+    "placeholders": {
+      "passage": "Ask about a passage you loved…",
+      "solitude": "What did I highlight about solitude?",
+      "readers": "Find readers who also loved 三体",
+      "share": "Turn my latest highlight into a share card"
+    },
+    "send": "Send",
+    "stop": "Stop",
+    "model": "Model: {{model}}",
+    "models": {
+      "auto": "Auto",
+      "autoHint": "Picks the right model for each question"
+    },
+    "moreModels": "More models are coming.",
+    "removeRef": "Remove {{label}}",
+    "refBook": "Book",
+    "tooLong": "Keep it under {{count}} characters.",
+    "hint": "Enter to send · Shift+Enter for a new line"
+  },
+  "suggestions": {
+    "solitude": "What did I highlight about solitude?",
+    "year": "Summarize my year in reading",
+    "readers": "Who else loved 三体?",
+    "share": "Make a share card from my latest highlight",
+    "recent": "Show me what I highlighted this week",
+    "next": "What should I read next?"
+  },
+  "pending": {
+    "title": "Question saved on this device",
+    "body": "Sign in and it sends itself: you’ll land right back here with the answer writing.",
+    "edit": "Edit question",
+    "signIn": "Sign in to ask"
+  },
+  "showcase": {
+    "label": "Now on ClippingKK",
+    "hint": "Tap a card to ask about it",
+    "highlightedBy": "highlighted by {{name}}",
+    "bookHighlights_one": "{{count}} public highlight",
+    "bookHighlights_other": "{{count}} public highlights",
+    "readerHint": "A reader on ClippingKK",
+    "askClipping": "What is this passage about? “{{quote}}”",
+    "askBook": "Tell me about {{title}} and what readers highlight in it",
+    "askReader": "What does {{name}} like to highlight?"
+  },
+  "sidebar": {
+    "label": "Conversations",
+    "newChat": "New chat",
+    "library": "My library",
+    "discover": "Discover",
+    "settings": "Settings",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "week": "Previous 7 days",
+    "month": "Previous 30 days",
+    "earlier": "Earlier",
+    "untitled": "New conversation",
+    "empty": "Your conversations will show up here.",
+    "loadMore": "Show more",
+    "options": "Options for {{title}}",
+    "rename": "Rename",
+    "delete": "Delete",
+    "renameTitle": "Rename conversation",
+    "renameLabel": "Title",
+    "save": "Save",
+    "cancel": "Cancel",
+    "deleteTitle": "Delete this conversation?",
+    "deleteBody": "“{{title}}” and its answers will be gone for good. Your highlights stay where they are.",
+    "deleted": "Conversation deleted",
+    "open": "Conversations",
+    "close": "Close conversations",
+    "failed": "Couldn’t load your conversations."
+  },
+  "credits": {
+    "label": "AI credits",
+    "meter": "{{remaining}} of {{granted}} credits",
+    "count_one": "{{count}} credit",
+    "count_other": "{{count}} credits",
+    "refillsOn": "Refills {{date}}",
+    "renewsOn": "Refills when Premium renews",
+    "plan": {
+      "free": "Free",
+      "premium": "Premium"
+    },
+    "low": "Running low: {{count}} credits left.",
+    "outFreeTitle": "You’ve used this month’s free credits",
+    "outFreeBody": "Premium comes with 500 credits a month. Your free credits refill {{date}}.",
+    "outPremiumTitle": "You’ve used this period’s credits",
+    "outPremiumBody": "They refill when your plan renews on {{date}}. Until then you can still read and search your library.",
+    "seePremium": "See Premium",
+    "details": "Credit details"
+  },
+  "thread": {
+    "you": "You",
+    "assistant": "ClippingKK",
+    "copy": "Copy answer",
+    "copied": "Copied",
+    "regenerate": "Regenerate",
+    "cost_one": "{{count}} credit",
+    "cost_other": "{{count}} credits",
+    "stopped": "The answer stopped before it finished.",
+    "stoppedFree": "The answer stopped before it finished. No credits were used.",
+    "retry": "Try again",
+    "rateLimited": "That’s a lot of questions at once. Wait a moment and try again.",
+    "unavailable": "Answers are unavailable right now. Try again in a few minutes.",
+    "failed": "Something went wrong. Try again.",
+    "loadFailed": "Couldn’t open this conversation.",
+    "notFound": "This conversation doesn’t exist any more.",
+    "writing": "Writing…",
+    "thinking": "Reading your library…",
+    "attachedClipping": "Highlight #{{id}}",
+    "attachedBook": "A book on your shelf"
+  },
+  "tools": {
+    "search_clippings": {
+      "running": "Searching your highlights for “{{query}}”…",
+      "runningAll": "Searching your highlights…",
+      "runningPublic": "Searching public highlights for “{{query}}”…",
+      "done_one": "Searched your highlights · {{count}} found",
+      "done_other": "Searched your highlights · {{count}} found",
+      "donePublic_one": "Searched public highlights · {{count}} found",
+      "donePublic_other": "Searched public highlights · {{count}} found"
+    },
+    "get_clipping": {
+      "running": "Opening a highlight…",
+      "done": "Opened a highlight"
+    },
+    "list_books": {
+      "running": "Reading your shelf…",
+      "done_one": "Read your shelf · {{count}} book",
+      "done_other": "Read your shelf · {{count}} books"
+    },
+    "get_book": {
+      "running": "Opening a book…",
+      "done": "Opened {{title}}"
+    },
+    "find_readers": {
+      "running": "Looking for other readers…",
+      "done_one": "Found {{count}} reader",
+      "done_other": "Found {{count}} readers"
+    },
+    "get_reading_stats": {
+      "running": "Counting your highlights…",
+      "done": "Counted your highlights"
+    },
+    "get_yearly_report": {
+      "running": "Reading your {{year}}…",
+      "done": "Read your {{year}}"
+    },
+    "make_share_card": {
+      "running": "Drawing a share card…",
+      "done": "Drew a share card"
+    },
+    "recommend_books": {
+      "running": "Finding books for you…",
+      "done_one": "Picked {{count}} book",
+      "done_other": "Picked {{count}} books"
+    },
+    "error": "Couldn’t finish this step",
+    "showAll_one": "Show all {{count}} highlights",
+    "showAll_other": "Show all {{count}} highlights",
+    "showFewer": "Show fewer",
+    "noResults": "Nothing matched.",
+    "private": "Only me"
+  },
+  "cards": {
+    "rating": "Rated {{rating}}",
+    "highlights_one": "{{count}} highlight",
+    "highlights_other": "{{count}} highlights",
+    "publicHighlights_one": "{{count}} public highlight",
+    "publicHighlights_other": "{{count}} public highlights",
+    "comments_one": "Discussion · {{count}}",
+    "comments_other": "Discussion · {{count}}",
+    "openBook": "Open book",
+    "summarize": "Summarize",
+    "summarizeAsk": "Summarize what I highlighted in {{title}}",
+    "askBook": "Ask about it",
+    "askBookPrompt": "Tell me about {{title}}",
+    "readingSince": "Reading since {{date}}",
+    "lastRead": "Last highlight {{date}}",
+    "statsTitle": "Highlights in {{year}}",
+    "statsTitleAll": "Highlights by year",
+    "statsTotal_one": "{{count}} highlight",
+    "statsTotal_other": "{{count}} highlights",
+    "yearTitle": "Your {{year}} in reading",
+    "yearBooks_one": "{{count}} book",
+    "yearBooks_other": "{{count}} books",
+    "yearHighlights_one": "{{count}} highlight",
+    "yearHighlights_other": "{{count}} highlights",
+    "busiestDay": "Busiest day: {{date}} · {{count}}",
+    "playWrapped": "Play your Wrapped",
+    "pickBecause": "Because you highlighted",
+    "pickSearch": "Find it",
+    "viewProfile": "View profile",
+    "download": "Download",
+    "editCard": "Edit card",
+    "shareCardAlt": "A share card of the highlight from {{title}}"
+  },
+  "detail": {
+    "title": "Highlight",
+    "openPage": "Open page",
+    "shareCard": "Share card",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "copyText": "Copy text",
+    "textCopied": "Text copied",
+    "findSimilar": "Find similar",
+    "findSimilarAsk": "Find highlights like this one: “{{quote}}”",
+    "whoElse": "Who else",
+    "whoElseAsk": "Who else highlighted {{title}}?",
+    "askAbout": "Ask about this highlight",
+    "askPrompts": {
+      "explain": "What is this passage saying?",
+      "connect": "Where else in my library do I come back to this?",
+      "context": "What happens around this part of the book?"
+    },
+    "onlyMe": "Only you can see this highlight.",
+    "by": "Highlighted by {{name}}",
+    "page": "Location {{page}}"
+  },
+  "share": {
+    "title": "Share card",
+    "style": "Style",
+    "styles": {
+      "paper": "Paper",
+      "ink": "Ink",
+      "marker": "Marker"
+    },
+    "note": "Note",
+    "notePlaceholder": "A line under the quote (optional)",
+    "noteHint": "Up to 140 characters.",
+    "download": "Download",
+    "copyImage": "Copy image",
+    "imageCopied": "Image copied",
+    "copyFailed": "Your browser couldn’t copy the image. Download it instead.",
+    "loading": "Drawing…"
+  }
+}

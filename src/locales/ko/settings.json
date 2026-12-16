@@ -10,6 +10,7 @@
     "orders": "구독",
     "webhooks": "웹훅",
     "mcp": "AI 및 MCP",
+    "credits": "AI 크레딧",
     "email": "이메일 가져오기",
     "notes": "메모",
     "exports": "내보내기",
@@ -155,6 +156,45 @@
       "createdDescription": "토큰은 지금 한 번만 표시됩니다. 잃어버렸다면 취소하고 새로 만드세요.",
       "done": "완료"
     }
+  },
+  "credits": {
+    "title": "AI 크레딧",
+    "description": "ClippingKK AI의 답변은 얼마나 읽고 쓰는지에 따라 몇 크레딧을 써요. 이미 받은 요약은 다시 열어도 크레딧을 쓰지 않아요.",
+    "remaining": "{{granted}} 중 남은 크레딧",
+    "plan": "{{plan}} 요금제",
+    "refillsOn": "{{date}}에 {{granted}} 크레딧으로 충전돼요.",
+    "renewsOn": "구독이 갱신되면 {{granted}} 크레딧으로 충전돼요. 예정일은 {{date}}이에요.",
+    "plans": {
+      "title": "요금제",
+      "free": "무료",
+      "freeCredits": "매달 30 크레딧",
+      "freeNote": "매달 1일에 충전돼요.",
+      "premium": "Premium",
+      "premiumCredits": "매달 500 크레딧",
+      "premiumNote": "구독이 갱신될 때마다 충전돼요.",
+      "current": "현재 요금제",
+      "upgrade": "Premium 알아보기"
+    },
+    "usage": {
+      "title": "최근 사용",
+      "description": "크레딧을 어디에 썼는지 최신순으로 보여 줘요.",
+      "when": "언제",
+      "what": "무엇",
+      "credits": "크레딧",
+      "empty": "아직 없어요. ClippingKK에게 무언가 물어보면 여기에 표시돼요.",
+      "end": "모두 표시했어요.",
+      "loadMore": "더 보기",
+      "failed": "더 불러오지 못했어요. 다시 시도해 주세요.",
+      "features": {
+        "chat": "대화",
+        "book-summary": "책 요약",
+        "passage-note": "문단 노트",
+        "recommendations": "책 추천",
+        "title": "대화 제목"
+      },
+      "untitled": "제목 없음"
+    },
+    "ask": "ClippingKK에게 묻기"
   },
   "email": {
     "title": "이메일로 가져오기",

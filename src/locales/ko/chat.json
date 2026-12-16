@@ -1,0 +1,238 @@
+{
+  "meta": {
+    "title": "ClippingKK — 하이라이트에게 물어보세요",
+    "description": "지금까지 남긴 모든 하이라이트와 대화하세요. 한 문단, 한 권의 책, 한 해의 독서를 물으면 Kindle과 WeRead 하이라이트로 답해 드려요."
+  },
+  "hero": {
+    "eyebrow": "ClippingKK AI · Kindle과 WeRead 하이라이트를 읽어요",
+    "titleStart": "지금까지 남긴 모든",
+    "titleMark": "하이라이트와 대화하세요.",
+    "lede": "한 문단, 한 권의 책, 한 해의 독서에 대해 물어보세요. 답은 당신의 하이라이트로 돌아와요. 열어 보고, 검색하고, 공유할 수 있어요.",
+    "greeting": "{{name}}님, 요즘 무엇을 읽고 있나요?",
+    "greetingLede": "하이라이트, 책, 같은 책을 읽는 사람들에 대해 물어보세요."
+  },
+  "composer": {
+    "label": "ClippingKK에게 묻기",
+    "followUp": "이어서 묻기…",
+    "placeholders": {
+      "passage": "좋아하는 문단에 대해 물어보세요…",
+      "solitude": "고독에 대해 어떤 하이라이트를 남겼나요?",
+      "readers": "《삼체》를 좋아한 다른 독자 찾기",
+      "share": "최근 하이라이트로 공유 카드 만들기"
+    },
+    "send": "보내기",
+    "stop": "중지",
+    "model": "모델: {{model}}",
+    "models": {
+      "auto": "자동",
+      "autoHint": "질문마다 알맞은 모델을 골라요"
+    },
+    "moreModels": "더 많은 모델이 곧 추가돼요.",
+    "removeRef": "{{label}} 빼기",
+    "refBook": "책",
+    "tooLong": "{{count}}자 이내로 써 주세요.",
+    "hint": "Enter로 보내기 · Shift+Enter로 줄바꿈"
+  },
+  "suggestions": {
+    "solitude": "고독에 대해 어떤 하이라이트를 남겼나요?",
+    "year": "올해 나의 독서를 요약해 줘",
+    "readers": "《삼체》를 좋아한 사람은 또 누가 있나요?",
+    "share": "최근 하이라이트로 공유 카드 만들기",
+    "recent": "이번 주에 남긴 하이라이트 보여 줘",
+    "next": "다음에는 무엇을 읽을까요?"
+  },
+  "pending": {
+    "title": "질문을 이 기기에 저장했어요",
+    "body": "로그인하면 자동으로 보내져요. 이곳으로 돌아오면 답이 쓰이고 있을 거예요.",
+    "edit": "질문 고치기",
+    "signIn": "로그인하고 묻기"
+  },
+  "showcase": {
+    "label": "지금 ClippingKK에서",
+    "hint": "카드를 누르면 그에 대해 물어봐요",
+    "highlightedBy": "{{name}}님의 하이라이트",
+    "bookHighlights_other": "공개 하이라이트 {{count}}개",
+    "readerHint": "ClippingKK의 독자",
+    "askClipping": "이 문단은 무슨 이야기인가요? “{{quote}}”",
+    "askBook": "《{{title}}》에 대해 알려 주고, 독자들이 어떤 부분을 하이라이트했는지 보여 줘",
+    "askReader": "{{name}}님은 어떤 문장을 하이라이트하나요?"
+  },
+  "sidebar": {
+    "label": "대화",
+    "newChat": "새 대화",
+    "library": "내 서재",
+    "discover": "둘러보기",
+    "settings": "설정",
+    "today": "오늘",
+    "yesterday": "어제",
+    "week": "지난 7일",
+    "month": "지난 30일",
+    "earlier": "이전",
+    "untitled": "새 대화",
+    "empty": "대화가 여기에 표시돼요.",
+    "loadMore": "더 보기",
+    "options": "“{{title}}” 옵션",
+    "rename": "이름 바꾸기",
+    "delete": "삭제",
+    "renameTitle": "대화 이름 바꾸기",
+    "renameLabel": "제목",
+    "save": "저장",
+    "cancel": "취소",
+    "deleteTitle": "이 대화를 삭제할까요?",
+    "deleteBody": "“{{title}}”와 그 답변이 영구히 사라져요. 하이라이트는 그대로 남아요.",
+    "deleted": "대화를 삭제했어요",
+    "open": "대화 목록",
+    "close": "대화 목록 닫기",
+    "failed": "대화를 불러오지 못했어요."
+  },
+  "credits": {
+    "label": "AI 크레딧",
+    "meter": "{{granted}} 중 {{remaining}} 크레딧",
+    "count_other": "{{count}} 크레딧",
+    "refillsOn": "{{date}} 충전",
+    "renewsOn": "Premium이 갱신되면 충전",
+    "plan": {
+      "free": "무료",
+      "premium": "Premium"
+    },
+    "low": "크레딧이 얼마 남지 않았어요: {{count}} 크레딧.",
+    "outFreeTitle": "이번 달 무료 크레딧을 모두 썼어요",
+    "outFreeBody": "Premium에는 매달 500 크레딧이 포함돼요. 무료 크레딧은 {{date}}에 충전돼요.",
+    "outPremiumTitle": "이번 기간의 크레딧을 모두 썼어요",
+    "outPremiumBody": "{{date}}에 구독이 갱신되면 충전돼요. 그동안에도 서재를 읽고 검색할 수 있어요.",
+    "seePremium": "Premium 알아보기",
+    "details": "크레딧 자세히 보기"
+  },
+  "thread": {
+    "you": "나",
+    "assistant": "ClippingKK",
+    "copy": "답변 복사",
+    "copied": "복사했어요",
+    "regenerate": "다시 생성",
+    "cost_other": "{{count}} 크레딧",
+    "stopped": "답변이 끝나기 전에 멈췄어요.",
+    "stoppedFree": "답변이 끝나기 전에 멈췄어요. 크레딧은 쓰지 않았어요.",
+    "retry": "다시 시도",
+    "rateLimited": "한꺼번에 질문이 너무 많아요. 잠시 후 다시 시도해 주세요.",
+    "unavailable": "지금은 답할 수 없어요. 몇 분 뒤 다시 시도해 주세요.",
+    "failed": "문제가 생겼어요. 다시 시도해 주세요.",
+    "loadFailed": "이 대화를 열지 못했어요.",
+    "notFound": "이 대화는 더 이상 없어요.",
+    "writing": "쓰는 중…",
+    "thinking": "서재를 읽는 중…",
+    "attachedClipping": "하이라이트 #{{id}}",
+    "attachedBook": "서재의 책 한 권"
+  },
+  "tools": {
+    "search_clippings": {
+      "running": "하이라이트에서 “{{query}}” 찾는 중…",
+      "runningAll": "하이라이트를 찾는 중…",
+      "runningPublic": "공개 하이라이트에서 “{{query}}” 찾는 중…",
+      "done_other": "하이라이트를 찾았어요 · {{count}}개",
+      "donePublic_other": "공개 하이라이트를 찾았어요 · {{count}}개"
+    },
+    "get_clipping": {
+      "running": "하이라이트를 여는 중…",
+      "done": "하이라이트를 열었어요"
+    },
+    "list_books": {
+      "running": "서재를 둘러보는 중…",
+      "done_other": "서재를 둘러봤어요 · 책 {{count}}권"
+    },
+    "get_book": {
+      "running": "책을 여는 중…",
+      "done": "《{{title}}》을 열었어요"
+    },
+    "find_readers": {
+      "running": "다른 독자를 찾는 중…",
+      "done_other": "독자 {{count}}명을 찾았어요"
+    },
+    "get_reading_stats": {
+      "running": "하이라이트를 세는 중…",
+      "done": "하이라이트를 셌어요"
+    },
+    "get_yearly_report": {
+      "running": "{{year}}년을 돌아보는 중…",
+      "done": "{{year}}년을 돌아봤어요"
+    },
+    "make_share_card": {
+      "running": "공유 카드를 그리는 중…",
+      "done": "공유 카드를 그렸어요"
+    },
+    "recommend_books": {
+      "running": "책을 고르는 중…",
+      "done_other": "책 {{count}}권을 골랐어요"
+    },
+    "error": "이 단계를 끝내지 못했어요",
+    "showAll_other": "하이라이트 {{count}}개 모두 보기",
+    "showFewer": "접기",
+    "noResults": "일치하는 내용이 없어요.",
+    "private": "나만 보기"
+  },
+  "cards": {
+    "rating": "평점 {{rating}}",
+    "highlights_other": "하이라이트 {{count}}개",
+    "publicHighlights_other": "공개 하이라이트 {{count}}개",
+    "comments_other": "토론 · {{count}}",
+    "openBook": "책 열기",
+    "summarize": "요약",
+    "summarizeAsk": "《{{title}}》에서 내가 남긴 하이라이트를 요약해 줘",
+    "askBook": "이 책에 대해 묻기",
+    "askBookPrompt": "《{{title}}》에 대해 알려 줘",
+    "readingSince": "{{date}}부터 읽는 중",
+    "lastRead": "마지막 하이라이트 {{date}}",
+    "statsTitle": "{{year}}년의 하이라이트",
+    "statsTitleAll": "연도별 하이라이트",
+    "statsTotal_other": "하이라이트 {{count}}개",
+    "yearTitle": "나의 {{year}}년 독서",
+    "yearBooks_other": "책 {{count}}권",
+    "yearHighlights_other": "하이라이트 {{count}}개",
+    "busiestDay": "가장 바빴던 날: {{date}} · {{count}}개",
+    "playWrapped": "올해의 Wrapped 보기",
+    "pickBecause": "이 하이라이트 때문에",
+    "pickSearch": "찾아보기",
+    "viewProfile": "프로필 보기",
+    "download": "다운로드",
+    "editCard": "카드 편집",
+    "shareCardAlt": "《{{title}}》 하이라이트의 공유 카드"
+  },
+  "detail": {
+    "title": "하이라이트",
+    "openPage": "페이지 열기",
+    "shareCard": "공유 카드",
+    "copyLink": "링크 복사",
+    "linkCopied": "링크를 복사했어요",
+    "copyText": "텍스트 복사",
+    "textCopied": "텍스트를 복사했어요",
+    "findSimilar": "비슷한 하이라이트",
+    "findSimilarAsk": "이것과 비슷한 하이라이트를 찾아 줘: “{{quote}}”",
+    "whoElse": "또 누가",
+    "whoElseAsk": "《{{title}}》을 하이라이트한 사람은 또 누가 있나요?",
+    "askAbout": "이 하이라이트에 대해 묻기",
+    "askPrompts": {
+      "explain": "이 문단은 무슨 말을 하고 있나요?",
+      "connect": "내 서재에서 이 생각으로 돌아오는 곳이 또 있나요?",
+      "context": "책에서 이 부분 앞뒤로 무슨 일이 있나요?"
+    },
+    "onlyMe": "이 하이라이트는 나만 볼 수 있어요.",
+    "by": "{{name}}님의 하이라이트",
+    "page": "위치 {{page}}"
+  },
+  "share": {
+    "title": "공유 카드",
+    "style": "스타일",
+    "styles": {
+      "paper": "종이",
+      "ink": "잉크",
+      "marker": "형광펜"
+    },
+    "note": "메모",
+    "notePlaceholder": "인용문 아래에 넣을 한 줄 (선택)",
+    "noteHint": "140자까지 쓸 수 있어요.",
+    "download": "다운로드",
+    "copyImage": "이미지 복사",
+    "imageCopied": "이미지를 복사했어요",
+    "copyFailed": "브라우저에서 이미지를 복사하지 못했어요. 대신 다운로드해 주세요.",
+    "loading": "그리는 중…"
+  }
+}

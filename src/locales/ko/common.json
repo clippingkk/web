@@ -5,10 +5,12 @@
     "openLibrary": "내 서재 열기",
     "nav": {
       "label": "주 메뉴",
+      "ask": "묻기",
       "library": "서재",
       "square": "광장",
       "upload": "가져오기",
-      "me": "나"
+      "me": "나",
+      "about": "소개"
     },
     "search": {
       "open": "검색"

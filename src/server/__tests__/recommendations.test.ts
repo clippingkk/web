@@ -7,34 +7,38 @@ import { AI_CONTEXT_EVENT, type RecommendationsContext } from '@/lib/ai/schemas'
 
 import {
   aiRequest,
-  fakeAdapter,
+  fakeModel,
   promptData,
   promptSystem,
   reply,
   sseEvents,
   type FakeReply,
-} from './fake-ai-adapter'
+} from './fake-ai-model'
 
 const mocks = vi.hoisted(() => ({
-  createAdapter: vi.fn(),
+  model: undefined as unknown,
   auth: vi.fn(),
-  isPremium: vi.fn(),
   wenqu: vi.fn(),
+  shelfFails: false,
   cache: new Map<string, unknown>(),
 }))
 const getDatabase = vi.hoisted(() => vi.fn())
 
-vi.mock('@tanstack/ai-openai', () => ({
-  createOpenaiChat: mocks.createAdapter,
-  OPENAI_CHAT_MODELS: ['test-model'],
+vi.mock('@ai-sdk/anthropic', () => ({
+  createAnthropic: () => () => mocks.model,
 }))
 vi.mock('../env', () => ({
   getServerEnv: () => ({
-    OPENAI_API_KEY: 'test-key',
-    OPENAI_MODEL: 'test-model',
+    ANTHROPIC_API_KEY: 'test-key',
+    AI_CHAT_MODEL: 'claude-sonnet-5-5',
+    AI_CREDITS_FREE: 30,
+    AI_CREDITS_PREMIUM: 500,
   }),
 }))
-vi.mock('../billing/premium', () => ({ isPremium: mocks.isPremium }))
+vi.mock('../billing/premium', () => ({
+  isPremium: async () => false,
+  premiumEndAt: async () => null,
+}))
 vi.mock('../auth', async (original) => ({
   ...(await original<typeof import('../auth')>()),
   optionalUserId: mocks.auth,
@@ -50,6 +54,18 @@ vi.mock('@/services/wenqu', async (original) => ({
   ...(await original<typeof import('@/services/wenqu')>()),
   wenquRequest: mocks.wenqu,
 }))
+// Book facts load only while the prompt is being prepared, after the hold.
+vi.mock('../ai/book-facts', async (original) => {
+  const actual = await original<typeof import('../ai/book-facts')>()
+  return {
+    ...actual,
+    loadBooks: (...args: Parameters<typeof actual.loadBooks>) => {
+      if (mocks.shelfFails)
+        throw new Error('connection to secret-host.internal failed')
+      return actual.loadBooks(...args)
+    },
+  }
+})
 
 import { aiStreamResponse } from '../ai/routes'
 import { migratePglite } from '../db/__tests__/pglite'
@@ -76,7 +92,7 @@ const pg = new PGlite()
 const db = drizzle(pg, { schema })
 
 let scripted: FakeReply
-let harness: ReturnType<typeof fakeAdapter>
+let harness: ReturnType<typeof fakeModel>
 
 type ShelfPrompt = {
   shelf: {
@@ -117,14 +133,16 @@ beforeAll(async () => {
 }, 30_000)
 
 beforeEach(async () => {
-  await pg.exec('TRUNCATE users, clippings RESTART IDENTITY')
+  await pg.exec(
+    'TRUNCATE users, clippings, ai_credit_periods, ai_usage RESTART IDENTITY CASCADE'
+  )
   getDatabase.mockReturnValue({ db })
   mocks.cache.clear()
+  mocks.shelfFails = false
   scripted = reply(listOf('One', 'Two', 'Three'))
-  harness = fakeAdapter(() => scripted)
-  mocks.createAdapter.mockImplementation(() => harness.adapter)
+  harness = fakeModel(() => scripted)
+  mocks.model = harness.model
   mocks.auth.mockResolvedValue(READER)
-  mocks.isPremium.mockResolvedValue(true)
   mocks.wenqu.mockResolvedValue({ books: [] })
   await db.insert(schema.users).values([
     {
@@ -285,19 +303,20 @@ describe('recommendations', () => {
 
   test('a failure while preparing the prompt tells the reader nothing about why', async () => {
     await db.insert(schema.clippings).values([clipping('Walden', 'A line.')])
-    // The access check and the library load, then the database goes away.
-    getDatabase
-      .mockReturnValueOnce({ db })
-      .mockReturnValueOnce({ db })
-      .mockImplementation(() => {
-        throw new Error('connection to secret-host.internal failed')
-      })
+    mocks.shelfFails = true
     const body = await (await ask()).text()
     expect(body).toContain('RUN_ERROR')
     expect(body).toContain('AI_GENERATION_FAILED')
     expect(body).not.toContain('secret-host')
     expect(harness.calls).toHaveLength(0)
     expect(mocks.cache.size).toBe(0)
+    // The hold it took first is freed: nothing ran.
+    const [row] = await db.select().from(schema.aiUsage)
+    expect(row).toMatchObject({
+      feature: 'recommendations',
+      title: null,
+      status: 'released',
+    })
   })
 
   test('a reader with no highlights never reaches the model', async () => {

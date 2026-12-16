@@ -20,10 +20,19 @@ type DeepPartial<T> = T extends (infer U)[]
 
 export class AIRequestError extends Error {
   readonly code?: string
+  /** With `CREDITS_EXHAUSTED`: the reader's plan and when credits come back. */
+  readonly plan?: 'free' | 'premium'
+  readonly resetsAt?: string | null
 
-  constructor(message: string, code?: string) {
+  constructor(
+    message: string,
+    code?: string,
+    credits?: { plan?: 'free' | 'premium'; resetsAt?: string | null }
+  ) {
     super(message)
     this.code = code
+    this.plan = credits?.plan
+    this.resetsAt = credits?.resetsAt
   }
 }
 
@@ -34,7 +43,8 @@ export const aiFetch: typeof fetch = async (input, init) => {
     const body = await response.json().catch(() => null)
     throw new AIRequestError(
       body?.msg || 'AI generation failed. Please try again.',
-      body?.code
+      body?.code,
+      { plan: body?.plan, resetsAt: body?.resetsAt }
     )
   }
   return response

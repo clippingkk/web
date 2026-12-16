@@ -10,6 +10,9 @@ export type ApiErrorResponse = {
   error: string
   /** Machine-readable reason, e.g. `PREMIUM_REQUIRED` or `ALREADY_PREMIUM`. */
   code?: string
+  /** With `CREDITS_EXHAUSTED`: the reader's plan and when their credits refill. */
+  plan?: 'free' | 'premium'
+  resetsAt?: string | null
 }
 
 export type ApiResponse<T> = ApiSuccessResponse<T> | ApiErrorResponse

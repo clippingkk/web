@@ -36,15 +36,21 @@ describe('pricing copy', () => {
     expect(en.features.rssExtended).toContain(String(RSS_FEED_LIMIT.premium))
     expect(zh.features.rssExtended).toContain(String(RSS_FEED_LIMIT.premium))
     expect(ko.features.rssExtended).toContain(String(RSS_FEED_LIMIT.premium))
-    // AI leads the Premium card as its own callout, never with a quota.
+    // AI leads the Premium card as its own callout, its allowance in the title.
     for (const [lng, messages] of Object.entries(locales)) {
-      expect(messages.plan.premium.ai.title, lng).toBeTruthy()
+      expect(messages.plan.premium.ai.title, lng).toContain('500')
       expect(messages.plan.premium.ai.body, lng).not.toMatch(/\d/)
       expect(messages.ai.body, lng).not.toMatch(/\d/)
     }
   })
 
-  it('does not advertise a highlight cap, a free AI quota, or Premium-only uploads', () => {
+  it('gives Free a small AI allowance of its own', () => {
+    expect(FREE_FEATURES).toContain('aiCredits')
+    for (const [lng, messages] of Object.entries(locales))
+      expect(messages.features.aiCredits, lng).toContain('30')
+  })
+
+  it('does not advertise a highlight cap or Premium-only uploads', () => {
     const blob = JSON.stringify(locales)
     expect(blob).not.toMatch(/2[,.]?000/)
     expect(blob).not.toMatch(/1[,.]?000/)

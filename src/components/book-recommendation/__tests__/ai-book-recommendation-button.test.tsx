@@ -116,22 +116,15 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-function open(isPremium: boolean, state: Record<string, unknown> = idle) {
+function open(state: Record<string, unknown> = idle) {
   hook.state = state
-  render(<AIBookRecommendationButton owner="reader" isPremium={isPremium} />)
+  render(<AIBookRecommendationButton owner="reader" />)
   fireEvent.click(screen.getByRole('button', { name: ai.recommendations.open }))
 }
 
-it('never calls the model for a free reader', () => {
-  open(false)
-  expect(screen.getByText(ai.recommendations.premiumDescription)).toBeTruthy()
-  expect(hook.options).not.toHaveBeenCalled()
-  expect(hook.generate).not.toHaveBeenCalled()
-})
-
 it('one click opens the sheet and starts writing in the reader’s language', () => {
   hook.state = idle
-  render(<AIBookRecommendationButton owner="reader" isPremium />)
+  render(<AIBookRecommendationButton owner="reader" />)
   expect(hook.generate).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: ai.recommendations.open }))
   expect(hook.generate).toHaveBeenCalledWith({
@@ -141,12 +134,12 @@ it('one click opens the sheet and starts writing in the reader’s language', ()
 })
 
 it('reopening does not generate again', () => {
-  open(true, { ...idle, result: { object: LIST, context: CONTEXT } })
+  open({ ...idle, result: { object: LIST, context: CONTEXT } })
   expect(hook.generate).not.toHaveBeenCalled()
 })
 
 it('fills in books as they arrive and holds back the catalogue lookup', () => {
-  open(true, {
+  open({
     ...idle,
     isLoading: true,
     context: CONTEXT,
@@ -163,7 +156,7 @@ it('fills in books as they arrive and holds back the catalogue lookup', () => {
 })
 
 it('shows covers and links only when the catalogue agrees', () => {
-  open(true, {
+  open({
     ...idle,
     result: { object: LIST, context: CONTEXT },
     context: CONTEXT,
@@ -188,7 +181,7 @@ it('shows covers and links only when the catalogue agrees', () => {
 })
 
 it('asking again is one click and tells the server to write anew', () => {
-  open(true, {
+  open({
     ...idle,
     result: { object: LIST, context: CONTEXT },
     context: CONTEXT,
@@ -201,7 +194,7 @@ it('asking again is one click and tells the server to write anew', () => {
 })
 
 it('a first failure has a way forward', () => {
-  open(true, {
+  open({
     ...idle,
     error: Object.assign(new Error('x'), { code: 'NOT_FOUND' }),
   })

@@ -6,7 +6,6 @@
     "rewrite": "다시 쓰기",
     "stop": "중지",
     "retry": "다시 시도",
-    "upgrade": "Premium 알아보기",
     "disclaimer": "AI가 쓴 글이니 중요한 내용은 직접 확인해 주세요."
   },
   "errors": {
@@ -18,9 +17,7 @@
   },
   "bookSummary": {
     "title": "이 책에서 당신이 간직한 것",
-    "premiumTitle": "이 책에서 간직한 것 살펴보기",
     "description": "한 번의 클릭으로 하이라이트가 이 책의 짧은 초상이 됩니다. 하이라이트를 관통하는 생각, 그 주변의 갈래, 그리고 가져갈 질문 하나까지요.",
-    "premiumDescription": "Premium은 당신이 간직한 문장을 근거로 이 책의 짧은 초상을 써 드려요.",
     "generate": "내 하이라이트 요약하기",
     "working": "하이라이트를 읽는 중…",
     "question": "가져갈 질문",
@@ -30,9 +27,7 @@
   },
   "passageNote": {
     "title": "여백 노트",
-    "premiumTitle": "이 문장 이해하기",
     "description": "이 문장이 무슨 말인지, 그 밑에 무엇이 있는지, 그리고 생각해 볼 질문 하나를 짧게 적어 드려요.",
-    "premiumDescription": "Premium은 어떤 하이라이트에든 짧은 여백 노트를 더해 드려요.",
     "generate": "이 문장 풀이하기",
     "working": "문장을 읽는 중…",
     "reading": "행간 읽기",
@@ -43,8 +38,6 @@
   "recommendations": {
     "open": "다음에 읽을 책",
     "title": "당신을 위해 고른 책",
-    "premiumTitle": "하이라이트에서 고른 책",
-    "premiumDescription": "Premium은 당신이 간직한 문장을 읽고, 이유와 함께 다음에 읽을 책을 제안해요.",
     "working": "책장을 살펴보는 중…",
     "because": "《{{title}}》을(를) 읽으셨으니까요",
     "viewBook": "이 책 보기",

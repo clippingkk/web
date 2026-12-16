@@ -66,30 +66,21 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-function renderPanel(
-  access: 'anonymous' | 'free' | 'premium',
-  state: Record<string, unknown> = idle
-) {
+function renderPanel(signedIn: boolean, state: Record<string, unknown> = idle) {
   hook.state = state
   return render(
-    <PassageNotePanel clippingId={7} access={access} initial={null} />
+    <PassageNotePanel clippingId={7} signedIn={signedIn} initial={null} />
   )
 }
 
 it('stays out of the way of signed-out readers', () => {
-  const { container } = renderPanel('anonymous')
+  const { container } = renderPanel(false)
   expect(container.innerHTML).toBe('')
   expect(hook.options).not.toHaveBeenCalled()
 })
 
-it('offers a free reader Premium without loading the hook', () => {
-  renderPanel('free')
-  expect(screen.getByText(ai.passageNote.premiumDescription)).toBeTruthy()
-  expect(hook.options).not.toHaveBeenCalled()
-})
-
 it('explains on one click, in the reader’s language', () => {
-  renderPanel('premium')
+  renderPanel(true)
   expect(hook.generate).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: ai.passageNote.generate }))
   expect(hook.generate).toHaveBeenCalledWith({
@@ -100,7 +91,7 @@ it('explains on one click, in the reader’s language', () => {
 })
 
 it('renders each finished part, and leaves out what the model left out', () => {
-  renderPanel('premium', {
+  renderPanel(true, {
     ...idle,
     result: { object: NOTE, context: null },
   })
@@ -118,12 +109,10 @@ it('renders each finished part, and leaves out what the model left out', () => {
 })
 
 it('shows progress, then the first field as it arrives', () => {
-  const view = renderPanel('premium', { ...idle, isLoading: true })
+  const view = renderPanel(true, { ...idle, isLoading: true })
   expect(screen.getByText(ai.passageNote.working)).toBeTruthy()
   hook.state = { ...idle, isLoading: true, draft: { gist: 'A plain' } }
-  view.rerender(
-    <PassageNotePanel clippingId={7} access="premium" initial={null} />
-  )
+  view.rerender(<PassageNotePanel clippingId={7} signedIn initial={null} />)
   expect(screen.getByText('A plain')).toBeTruthy()
   expect(screen.queryByText(ai.passageNote.working)).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: ai.actions.stop }))
@@ -131,7 +120,7 @@ it('shows progress, then the first field as it arrives', () => {
 })
 
 it('offers a retry when it fails before any word', () => {
-  renderPanel('premium', { ...idle, error: new Error('nope') })
+  renderPanel(true, { ...idle, error: new Error('nope') })
   expect(screen.getByRole('alert').textContent).toContain(ai.errors.generic)
   fireEvent.click(screen.getByRole('button', { name: ai.actions.retry }))
   expect(hook.generate).toHaveBeenCalledWith({

@@ -4,6 +4,10 @@ import { PGlite } from '@electric-sql/pglite'
 import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/pglite'
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+vi.hoisted(() => {
+  process.env.DATABASE_URL ??= 'postgresql://postgres:admin@localhost:5432/test'
+  process.env.REDIS_URL ??= 'redis://localhost:6379'
+})
 const gate = vi.hoisted(() => ({ grant: vi.fn() }))
 vi.mock('../../db', () => ({ getDatabase: vi.fn() }))
 vi.mock('../gate', () => ({ upsertAppleGrant: gate.grant }))
@@ -32,7 +36,9 @@ beforeAll(async () => {
   vi.mocked(getDatabase).mockReturnValue({ db } as never)
 }, 30000)
 beforeEach(async () => {
-  await pg.exec('TRUNCATE users, apple_subscriptions RESTART IDENTITY')
+  await pg.exec(
+    'TRUNCATE users, apple_subscriptions, ai_credit_periods RESTART IDENTITY'
+  )
   gate.grant.mockReset()
   gate.grant.mockResolvedValue({})
   ;[{ id: reader }, { id: other }] = await db
@@ -245,4 +251,22 @@ it('says the App Store bills a reader with a live Apple subscription', () => {
   expect(
     activeProvider({ ...state, subscriptions: [state.subscriptions[0]] })
   ).toBeNull()
+})
+
+it('refills AI credits once per paid transaction, not for a refund', async () => {
+  const periods = () => db.select().from(schema.aiCreditPeriods)
+  await applyAppleUpdate(reader, { transaction: transaction() })
+  await applyAppleUpdate(reader, { transaction: transaction() })
+  expect(await periods()).toMatchObject([
+    { userId: reader, plan: 'premium', source: 'apple', sourceRef: '1000' },
+  ])
+  await applyAppleUpdate(reader, {
+    transaction: transaction({
+      transactionId: '1001',
+      expiresDate: now + 60 * DAY,
+      signedDate: now + 1,
+      revocationDate: now + 2,
+    }),
+  })
+  expect(await periods()).toHaveLength(1)
 })

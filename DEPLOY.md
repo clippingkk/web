@@ -135,8 +135,9 @@ service is unavailable, or that the database schema has drifted from
 ## Build from source
 
 Build the standalone Next.js image. AI prompts are version controlled and need
-no generation step. Supply `OPENAI_API_KEY` and `OPENAI_MODEL` as runtime secrets
-before enabling AI generation; no AI credentials are needed during the build.
+no generation step. Supply `ANTHROPIC_API_KEY` as a runtime secret (and optionally
+`AI_CHAT_MODEL`, `AI_TITLE_MODEL`) before enabling AI features; no AI credentials are
+needed during the build.
 
 ```bash
 docker build \

@@ -126,6 +126,7 @@ export async function streamBookSummary(
     fingerprint: fingerprintFor(source.highlights),
     force: input.force,
     signal,
+    billing: { userId, title: shortBookTitle(source.title) },
     attributes: {
       'user.id': userId,
       'book.id': input.bookId,

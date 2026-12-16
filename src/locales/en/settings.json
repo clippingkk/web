@@ -10,6 +10,7 @@
     "orders": "Subscription",
     "webhooks": "Webhooks",
     "mcp": "AI & MCP",
+    "credits": "AI credits",
     "email": "Email import",
     "notes": "Notes",
     "exports": "Exports",
@@ -156,6 +157,45 @@
       "createdDescription": "This is the only time it is shown. If you lose it, revoke it and create a new one.",
       "done": "Done"
     }
+  },
+  "credits": {
+    "title": "AI credits",
+    "description": "Every answer from ClippingKK AI uses a few credits, depending on how much it reads and writes. A summary you already have opens again for free.",
+    "remaining": "left of {{granted}}",
+    "plan": "{{plan}} plan",
+    "refillsOn": "Refills to {{granted}} on {{date}}.",
+    "renewsOn": "Refills to {{granted}} when your plan renews, around {{date}}.",
+    "plans": {
+      "title": "Plans",
+      "free": "Free",
+      "freeCredits": "30 credits a month",
+      "freeNote": "Refills on the 1st.",
+      "premium": "Premium",
+      "premiumCredits": "500 credits a month",
+      "premiumNote": "Refills each time your plan renews.",
+      "current": "Your plan",
+      "upgrade": "See Premium"
+    },
+    "usage": {
+      "title": "Recent use",
+      "description": "What used your credits, newest first.",
+      "when": "When",
+      "what": "What",
+      "credits": "Credits",
+      "empty": "Nothing yet. Ask ClippingKK something and it will show up here.",
+      "end": "That’s everything.",
+      "loadMore": "Load more",
+      "failed": "Couldn’t load more. Try again.",
+      "features": {
+        "chat": "Chat",
+        "book-summary": "Book summary",
+        "passage-note": "Passage note",
+        "recommendations": "Recommendations",
+        "title": "Conversation title"
+      },
+      "untitled": "Untitled"
+    },
+    "ask": "Ask ClippingKK"
   },
   "email": {
     "title": "Import by email",

@@ -6,6 +6,7 @@ import {
   index,
   jsonb,
   pgTable,
+  primaryKey,
   real,
   text,
   timestamp,
@@ -491,3 +492,126 @@ export const inboundEmails = pgTable(
 )
 
 export type InboundEmail = typeof inboundEmails.$inferSelect
+
+// AI chat (docs/ai-chat.md). A conversation is one thread with the reader's
+// library; its id is the AI SDK chat id, made by the client for a new chat.
+export const aiConversations = pgTable(
+  'ai_conversations',
+  {
+    id: uuid('id').primaryKey(),
+    userId: int('user_id').notNull(),
+    title: varchar('title', { length: 120 }),
+    model: varchar('model', { length: 32 }).notNull().default('auto'),
+    messageCount: int('message_count').notNull().default(0),
+    lastMessageAt: timestamp('last_message_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
+  },
+  (table) => [
+    index('ai_conversations_user_id_last_message_at_idx')
+      .on(table.userId, table.lastMessageAt)
+      .where(sql`${table.deletedAt} is null`),
+  ]
+)
+
+export type AiConversation = typeof aiConversations.$inferSelect
+
+// The messages of a conversation as the AI SDK's UIMessage: `parts` replays
+// exactly what streamed, tool outputs included. `id` is the SDK's message id,
+// unique within its conversation.
+export const aiMessages = pgTable(
+  'ai_messages',
+  {
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => aiConversations.id, { onDelete: 'cascade' }),
+    id: varchar('id', { length: 64 }).notNull(),
+    userId: int('user_id').notNull(),
+    seq: int('seq').notNull(),
+    role: varchar('role', { length: 16 }).notNull(),
+    parts: jsonb('parts').$type<unknown[]>().notNull(),
+    metadata: jsonb('metadata').$type<Record<string, unknown>>(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.conversationId, table.id] }),
+    uniqueIndex('ai_messages_conversation_id_seq_key').on(
+      table.conversationId,
+      table.seq
+    ),
+    index('ai_messages_user_id_idx').on(table.userId),
+  ]
+)
+
+export type AiMessage = typeof aiMessages.$inferSelect
+
+// A reader's AI credits for one period, in micro-USD (10 000 = 1 credit).
+// Free periods run to the end of the UTC month; a payment (`source` stripe or
+// apple, `sourceRef` the invoice or transaction) starts a Premium one. The
+// current period is the latest whose [periodStart, periodEnd) holds now.
+export const aiCreditPeriods = pgTable(
+  'ai_credit_periods',
+  {
+    id: id(),
+    userId: int('user_id').notNull(),
+    plan: varchar('plan', { length: 16 }).notNull(),
+    source: varchar('source', { length: 16 }).notNull(),
+    sourceRef: varchar('source_ref', { length: 128 }),
+    periodStart: timestamp('period_start', { withTimezone: true }).notNull(),
+    periodEnd: timestamp('period_end', { withTimezone: true }).notNull(),
+    grantedMicros: int('granted_micros').notNull(),
+    usedMicros: int('used_micros').notNull().default(0),
+    heldMicros: int('held_micros').notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    index('ai_credit_periods_user_id_period_start_idx').on(
+      table.userId,
+      table.periodStart
+    ),
+    uniqueIndex('ai_credit_periods_source_ref_key').on(
+      table.source,
+      table.sourceRef
+    ),
+  ]
+)
+
+export type AiCreditPeriod = typeof aiCreditPeriods.$inferSelect
+
+// One row per AI run: the credits held before it started, then what it really
+// cost. Users only ever see credits; the token counts and micro-USD stay here.
+export const aiUsage = pgTable(
+  'ai_usage',
+  {
+    id: id(),
+    userId: int('user_id').notNull(),
+    periodId: int('period_id').notNull(),
+    feature: varchar('feature', { length: 32 }).notNull(),
+    conversationId: uuid('conversation_id'),
+    messageId: varchar('message_id', { length: 64 }),
+    title: varchar('title', { length: 200 }),
+    status: varchar('status', { length: 16 }).notNull().default('reserved'),
+    model: varchar('model', { length: 64 }).notNull(),
+    inputTokens: int('input_tokens').notNull().default(0),
+    cacheReadTokens: int('cache_read_tokens').notNull().default(0),
+    cacheWriteTokens: int('cache_write_tokens').notNull().default(0),
+    outputTokens: int('output_tokens').notNull().default(0),
+    steps: int('steps').notNull().default(0),
+    reservedMicros: int('reserved_micros').notNull(),
+    costMicros: int('cost_micros').notNull().default(0),
+    createdAt: createdAt(),
+    settledAt: timestamp('settled_at', { withTimezone: true }),
+  },
+  (table) => [
+    index('ai_usage_user_id_created_at_idx').on(table.userId, table.createdAt),
+    index('ai_usage_reserved_idx')
+      .on(table.userId, table.createdAt)
+      .where(sql`${table.status} = 'reserved'`),
+  ]
+)
+
+export type AiUsage = typeof aiUsage.$inferSelect

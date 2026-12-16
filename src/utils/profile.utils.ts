@@ -52,6 +52,7 @@ export type DashSection =
   | 'settings/orders'
   | 'settings/webhooks'
   | 'settings/mcp'
+  | 'settings/credits'
   | 'settings/email'
   | 'settings/notes'
 

@@ -110,6 +110,7 @@ export async function streamRecommendations(
       ),
       force: input.force,
       signal,
+      billing: { userId },
       attributes: { 'user.id': userId, 'shelf.books': recent.length },
       prepare: async (previous: Recommendations | null) => {
         const shelf = await buildShelf(userId, recent)

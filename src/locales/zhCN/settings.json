@@ -10,6 +10,7 @@
     "orders": "订阅",
     "webhooks": "Webhook",
     "mcp": "AI 与 MCP",
+    "credits": "AI 点数",
     "email": "邮件导入",
     "notes": "笔记",
     "exports": "导出",
@@ -155,6 +156,45 @@
       "createdDescription": "令牌只会显示这一次。如果丢失，请撤销后重新创建。",
       "done": "完成"
     }
+  },
+  "credits": {
+    "title": "AI 点数",
+    "description": "ClippingKK AI 的每次回答都会用掉几点，取决于它读了多少、写了多少。已经生成过的总结再次打开不再消耗点数。",
+    "remaining": "剩余 / 共 {{granted}} 点",
+    "plan": "{{plan}}",
+    "refillsOn": "将在 {{date}} 补满 {{granted}} 点。",
+    "renewsOn": "订阅续费时补满 {{granted}} 点，大约在 {{date}}。",
+    "plans": {
+      "title": "方案",
+      "free": "免费版",
+      "freeCredits": "每月 30 点",
+      "freeNote": "每月 1 日补充。",
+      "premium": "Premium",
+      "premiumCredits": "每月 500 点",
+      "premiumNote": "每次订阅续费时补充。",
+      "current": "当前方案",
+      "upgrade": "了解 Premium"
+    },
+    "usage": {
+      "title": "最近使用",
+      "description": "点数用在了哪里，最新的在前。",
+      "when": "时间",
+      "what": "内容",
+      "credits": "点数",
+      "empty": "还没有记录。问 ClippingKK 一个问题，就会出现在这里。",
+      "end": "已经全部显示。",
+      "loadMore": "加载更多",
+      "failed": "加载失败，请重试。",
+      "features": {
+        "chat": "对话",
+        "book-summary": "书籍总结",
+        "passage-note": "段落笔记",
+        "recommendations": "荐书",
+        "title": "对话标题"
+      },
+      "untitled": "未命名"
+    },
+    "ask": "问问 ClippingKK"
   },
   "email": {
     "title": "通过邮件导入",

@@ -33,10 +33,11 @@ web app and processes background jobs in the same process.
 
 Generated GraphQL output under `src/gql/` is intentionally ignored; `pnpm codegen`
 regenerates it. AI prompts are maintained in `src/server/ai/prompts.ts`.
-Set server-only `OPENAI_API_KEY` and `OPENAI_MODEL` before using AI features.
-The model must be supported by the installed TanStack AI OpenAI adapter.
-All AI generation requires an authenticated, active Premium subscription.
-Builds and non-AI features work without OpenAI credentials.
+Set server-only `ANTHROPIC_API_KEY` before using AI features (Claude through the
+AI SDK; `AI_CHAT_MODEL` picks the model, which needs a price in
+`src/server/ai/pricing.ts`). AI generation requires a signed-in reader and spends
+their monthly AI credits (`docs/ai-chat.md`).
+Builds and non-AI features work without Anthropic credentials.
 
 ## AI smoke checks
 

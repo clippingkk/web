@@ -65,7 +65,9 @@ Deleting an account removes the reader's book comments (`src/server/gate/deletio
 - The discussion reuses the highlight comment components (`src/components/comment/`) with a
   `CommentTarget` of `{ kind: 'book', doubanId }`: the composer adds a public note and the 5,000
   limit, and each comment shows the author's highlight badge, linking to their shelf for the book.
-- Premium readers keep "Improve with AI", called with the book's title and no clipping.
+- "Improve with AI" stays, called with the book's title and no clipping. The server spends the
+  reader's AI credits for it (`comment-rewrite` in the usage history) and no longer asks for Premium;
+  the composer still shows the button to Premium readers only (`viewer.isPremium`).
 
 ## iOS
 
