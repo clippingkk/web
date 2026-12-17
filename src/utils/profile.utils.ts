@@ -40,6 +40,7 @@ function slugOf(source: SlugSource) {
 export type DashSection =
   | 'home'
   | 'profile'
+  | 'highlights'
   | 'square'
   | 'upload'
   | 'unchecked'

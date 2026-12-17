@@ -39,7 +39,8 @@
   "clippings": {
     "ownerNote": "공개 하이라이트만 여기에 표시돼요.",
     "emptyTitle": "공개 하이라이트가 없어요",
-    "emptyDescription": "공개한 하이라이트가 여기에 표시돼요."
+    "emptyDescription": "공개한 하이라이트가 여기에 표시돼요.",
+    "seeAll": "모든 하이라이트 보기"
   },
   "comments": {
     "emptyTitle": "아직 댓글이 없어요",

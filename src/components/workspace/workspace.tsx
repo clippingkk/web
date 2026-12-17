@@ -4,6 +4,7 @@ import IconButton from '@annatarhe/lake-ui/icon-button'
 import Sheet from '@annatarhe/lake-ui/sheet'
 import {
   BookOpen,
+  CircleUserRound,
   Compass,
   FileText,
   Highlighter,
@@ -68,7 +69,8 @@ const KIND_ICONS: Record<PanelKind, LucideIcon> = {
   upload: Upload,
   unchecked: Highlighter,
   comments: MessageSquare,
-  profile: Highlighter,
+  profile: CircleUserRound,
+  highlights: Highlighter,
   admin: ShieldCheck,
   page: FileText,
 }
