@@ -1,5 +1,5 @@
-import download from 'downloadjs'
-import { toBlob } from 'html-to-image'
+import { saveFile } from '@/lib/save-file'
+import { snapshotPng } from '@/lib/snapshot'
 
 type ShareOptions = { fileName: string; title: string }
 
@@ -11,12 +11,10 @@ export async function shareWrappedCard(
   node: HTMLElement,
   options: ShareOptions
 ): Promise<'shared' | 'saved' | 'cancelled'> {
-  const blob = await toBlob(node, {
-    pixelRatio: 3,
-    cacheBust: true,
+  const blob = await snapshotPng(node, {
+    scale: 3,
     backgroundColor: getComputedStyle(node).backgroundColor,
   })
-  if (!blob) throw new Error('empty image')
   const file = new File([blob], options.fileName, { type: 'image/png' })
   if (navigator.canShare?.({ files: [file] })) {
     try {
@@ -28,6 +26,6 @@ export async function shareWrappedCard(
       throw error
     }
   }
-  download(blob, options.fileName, 'image/png')
+  saveFile(blob, options.fileName)
   return 'saved'
 }

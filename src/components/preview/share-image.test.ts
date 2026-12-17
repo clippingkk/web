@@ -36,7 +36,7 @@ describe('poster export', () => {
     expect(copy).not.toBe(poster)
     expect(copy.textContent).toBe(poster.textContent)
     expect(options).toMatchObject({ scale: 3, dpr: 1, embedFonts: true })
-    expect(toBlob).toHaveBeenCalledWith({ type: 'png' })
+    expect(toBlob).toHaveBeenCalledWith({ format: 'png' })
     expect(document.body.contains(copy)).toBe(false)
   })
   it('requests each text run in its own font and survives failures', async () => {

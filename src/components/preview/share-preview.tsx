@@ -9,13 +9,13 @@ import Button from '@annatarhe/lake-ui/button'
 import TextareaField from '@annatarhe/lake-ui/form-textarea-field'
 import Modal from '@annatarhe/lake-ui/modal'
 import Skeleton from '@annatarhe/lake-ui/skeleton'
-import FileSaver from 'file-saver'
 import { Download, Shuffle } from 'lucide-react'
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { toast } from 'react-hot-toast'
 
 import { APP_URL_ORIGIN } from '@/constants/config'
 import { useTranslation } from '@/i18n/client'
+import { saveFile } from '@/lib/save-file'
 import { cn } from '@/lib/utils'
 import { resolveMediaUrl } from '@/utils/image'
 
@@ -170,7 +170,7 @@ function PosterSession({
     try {
       const blob = await capturePoster(poster.current)
       if (!active.current) return
-      FileSaver.saveAs(
+      saveFile(
         blob,
         posterFilename(
           data.book.title,
