@@ -133,17 +133,17 @@ describe('clippingExtras', () => {
       id: 1,
       source: 'kindle',
       note: 'The whole book in one sentence.',
-      commentsCount: 2,
+      comments: 2,
       reactions: [
-        { symbol: '❤️', count: 2, done: true },
-        { symbol: '👍', count: 1, done: false },
+        { symbol: '❤️', count: 2, mine: true },
+        { symbol: '👍', count: 1, mine: false },
       ],
     })
     expect(second).toMatchObject({
       id: 2,
       source: 'weread',
       note: null,
-      commentsCount: 0,
+      comments: 0,
       reactions: [],
     })
   })
@@ -151,7 +151,7 @@ describe('clippingExtras', () => {
   it('never shows another reader’s Kindle note', async () => {
     const [first] = await clippingExtras([1], OTHER)
     expect(first.note).toBeNull()
-    expect(first.reactions[0]).toEqual({ symbol: '❤️', count: 2, done: true })
+    expect(first.reactions[0]).toEqual({ symbol: '❤️', count: 2, mine: true })
   })
 
   it('leaves out private clippings for everyone but the owner', async () => {

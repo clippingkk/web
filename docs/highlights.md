@@ -33,10 +33,11 @@ books. It is pure and tested.
 ## UI
 
 `src/components/highlights/`: `HighlightsBrowser` (toolbar, chips, groups, infinite scroll; the
-filters live in the URL through `history.replaceState`) and `HighlightCard` (quote, Kindle note,
-location, date, source, visibility for the owner, reactions, comments, the book's cover on the
-right; tapping the cover narrows the page to that book). Share opens the existing poster
-(`preview3`).
+filters live in the URL through `history.replaceState`). Each highlight is the app's one
+`HighlightCard` (`src/components/clipping/highlight-card.tsx`, shared with the book page and the
+chat's highlight dialog: quote, Kindle note, location, date, source, visibility for the owner,
+reactions, comments), with `HighlightBookButton` as its `aside`: the book's cover on the right,
+and tapping it narrows the page to that book. Share opens the existing poster (`preview3`).
 
 Not yet: favourites and the AI-note chip on the card have no data behind them, and Ask from a
 card waits for a way to send a question to the chat from the panel.

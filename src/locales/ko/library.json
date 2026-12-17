@@ -208,19 +208,9 @@
       "clearAll": "모두 해제"
     },
     "card": {
-      "note": "Kindle 메모",
-      "public": "공개",
-      "private": "나만 보기",
       "untitled": "제목 없는 책",
-      "source": {
-        "kindle": "Kindle",
-        "weread": "WeRead",
-        "unknown": "가져옴"
-      },
       "showBook": "《{{title}}》만 보기",
-      "share": "카드로 공유",
-      "comments_other": "댓글 {{count}}개",
-      "reacted_other": "독자 {{count}}명이 {{symbol}}(으)로 반응"
+      "share": "카드로 공유"
     },
     "empty": {
       "title": "일치하는 하이라이트가 없습니다",

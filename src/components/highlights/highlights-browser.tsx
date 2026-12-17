@@ -2,6 +2,7 @@
 
 import Button from '@annatarhe/lake-ui/button'
 import EmptyState from '@annatarhe/lake-ui/empty-state'
+import IconButton from '@annatarhe/lake-ui/icon-button'
 import Menu, { type MenuEntry } from '@annatarhe/lake-ui/menu'
 import Popover from '@annatarhe/lake-ui/popover'
 import SegmentedControl from '@annatarhe/lake-ui/segmented-control'
@@ -15,6 +16,7 @@ import {
   LayoutGrid,
   List,
   NotebookPen,
+  Share2,
   Search,
   X,
 } from 'lucide-react'
@@ -23,6 +25,7 @@ import type React from 'react'
 import { useEffect, useMemo, useState } from 'react'
 
 import { chatFetch } from '@/components/ai-chat/chat-client'
+import HighlightCard from '@/components/clipping/highlight-card'
 import LoadMoreFooter from '@/components/list/load-more-footer'
 import Preview from '@/components/preview/preview3'
 import type { ShareClipping } from '@/components/preview/share-poster'
@@ -49,8 +52,10 @@ import { IN_APP_CHANNEL } from '@/services/channel'
 import type { WenquBook } from '@/services/wenqu'
 import { bookHref, clippingHref } from '@/utils/profile.utils'
 
-import HighlightCard from './highlight-card'
+import HighlightBookButton from './highlight-book-button'
 import MiniCover from './mini-cover'
+
+const hasBook = (bookId: string) => bookId !== '' && bookId !== '0'
 
 export type HighlightsOwner = {
   id: number
@@ -457,20 +462,40 @@ function HighlightsBrowser(props: HighlightsBrowserProps) {
               {group.items.map((item, index) => (
                 <HighlightCard
                   key={item.id}
-                  item={item}
+                  clipping={item}
+                  extras={item}
                   href={clippingHref(
                     owner.slug,
                     item.id,
                     IN_APP_CHANNEL.clippingFromUser
                   )}
-                  book={bookById.get(item.bookId)}
                   showVisibility={isOwner}
                   timeZone={timeZone}
-                  layout={view}
-                  onPickBook={pickBook}
-                  onShare={setSharing}
-                  className="motion-rise"
-                  style={{ '--i': Math.min(index, 8) } as React.CSSProperties}
+                  frame="panel"
+                  size={view === 'list' ? 'lg' : 'md'}
+                  clamp
+                  index={index}
+                  aside={
+                    hasBook(item.bookId) ? (
+                      <HighlightBookButton
+                        bookId={item.bookId}
+                        book={bookById.get(item.bookId)}
+                        fallbackTitle={item.title}
+                        onPick={pickBook}
+                      />
+                    ) : null
+                  }
+                  actions={
+                    bookById.get(item.bookId) ? (
+                      <IconButton
+                        variant="ghost"
+                        size="sm"
+                        label={t('highlights.card.share')}
+                        icon={<Share2 className="size-4" />}
+                        onClick={() => setSharing(item)}
+                      />
+                    ) : null
+                  }
                 />
               ))}
             </div>

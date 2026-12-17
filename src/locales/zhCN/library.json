@@ -208,19 +208,9 @@
       "clearAll": "全部清除"
     },
     "card": {
-      "note": "Kindle 笔记",
-      "public": "公开",
-      "private": "仅自己",
       "untitled": "未命名的书",
-      "source": {
-        "kindle": "Kindle",
-        "weread": "微信读书",
-        "unknown": "导入"
-      },
       "showBook": "只看《{{title}}》",
-      "share": "分享卡片",
-      "comments_other": "{{count}} 条评论",
-      "reacted_other": "{{count}} 位读者用 {{symbol}} 回应"
+      "share": "分享卡片"
     },
     "empty": {
       "title": "没有符合条件的书摘",

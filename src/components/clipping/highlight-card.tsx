@@ -1,5 +1,6 @@
 'use client'
 
+import Badge from '@annatarhe/lake-ui/badge'
 import { Globe, Lock, MessageSquare, PenLine } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
@@ -20,33 +21,50 @@ export type HighlightCardClipping = {
   visible?: boolean | null
 }
 
+/** Everything the card can show besides the passage; a `HighlightItem` is one. */
+export type HighlightCardExtras = Omit<ClippingExtras, 'id'>
+
 type HighlightCardProps = {
   clipping: HighlightCardClipping
   /** Source, Kindle note, reactions and comments, once they have loaded. */
-  extras?: ClippingExtras | null
+  extras?: HighlightCardExtras | null
   /** The owner's view: say who can see the highlight. */
   showVisibility?: boolean
-  /** The highlight's own page; the passage links there. */
+  /** The highlight's own page; the passage and the comment count link there. */
   href?: Route
+  /**
+   * `panel` is a card of its own (grids), `row` a line in a list, `plain`
+   * no frame at all (inside a dialog).
+   */
+  frame?: 'panel' | 'row' | 'plain'
+  /** Beside the passage on the right, e.g. the book it comes from. */
+  aside?: React.ReactNode
   /** Buttons at the end of the footer, e.g. Share and Ask. */
   actions?: React.ReactNode
   /** Draw the highlighter under the passage as it arrives. */
   marker?: boolean
   size?: 'md' | 'lg'
-  /** Shorten long passages; the page shows them whole. */
+  /** Shorten long passages; the highlight's page shows them whole. */
   clamp?: boolean
+  /** The reader's time zone, so dates agree with month headers. */
+  timeZone?: string
   /** Position in a list, for the staggered arrival. */
   index?: number
   className?: string
 }
 
-const pill =
-  'border-lake-line-strong inline-flex h-5 items-center gap-1 rounded-full border px-2 text-[0.6875rem] leading-none'
+const frames = {
+  panel:
+    'rounded-lake-panel border-lake-line bg-lake-surface hover:border-lake-line-strong ease-soft border p-4 transition-colors duration-200 @page-md:p-5',
+  row: 'border-lake-line border-b py-6 last:border-b-0',
+  plain: '',
+}
 
 /**
- * One highlight, the same everywhere: the passage, the reader's own Kindle
- * note, where it is in the book and where it came from, who may see it, and
- * what other readers did with it.
+ * One highlight, the same everywhere (the book page, the highlights page and
+ * the chat's highlight dialog): the passage, the reader's own Kindle note,
+ * where it is in the book and where it came from, who may see it, and what
+ * other readers did with it.
  */
 function HighlightCard(props: HighlightCardProps) {
   const {
@@ -54,23 +72,26 @@ function HighlightCard(props: HighlightCardProps) {
     extras,
     showVisibility = false,
     href,
+    frame = 'plain',
+    aside,
     actions,
     marker = false,
     size = 'md',
     clamp = false,
+    timeZone,
     index,
     className,
   } = props
   const { t, i18n } = useTranslation(undefined, 'common')
   const text = splitClippingLines(clipping.content).join('\n')
-  const date = formatDate(clipping.createdAt, i18n.language)
+  const date = formatDate(clipping.createdAt, i18n.language, 'medium', timeZone)
   const source =
     extras && extras.source !== 'unknown'
       ? t(`clipping.source.${extras.source}`)
       : null
   const isPublic = clipping.visible !== false
   const reactions = extras?.reactions ?? []
-  const comments = extras?.commentsCount ?? 0
+  const comments = extras?.comments ?? 0
 
   const passage = (
     <span
@@ -81,24 +102,25 @@ function HighlightCard(props: HighlightCardProps) {
     </span>
   )
 
-  return (
-    <article
-      className={cn(
-        'flex flex-col gap-3',
-        index !== undefined && 'motion-rise',
-        className
-      )}
-      style={
-        index !== undefined
-          ? ({ '--i': Math.min(index, 8) } as React.CSSProperties)
-          : undefined
-      }
-    >
+  const commentCount = (
+    <>
+      <MessageSquare className="size-3.5" aria-hidden="true" />
+      <span className="sr-only">
+        {t('clipping.comments', { count: comments })}
+      </span>
+      <span aria-hidden="true" className="tabular-nums">
+        {comments}
+      </span>
+    </>
+  )
+
+  const body = (
+    <div className="flex min-w-0 flex-1 flex-col gap-3">
       <blockquote
         className={cn(
           'font-reading text-lake-fg text-pretty whitespace-pre-line',
           size === 'lg' ? 'type-quote-lg' : 'type-quote',
-          clamp && 'line-clamp-[10]'
+          clamp && (size === 'lg' ? 'line-clamp-[14]' : 'line-clamp-[12]')
         )}
       >
         {href ? (
@@ -119,7 +141,7 @@ function HighlightCard(props: HighlightCardProps) {
             className="text-lake-fg-subtle mt-0.5 size-3.5 shrink-0"
             aria-hidden="true"
           />
-          <span className="whitespace-pre-line">
+          <span className="min-w-0 whitespace-pre-line">
             <span className="text-lake-fg-subtle">{t('clipping.note')} · </span>
             {extras.note}
           </span>
@@ -131,22 +153,59 @@ function HighlightCard(props: HighlightCardProps) {
           <span className="text-lake-fg-muted">{clipping.pageAt}</span>
         ) : null}
         {clipping.pageAt && date ? <span aria-hidden="true">·</span> : null}
-        {date ? <span>{date}</span> : null}
-        {source ? <span className={pill}>{source}</span> : null}
+        {date && clipping.createdAt ? (
+          <time dateTime={clipping.createdAt}>{date}</time>
+        ) : null}
+        {source ? (
+          <Badge tone="neutral" variant="outline" size="sm">
+            {source}
+          </Badge>
+        ) : null}
         {showVisibility ? (
-          <span className={cn(pill, !isPublic && 'text-lake-warning')}>
-            {isPublic ? (
-              <Globe className="size-3" aria-hidden="true" />
-            ) : (
-              <Lock className="size-3" aria-hidden="true" />
-            )}
+          <Badge
+            tone={isPublic ? 'neutral' : 'warning'}
+            variant="outline"
+            size="sm"
+            icon={
+              isPublic ? (
+                <Globe className="size-3" aria-hidden="true" />
+              ) : (
+                <Lock className="size-3" aria-hidden="true" />
+              )
+            }
+          >
             {isPublic ? t('clipping.public') : t('clipping.onlyMe')}
-          </span>
+          </Badge>
         ) : null}
       </div>
+    </div>
+  )
+
+  return (
+    <article
+      className={cn(
+        'flex flex-col gap-3',
+        frames[frame],
+        index !== undefined && 'motion-rise',
+        className
+      )}
+      style={
+        index !== undefined
+          ? ({ '--i': Math.min(index, 8) } as React.CSSProperties)
+          : undefined
+      }
+    >
+      {aside ? (
+        <div className="flex gap-3.5">
+          {body}
+          <div className="shrink-0 self-start">{aside}</div>
+        </div>
+      ) : (
+        body
+      )}
 
       {reactions.length || comments || actions ? (
-        <div className="text-lake-fg-muted flex flex-wrap items-center gap-1.5 text-xs">
+        <footer className="text-lake-fg-muted mt-auto flex flex-wrap items-center gap-1.5 text-xs">
           {reactions.length ? (
             <ul
               aria-label={t('clipping.reactions')}
@@ -157,7 +216,7 @@ function HighlightCard(props: HighlightCardProps) {
                   key={reaction.symbol}
                   className={cn(
                     'inline-flex h-6 items-center gap-1 rounded-full border px-2 tabular-nums',
-                    reaction.done
+                    reaction.mine
                       ? 'border-lake-accent/40 bg-lake-accent-soft text-lake-accent-text'
                       : 'border-lake-line'
                   )}
@@ -175,20 +234,23 @@ function HighlightCard(props: HighlightCardProps) {
             </ul>
           ) : null}
           {comments ? (
-            <span className="inline-flex h-6 items-center gap-1 px-1.5">
-              <MessageSquare className="size-3.5" aria-hidden="true" />
-              <span className="sr-only">
-                {t('clipping.comments', { count: comments })}
+            href ? (
+              <Link
+                href={href}
+                className="hover:text-lake-fg focus-visible:ring-lake-ring inline-flex h-6 items-center gap-1 rounded-md px-1.5 transition-colors duration-150 outline-none focus-visible:ring-2"
+              >
+                {commentCount}
+              </Link>
+            ) : (
+              <span className="inline-flex h-6 items-center gap-1 px-1.5">
+                {commentCount}
               </span>
-              <span aria-hidden="true" className="tabular-nums">
-                {comments}
-              </span>
-            </span>
+            )
           ) : null}
           {actions ? (
             <span className="ml-auto flex items-center gap-1">{actions}</span>
           ) : null}
-        </div>
+        </footer>
       ) : null}
     </article>
   )

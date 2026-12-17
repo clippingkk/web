@@ -14,7 +14,6 @@ import MasonryGrid from '@/components/list/masonry-grid'
 import { BookShelfDocument, type BookShelfQuery } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
 import { type ClippingExtras, extrasPath } from '@/lib/clipping-extras'
-import { cn } from '@/lib/utils'
 import { IN_APP_CHANNEL } from '@/services/channel'
 import { clippingHref } from '@/utils/profile.utils'
 
@@ -161,11 +160,7 @@ function BookClippings(props: BookClippingsProps) {
       clamp={variant === 'grid'}
       marker={index === 0 && order === 'newest'}
       index={index < pageSize ? index : undefined}
-      className={cn(
-        variant === 'grid'
-          ? 'rounded-lake-panel border-lake-line bg-lake-surface shadow-lake-card border p-5'
-          : 'border-lake-line border-b py-6 last:border-b-0'
-      )}
+      frame={variant === 'grid' ? 'panel' : 'row'}
       actions={
         canAsk ? (
           <button
