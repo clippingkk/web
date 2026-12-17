@@ -162,7 +162,7 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
   // something ("Ask in chat" on a book) brings the chat back into view.
   useChatAttach(() => {
     if (panelOpen && !window.matchMedia('(min-width: 64rem)').matches) {
-      router.push((active.fresh ? '/' : `/?c=${active.id}`) as Route)
+      router.push(chatHref(active.fresh ? null : active.id))
     }
   })
 
