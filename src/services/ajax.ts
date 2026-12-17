@@ -24,10 +24,6 @@ import { createReactQueryClient } from './query-client'
 
 export { createReactQueryClient } from './query-client'
 
-export function getLocalToken() {
-  return ''
-}
-
 export function resolveApiBase() {
   if (API_HOST && typeof window === 'undefined') {
     return API_HOST
@@ -109,17 +105,12 @@ function apolloFetcher(url: RequestInfo | URL, options: RequestInit = {}) {
   return fetch(url, { ...options, credentials: 'same-origin' })
 }
 
-export function updateToken(t: string) {
-  void t
-}
-
 export const authLink = new ApolloLink((operation, forward) => {
   operation.setContext(({ headers = {} as Record<string, string> }) => {
     return {
       headers: {
         'X-Accept-Language': getLanguage(),
         ...headers,
-        // 'Authorization': `Bearer ${token}`,
       },
     }
   })
@@ -143,7 +134,6 @@ export function isNotFoundApolloError(error: unknown) {
 const errorLink = onError(({ error }) => {
   if (isUnauthorizedApolloError(error)) {
     if (typeof window !== 'undefined') {
-      updateToken('')
       profile.onLogout()
     }
   } else if (CombinedGraphQLErrors.is(error)) {
@@ -176,30 +166,6 @@ export function makeApolloClient() {
     link: ApolloLink.from(links),
     devtools: { enabled: process.env.NODE_ENV !== 'production' },
   })
-  // return new ApolloClient({
-  //   ssrMode: typeof window === 'undefined',
-  //   cache: new NextSSRInMemoryCache(),
-  //   link: ApolloLink.from(links),
-  //   devtools: { enabled: process.env.NODE_ENV !== 'production' },
-  // })
-}
-
-export function makeApolloClientWithCredentials() {
-  // same as makeApolloClient
-  return () => {
-    const links: ApolloLink[] = []
-    if (typeof window === 'undefined') {
-      links.push(new SSRMultipartLink({ stripDefer: true }))
-    }
-
-    links.push(errorLink, authLink, httpLink)
-
-    return new ApolloClient({
-      cache: new InMemoryCache(apolloCacheConfig),
-      link: ApolloLink.from(links),
-      devtools: { enabled: process.env.NODE_ENV !== 'production' },
-    })
-  }
 }
 
 export const getReactQueryClient = cache(() => createReactQueryClient())

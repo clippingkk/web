@@ -1,5 +1,2 @@
-import fetch from 'cross-fetch'
-
-if (!global.fetch) {
-  global.fetch = fetch
-}
+// Global test setup. Node and happy-dom provide fetch, so nothing to polyfill.
+export {}

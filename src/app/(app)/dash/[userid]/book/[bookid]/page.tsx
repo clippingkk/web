@@ -12,7 +12,7 @@ import { clippingExtras } from '@/server/clippings/extras'
 import { resolvePathUser } from '@/server/data/path-user'
 import { serverQuery } from '@/server/data/query'
 import { getViewer } from '@/server/data/viewer'
-import { getWenquBookByDbId } from '@/services/wenqu'
+import { wenquBook } from '@/server/data/wenqu'
 import { bookHref, getUserSlug } from '@/utils/profile.utils'
 
 import BookAbout from './book-about'
@@ -35,7 +35,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const { bookid, userid } = await props.params
   const [user, book, { t }] = await Promise.all([
     resolvePathUser(userid),
-    getWenquBookByDbId(bookid),
+    wenquBook(bookid),
     getTranslation(undefined, 'library'),
   ])
   const title = book?.title ?? ''
@@ -65,7 +65,7 @@ async function BookPage(props: PageProps) {
       uid: pathUser.id,
       pagination: { limit: PAGE_SIZE, offset: 0 },
     }),
-    getWenquBookByDbId(bookid),
+    wenquBook(bookid),
     // One discussion per book, whoever's shelf this is.
     serverQuery(BookCommentsDocument, {
       doubanId: bookid,

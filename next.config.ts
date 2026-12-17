@@ -17,6 +17,9 @@ const config: NextConfig = {
   // Disable React Compiler to avoid false positives with Floating UI and manual memoization
   reactCompiler: false,
   cacheComponents: true,
+  // Links prefetch each route's shared App Shell, not a render per link.
+  // No <Link prefetch> in the app relied on the legacy full prefetch.
+  partialPrefetching: true,
   typedRoutes: true,
   experimental: {
     turbopackFileSystemCacheForDev: true,

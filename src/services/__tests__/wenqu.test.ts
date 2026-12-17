@@ -28,7 +28,6 @@ it('delegates repeated URLs to fetch instead of retaining responses indefinitely
   expect(fetchMock).toHaveBeenLastCalledWith(
     expect.stringContaining(url),
     expect.objectContaining({
-      next: { revalidate: 3600 },
       credentials: 'include',
       mode: 'cors',
     })

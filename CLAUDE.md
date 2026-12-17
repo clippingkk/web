@@ -340,7 +340,10 @@ The application uses **Tiptap** (a headless editor built on ProseMirror) for ric
 
 - Main component: `src/components/RichTextEditor/index.tsx`
 - Tiptap implementation: `src/components/RichTextEditor/TiptapEditor.tsx`
-- Markdown components: `src/components/RichTextEditor/markdown-components.tsx`
+- The editor is for writing only. Show stored Markdown (comments, AI answers, the reading portrait)
+  with `Markdown` from `src/components/markdown/markdown.tsx`: Streamdown in the reading room's type,
+  loaded as its own chunk. Load the editor with `next/dynamic` (`ssr: false`) where it's used, as
+  `comment-composer.tsx` does: Tiptap, ProseMirror and lowlight are ~200 KB gzipped.
 
 ### Usage Pattern
 
@@ -407,6 +410,8 @@ The UI is built on **`@annatarhe/lake-ui`** (the maintainer's component library)
   `type-quote`, `type-quote-lg`, `type-meta`, `type-eyebrow`. Don't combine a role with `text-*`
   size classes.
 - `font-reading` (Literata + LXGW WenKai) for quotes, titles and book names; `font-sans` for UI.
+  Literata loads through `next/font` (`src/app/fonts.ts`, upright variable file preloaded, italic
+  400 on demand); LXGW WenKai is a CSS import split by unicode-range.
 
 ### Motion and interaction
 

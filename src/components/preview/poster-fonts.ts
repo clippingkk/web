@@ -1,8 +1,8 @@
 // Kana, CJK unified ideographs (incl. extension A) and compatibility ideographs.
 const CJK = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/
 
-// share-preview.tsx imports the stylesheets for these families: WenKai 400/700
-// and Literata 400/400 italic/700. Other weights would be synthesized.
+// Literata comes from the root layout (src/app/fonts.ts: every upright weight
+// and 400 italic); share-preview.tsx imports WenKai 400/700.
 export const LATIN_STACK = '"Literata", "LXGW WenKai", serif'
 export const CJK_STACK = '"LXGW WenKai", "Literata", serif'
 
