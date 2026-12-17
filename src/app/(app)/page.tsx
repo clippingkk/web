@@ -50,7 +50,8 @@ async function loadShowcase(): Promise<ShowcaseItem[][]> {
 /**
  * The front door is a chat (docs/ai-chat.md). Signed in, the workspace around
  * every page holds the conversation and nothing opens beside it here
- * (docs/workspace.md); signed out, a composer whose question waits on this
+ * (docs/workspace.md) until the first question gives the conversation its own
+ * URL, `/chat/<id>`; signed out, a composer whose question waits on this
  * device until the reader signs in. The old landing page is /about.
  */
 async function HomePage() {

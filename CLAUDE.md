@@ -301,7 +301,8 @@ chips and a strip of public highlights, books and readers that swap one card at 
 asked there is kept in `localStorage` (`ck:pending-ask`) and sends itself after sign-in (`/?ask=1`).
 Signed in, `/` and every `/dash` page share the workspace (`src/components/workspace/`,
 `docs/workspace.md`): the menu, the chat, and the page itself in a resizable panel beside it,
-with tabs. `?c=<id>` is the open conversation on `/`. The old landing page lives at `/about`.
+with tabs. Each conversation has its own URL, `/chat/<id>`; `/` is a new chat (old `/?c=<id>` links
+redirect). The old landing page lives at `/about`.
 Chat uses the AI SDK's `useChat` against `POST /api/v3/chat` (`src/server/ai/chat/`): Claude with tools over the reader's
 library (`src/lib/ai/chat-tools.ts`, shared with the cards and mirrored by iOS), stored conversations
 under `/api/v3/chat/conversations`, and share images from `/api/v3/share-card/[id]`. `AI_CHAT_MODEL`
