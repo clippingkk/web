@@ -27,7 +27,6 @@ import {
   highlightStats,
   listHighlights,
 } from '@/server/highlights/list'
-import { resolveMediaUrl } from '@/utils/image'
 import { dashHref, getUserSlug } from '@/utils/profile.utils'
 
 type PageProps = {
@@ -48,8 +47,14 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       count: user.clippingsCount,
     }),
     path: dashHref(user, 'highlights'),
-    image: user.avatar ? resolveMediaUrl(user.avatar) : null,
+    // The reader's card: this segment's opengraph-image.
+    image: 'file',
     type: 'profile',
+    profile: { username: getUserSlug(user) },
+    feed: {
+      path: `/api/rss/user/${user.id}/clippings`,
+      title: t('highlights.meta.title', { name: user.name }),
+    },
   })
 }
 

@@ -1,11 +1,11 @@
 import { ImageResponse } from 'next/og'
 import { z } from 'zod'
 
-import { APP_URL_ORIGIN } from '@/constants/config'
 import { visibleClipping } from '@/server/ai/chat/library'
 import { optionalUserId } from '@/server/auth'
 import { ApiError } from '@/server/errors'
 import { route } from '@/server/http'
+import { ogFont } from '@/server/og/assets'
 
 /**
  * A highlight as a 4:5 image to post (the chat's `make_share_card`). The
@@ -42,18 +42,6 @@ const querySchema = z.object({
   style: z.enum(['paper', 'ink', 'marker']).catch('paper'),
   note: z.string().max(140).optional().catch(undefined),
 })
-
-let font: Promise<ArrayBuffer> | undefined
-function loadFont() {
-  font ??= fetch(new URL('/LXGWWenKai-Regular.ttf', APP_URL_ORIGIN)).then(
-    (response) => {
-      if (!response.ok) throw new Error(`font: HTTP ${response.status}`)
-      return response.arrayBuffer()
-    }
-  )
-  font.catch(() => (font = undefined))
-  return font
-}
 
 function quoteSize(length: number) {
   if (length > 320) return 38
@@ -160,7 +148,7 @@ export const GET = route(async (request, context) => {
       fonts: [
         {
           name: 'LXGWWenKai',
-          data: await loadFont(),
+          data: await ogFont(),
           style: 'normal',
           weight: 400,
         },

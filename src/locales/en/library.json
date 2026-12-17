@@ -43,7 +43,8 @@
   "book": {
     "meta": {
       "title": "{{title}} · {{name}}'s highlights",
-      "description": "{{count}} highlights from {{title}}."
+      "description": "{{count}} highlights from {{title}}.",
+      "shelf": "{{name}}’s highlights from {{title}}, on ClippingKK."
     },
     "fromLibrary": "From {{name}}'s library",
     "readSpan": "Read {{from}} – {{to}}",

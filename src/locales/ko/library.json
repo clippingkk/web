@@ -42,7 +42,8 @@
   "book": {
     "meta": {
       "title": "{{title}} · {{name}}의 하이라이트",
-      "description": "{{title}}의 하이라이트 {{count}}개."
+      "description": "{{title}}의 하이라이트 {{count}}개.",
+      "shelf": "{{name}}님이 ClippingKK에 남긴 {{title}}의 하이라이트."
     },
     "fromLibrary": "{{name}}의 서재에서",
     "readSpan": "{{from}} – {{to}} 읽음",

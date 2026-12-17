@@ -17,11 +17,15 @@ import {
 } from '@/components/clipping/sibling-links'
 import Page from '@/components/layout/page'
 import ReactionBar from '@/components/reaction/reaction-bar'
+import JsonLd from '@/components/seo/json-ld'
 import UserChip from '@/components/user/user-chip'
 import { checkIsPremium } from '@/compute/user'
 import { STORAGE_LANG_KEY } from '@/constants/storage'
 import { getTranslation } from '@/i18n'
 import { pageMetadata } from '@/lib/metadata'
+import { absoluteUrl, contentLanguage } from '@/lib/seo'
+import { quotationJsonLd } from '@/lib/structured-data'
+import { toHtmlLang } from '@/lib/theme'
 import { cachedPassageNote } from '@/server/ai/passage-note'
 import { getViewer } from '@/server/data/viewer'
 import { isValidDoubanId } from '@/services/wenqu'
@@ -50,12 +54,22 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   ])
   const name = clipping.creator.name
   return pageMetadata({
-    title: book
-      ? t('meta.title', { book: book.title, name })
-      : t('meta.fallbackTitle', { name }),
-    description: splitClippingLines(clipping.content).join(' ').slice(0, 180),
+    title:
+      book?.title || clipping.title
+        ? t('meta.title', { book: book?.title || clipping.title, name })
+        : t('meta.fallbackTitle', { name }),
+    description: splitClippingLines(clipping.content).join(' '),
     path: clippingHref(clipping.creator, clipping.id),
+    // The card is this segment's opengraph-image.
+    image: 'file',
     type: 'article',
+    // Only its owner sees a private highlight; it never belongs in an index.
+    noindex: !clipping.visible,
+    article: {
+      publishedTime: clipping.createdAt,
+      authors: [absoluteUrl(dashHref(clipping.creator, 'profile'))],
+      section: book?.title ?? clipping.title,
+    },
   })
 }
 
@@ -101,6 +115,29 @@ async function ClippingPage(props: PageProps) {
 
   return (
     <Page width="wide">
+      {clipping.visible ? (
+        <JsonLd
+          data={quotationJsonLd({
+            url: clippingHref(creator, clipping.id),
+            text: lines.join('\n'),
+            book: book
+              ? {
+                  title: book.title,
+                  author: book.author,
+                  isbn: book.isbn,
+                  cover: book.image,
+                  doubanUrl: book.url,
+                }
+              : { title: bookTitle },
+            reader: {
+              name: creator.name,
+              url: dashHref(creator, 'profile'),
+            },
+            createdAt: clipping.createdAt,
+            language: toHtmlLang(contentLanguage(clipping.content)),
+          })}
+        />
+      ) : null}
       <div className="@page-lg:grid-cols-[minmax(0,1fr)_18rem] @page-lg:gap-16 grid gap-12">
         <article className="flex max-w-3xl min-w-0 flex-col gap-8">
           <div className="flex flex-col gap-1">

@@ -25,7 +25,7 @@ function first(value: SearchValue) {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslation(undefined, 'payment')
-  return pageMetadata({ title: t('success.meta.title') })
+  return pageMetadata({ title: t('success.meta.title'), noindex: true })
 }
 
 async function PaymentSuccessPage(props: PaymentSuccessPageProps) {

@@ -19,7 +19,7 @@ type SettingsLayoutProps = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslation(undefined, 'settings')
-  return pageMetadata({ title: t('meta.title') })
+  return pageMetadata({ title: t('meta.title'), noindex: true })
 }
 
 async function SettingsFrame({ children, params }: SettingsLayoutProps) {

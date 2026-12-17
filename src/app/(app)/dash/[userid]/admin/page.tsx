@@ -26,7 +26,7 @@ type PageProps = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslation(undefined, 'settings')
-  return pageMetadata({ title: t('admin.meta.title') })
+  return pageMetadata({ title: t('admin.meta.title'), noindex: true })
 }
 
 async function AdminPage(props: PageProps) {

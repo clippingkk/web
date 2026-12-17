@@ -9,10 +9,15 @@ import { Suspense } from 'react'
 
 import AppToaster from '@/components/app-toaster'
 import I18nRoot from '@/i18n/root'
+import {
+  DEFAULT_OG_IMAGE,
+  SITE_NAME,
+  SITE_URL,
+  TWITTER_HANDLE,
+} from '@/lib/seo'
 import { bootScript, SERVER_THEME, THEME_COLORS } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
-import { metadata as indexPageMetadata } from '../components/og/og-with-index'
 import { literata, literataItalic } from './fonts'
 import Loading from './loading'
 import ClientOnlyProviders from './providers'
@@ -29,10 +34,61 @@ export const viewport: Viewport = {
   ],
 }
 
-// Icons and the web manifest come from the file conventions next to this
-// layout: favicon.ico, icon.svg, apple-icon.png and manifest.ts.
+const DESCRIPTION =
+  'ClippingKK turns your Kindle and WeRead highlights into a quiet library of the passages you loved: easy to revisit, private by choice, and yours to share.'
+
+/**
+ * Defaults for every page; pages set their own through pageMetadata()
+ * (src/lib/metadata.ts, docs/seo.md). Icons, the web manifest and the site's
+ * social card come from the file conventions next to this layout.
+ */
 export const metadata: Metadata = {
-  ...indexPageMetadata,
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
+  description: DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    'ClippingKK',
+    'Kindle highlights',
+    'Kindle clippings',
+    'WeRead',
+    'reading notes',
+    'book quotes',
+    'Kindle 书摘',
+    '读书笔记',
+    '微信读书',
+  ],
+  authors: [{ name: 'AnnatarHe' }],
+  creator: 'AnnatarHe',
+  publisher: SITE_NAME,
+  category: 'books',
+  formatDetection: { telephone: false, email: false, address: false },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description: DESCRIPTION,
+    locale: 'en_US',
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: TWITTER_HANDLE,
+    creator: TWITTER_HANDLE,
+  },
+  appleWebApp: { title: SITE_NAME, statusBarStyle: 'default' },
 }
 
 function Layout(props: LayoutProps) {

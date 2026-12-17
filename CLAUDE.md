@@ -329,6 +329,15 @@ never write prompt text in TypeScript, and try an edit with `pnpm ai:eval`. Resu
 reader; a prompt edit invalidates them on its own. The model cites highlights and shelf books by
 `ref`, resolved against the context event, so it can never invent a quotation. See `docs/ai.md`.
 
+## SEO and social cards
+
+Every page's `generateMetadata` returns `pageMetadata()` (`src/lib/metadata.ts`): title, description,
+canonical, `og:locale`, Open Graph type fields, Twitter card and `noindex` for private pages. Social
+cards are `opengraph-image.tsx` files drawn from `src/components/og/` with public-only data from
+`src/server/og/data.ts` (cached publicly, so never the viewer's GraphQL context). A segment with its
+own card passes `image: 'file'`. `/robots.txt`, `/sitemap.xml` (from the database, at request time)
+and JSON-LD (`src/lib/structured-data.ts`) cover crawlers. See `docs/seo.md`.
+
 ## Rich Text Editor
 
 The application uses **Tiptap** (a headless editor built on ProseMirror) for rich text editing, replacing the legacy Lexical editor.

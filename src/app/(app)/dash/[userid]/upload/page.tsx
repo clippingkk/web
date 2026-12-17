@@ -16,7 +16,7 @@ type PageProps = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslation(undefined, 'import')
-  return pageMetadata({ title: t('meta.title') })
+  return pageMetadata({ title: t('meta.title'), noindex: true })
 }
 
 async function UploadPage(props: PageProps) {

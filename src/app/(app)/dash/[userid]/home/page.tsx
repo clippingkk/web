@@ -19,7 +19,6 @@ import { serverQuery } from '@/server/data/query'
 import { getViewer } from '@/server/data/viewer'
 import { prefetchWenquBooks } from '@/server/data/wenqu'
 import { isValidDoubanId } from '@/services/wenqu'
-import { resolveMediaUrl } from '@/utils/image'
 import { dashHref, getUserSlug } from '@/utils/profile.utils'
 
 import LibraryShelf from './library-shelf'
@@ -43,8 +42,14 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     title: t('home.meta.title', { name: user.name }),
     description: user.bio || t('home.meta.description', { name: user.name }),
     path: dashHref(user, 'home'),
-    image: user.avatar ? resolveMediaUrl(user.avatar) : null,
+    // The reader's card: this segment's opengraph-image.
+    image: 'file',
     type: 'profile',
+    profile: { username: getUserSlug(user) },
+    feed: {
+      path: `/api/rss/user/${user.id}/clippings`,
+      title: t('home.meta.title', { name: user.name }),
+    },
   })
 }
 
