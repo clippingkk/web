@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.19.12](https://github.com/clippingkk/web/compare/v5.19.11...v5.19.12) (2026-12-17)
+
+
+### Features
+
+* **web:** three-column workspace with a menu, the chat and a panel for pages ([376e38d](https://github.com/clippingkk/web/commit/376e38d7c0024d69c14a386c318aa1fbea8f3536))
+
+
+### Continuous Integration
+
+* **deploy:** deploy each release to qcloud-gz with podman ([2aee04b](https://github.com/clippingkk/web/commit/2aee04b910aad8ff1a0dd2864dfe93998f29a4dd))
+* **deploy:** deploy each release to qcloud-gz with podman ([4b08cc3](https://github.com/clippingkk/web/commit/4b08cc36ad327e6da3b937d2543ba8796bc21bb1))
+
 ## [5.19.11](https://github.com/clippingkk/web/compare/v5.19.10...v5.19.11) (2026-12-16)
 
 
