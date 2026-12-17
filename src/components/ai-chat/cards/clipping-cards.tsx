@@ -67,7 +67,7 @@ export function ClippingList({ items }: { items: readonly ChatClipping[] }) {
   const shown = all ? items : items.slice(0, INITIAL)
   return (
     <div className="flex flex-col gap-2">
-      <div className="grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]">
+      <div className="@page-sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] grid gap-3">
         {shown.map((clipping, i) => (
           <ClippingCard key={clipping.id} clipping={clipping} index={i} />
         ))}

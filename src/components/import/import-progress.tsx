@@ -68,7 +68,7 @@ function ImportProgress(props: ImportProgressProps) {
               />
               <span
                 className={cn(
-                  'flex items-center gap-1.5 text-xs font-medium sm:text-sm',
+                  'flex items-center gap-1.5 text-xs font-medium @page-sm:text-sm',
                   done || active || broken
                     ? 'text-lake-fg'
                     : 'text-lake-fg-subtle'

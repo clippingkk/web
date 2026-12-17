@@ -70,6 +70,29 @@
   animation-delay: calc(var(--i, 0) * var(--ck-rise-gap));
 }
 
+/* The workspace menu stepping into a layer (Settings) and back out. */
+@keyframes ck-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes ck-slide-back {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+@utility motion-slide-in {
+  animation: ck-slide-in var(--ck-page) var(--ck-ease-out) both;
+}
+
+@utility motion-slide-back {
+  animation: ck-slide-back var(--ck-page) var(--ck-ease-out) both;
+}
+
 /* The highlighter drawn under a word, e.g. "Premium" on the success page. */
 @utility marker-sweep {
   background-image: linear-gradient(
@@ -179,6 +202,8 @@
 
   .motion-rise,
   .motion-pop,
+  .motion-slide-in,
+  .motion-slide-back,
   .marker-sweep,
   .motion-draw,
   .motion-swap-in,

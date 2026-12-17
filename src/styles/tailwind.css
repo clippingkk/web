@@ -26,6 +26,17 @@
   );
   --shadow-elevated: 0 10px 30px -12px
     color-mix(in oklab, var(--color-blue-500) 35%, transparent);
+
+  /*
+    Pages lay out by the width they are given, not the window's
+    (docs/workspace.md): the shells' <main> and the workspace panel are
+    `@container`s, and `@page-md:` means "this page is at least 48rem wide",
+    full screen or beside the chat. Same steps as sm, md, lg and xl.
+  */
+  --container-page-sm: 40rem;
+  --container-page-md: 48rem;
+  --container-page-lg: 64rem;
+  --container-page-xl: 80rem;
 }
 
 /*

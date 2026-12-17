@@ -43,7 +43,7 @@ function PageHeader(props: PageHeaderProps) {
           {back.label}
         </Link>
       ) : null}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="@page-sm:flex-row @page-sm:items-end @page-sm:justify-between flex flex-col gap-4">
         <div className="flex min-w-0 flex-col gap-2">
           {eyebrow ? <p className="type-eyebrow">{eyebrow}</p> : null}
           <Heading className="type-title text-lake-fg">{title}</Heading>

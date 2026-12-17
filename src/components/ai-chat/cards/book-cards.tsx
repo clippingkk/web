@@ -192,7 +192,7 @@ function ShelfBook({ book, index }: { book: ChatBook; index: number }) {
 export function Shelf({ items }: { items: readonly ChatBook[] }) {
   if (items.length === 0) return null
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="@page-sm:grid-cols-2 grid gap-3">
       {items.map((book, i) => (
         <ShelfBook key={book.doubanId} book={book} index={i} />
       ))}

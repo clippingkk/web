@@ -77,7 +77,7 @@ function MarketingShell({ children }: MarketingShellProps) {
           <MarketingNav />
         </Suspense>
       </NavbarContainer>
-      <main id="main" className="app-main flex flex-1 flex-col">
+      <main id="main" className="app-main @container flex flex-1 flex-col">
         {children}
       </main>
       <Suspense fallback={null}>

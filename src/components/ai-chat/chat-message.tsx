@@ -1,6 +1,7 @@
 'use client'
 
-import { BookOpen, Check, Copy, Quote, RotateCcw } from 'lucide-react'
+import Tooltip from '@annatarhe/lake-ui/tooltip'
+import { BookOpen, Check, Copy, Info, Quote, RotateCcw } from 'lucide-react'
 import { memo, useState } from 'react'
 
 import { useTranslation } from '@/i18n/client'
@@ -96,6 +97,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   const segments = segmentsOf(message)
   const credits = message.metadata?.credits
   const text = messageText(message)
+  const toolCount = message.parts.filter(isToolPart).length
 
   return (
     <li
@@ -149,6 +151,13 @@ export const AssistantMessage = memo(function AssistantMessage({
               )}
             </button>
           ) : null}
+          {credits !== undefined ? (
+            <AnswerInfo
+              credits={credits}
+              tools={toolCount}
+              at={message.metadata?.createdAt}
+            />
+          ) : null}
           {onRegenerate ? (
             <button
               type="button"
@@ -160,13 +169,57 @@ export const AssistantMessage = memo(function AssistantMessage({
               <RotateCcw className="size-3.5" aria-hidden="true" />
             </button>
           ) : null}
-          {credits ? (
-            <span className="ml-1.5">
-              {t('thread.cost', { count: credits })}
-            </span>
-          ) : null}
         </div>
       ) : null}
     </li>
   )
 })
+
+/**
+ * What an answer took, behind an icon beside Copy: credits stay out of the
+ * conversation itself (the menu's ring shows the balance).
+ */
+function AnswerInfo({
+  credits,
+  tools,
+  at,
+}: {
+  credits: number
+  tools: number
+  at?: string
+}) {
+  const { t, i18n } = useTranslation(undefined, 'chat')
+  const time = at
+    ? new Intl.DateTimeFormat(i18n.language, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(new Date(at))
+    : null
+  return (
+    <Tooltip
+      side="top"
+      content={
+        <dl className="grid grid-cols-[auto_auto] gap-x-4 gap-y-0.5 text-xs">
+          <dt className="opacity-70">{t('thread.infoCredits')}</dt>
+          <dd className="tabular-nums">{credits}</dd>
+          <dt className="opacity-70">{t('thread.infoTools')}</dt>
+          <dd className="tabular-nums">{tools}</dd>
+          {time ? (
+            <>
+              <dt className="opacity-70">{t('thread.infoTime')}</dt>
+              <dd>{time}</dd>
+            </>
+          ) : null}
+        </dl>
+      }
+    >
+      <button
+        type="button"
+        aria-label={t('thread.info', { count: credits })}
+        className="hover:text-lake-fg hover:bg-lake-surface-muted focus-visible:ring-lake-ring grid size-8 place-items-center rounded-md transition-colors duration-150 outline-none focus-visible:ring-2"
+      >
+        <Info className="size-3.5" aria-hidden="true" />
+      </button>
+    </Tooltip>
+  )
+}

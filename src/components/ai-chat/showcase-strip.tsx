@@ -93,7 +93,7 @@ function ShowcaseStrip({ stacks, onPick }: ShowcaseStripProps) {
           <span className="type-eyebrow">{t('showcase.label')}</span>
           <span>{t('showcase.hint')}</span>
         </div>
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        <ul className="@page-md:grid-cols-4 @page-md:gap-4 grid grid-cols-2 gap-3">
           {stacks.map((stack, i) => {
             const column = columns[i] ?? { index: 0, leaving: null }
             const item = stack[column.index]
@@ -103,8 +103,8 @@ function ShowcaseStrip({ stacks, onPick }: ShowcaseStripProps) {
               <li
                 key={i}
                 className={cn(
-                  'relative h-44 sm:h-48',
-                  i >= 2 && 'hidden md:block'
+                  'relative h-44 @page-sm:h-48',
+                  i >= 2 && 'hidden @page-md:block'
                 )}
               >
                 {leaving ? (

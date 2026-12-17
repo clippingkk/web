@@ -19,7 +19,7 @@ function Page({ width = 'default', className, children }: PageProps) {
   return (
     <div
       className={cn(
-        'mx-auto flex w-full flex-col gap-10 px-4 py-8 sm:px-6 md:py-12',
+        'mx-auto flex w-full flex-col gap-10 px-4 py-8 @page-sm:px-6 @page-md:py-12',
         widths[width],
         className
       )}

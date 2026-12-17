@@ -11,7 +11,7 @@ function PageLoading({ label }: PageLoadingProps) {
   return (
     <Page
       width="reading"
-      className="flex-1 items-center justify-center py-28 md:py-36"
+      className="@page-md:py-36 flex-1 items-center justify-center py-28"
     >
       <Spinner size="md" label={label} />
     </Page>

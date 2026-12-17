@@ -29,8 +29,8 @@ async function ReportStats(props: ReportStatsProps) {
       </h2>
       <ul
         className={cn(
-          'rounded-lake-panel border-lake-line bg-lake-line grid gap-px overflow-hidden border sm:grid-cols-2',
-          top && 'lg:grid-cols-[1fr_1fr_1.6fr]'
+          'rounded-lake-panel border-lake-line bg-lake-line grid gap-px overflow-hidden border @page-sm:grid-cols-2',
+          top && '@page-lg:grid-cols-[1fr_1fr_1.6fr]'
         )}
       >
         <li className="bg-lake-surface flex flex-col gap-1 p-6">
@@ -46,7 +46,7 @@ async function ReportStats(props: ReportStatsProps) {
           </p>
         </li>
         {top ? (
-          <li className="bg-lake-surface flex items-center gap-4 p-6 sm:col-span-2 lg:col-span-1">
+          <li className="bg-lake-surface @page-sm:col-span-2 @page-lg:col-span-1 flex items-center gap-4 p-6">
             <BookCover
               book={topBook}
               title={topTitle}

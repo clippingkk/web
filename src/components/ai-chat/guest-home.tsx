@@ -80,8 +80,8 @@ function GuestHome({ stacks }: GuestHomeProps) {
   }
 
   return (
-    <div className="flex flex-col gap-16 md:gap-24">
-      <section className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 pt-6 text-center md:pt-14">
+    <div className="@page-md:gap-24 flex flex-col gap-16">
+      <section className="@page-md:pt-14 mx-auto flex w-full max-w-3xl flex-col items-center gap-6 pt-6 text-center">
         <p
           className="motion-rise text-lake-fg-muted border-lake-line inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs"
           style={{ '--i': 0 } as React.CSSProperties}
@@ -128,7 +128,7 @@ function GuestHome({ stacks }: GuestHomeProps) {
             textareaRef={textareaRef}
           />
           {pending ? (
-            <output className="motion-rise rounded-lake-panel border-lake-line bg-lake-surface flex flex-col gap-4 border p-4 sm:flex-row sm:items-center sm:justify-between">
+            <output className="motion-rise rounded-lake-panel border-lake-line bg-lake-surface @page-sm:flex-row @page-sm:items-center @page-sm:justify-between flex flex-col gap-4 border p-4">
               <div className="flex flex-col gap-1">
                 <p className="text-lake-fg flex items-center gap-2 text-sm font-medium">
                   <BookmarkCheck

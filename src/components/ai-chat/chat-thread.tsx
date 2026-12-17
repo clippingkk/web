@@ -17,7 +17,7 @@ import { chatKeys, useCredits, useSetRemaining } from './chat-client'
 import ChatComposer, { type ComposerRef } from './chat-composer'
 import { AssistantMessage, UserMessage } from './chat-message'
 import ClippingDetail from './clipping-detail'
-import { ComposerCredits, LowCredits, OutOfCredits } from './credits-meter'
+import { LowCredits, OutOfCredits } from './credits-meter'
 import { useRotatingPlaceholder } from './use-rotating-placeholder'
 
 export type ChatThreadProps = {
@@ -273,7 +273,6 @@ function ChatThread({
       onRemoveRef={(key) =>
         setRefs((current) => current.filter((r) => r.key !== key))
       }
-      status={<ComposerCredits balance={balance} slug={viewer.slug} />}
       notice={
         outOfCredits ? (
           <OutOfCredits
@@ -300,7 +299,7 @@ function ChatThread({
           className="min-h-0 flex-1 overflow-y-auto [overflow-anchor:none]"
         >
           {empty ? (
-            <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center gap-6 px-4 py-10 sm:px-6">
+            <div className="@page-sm:px-6 mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center gap-6 px-4 py-10">
               <div className="flex flex-col gap-2 text-center">
                 <h1
                   className="motion-rise type-title font-reading text-lake-fg text-balance"
@@ -342,7 +341,7 @@ function ChatThread({
               </ul>
             </div>
           ) : (
-            <ol className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 pt-8 pb-10 sm:px-6">
+            <ol className="@page-sm:px-6 mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 pt-8 pb-10">
               {messages.map((message, i) =>
                 message.role === 'user' ? (
                   <UserMessage key={message.id} message={message} />
@@ -392,7 +391,7 @@ function ChatThread({
           )}
         </div>
         {empty ? null : (
-          <div className="bg-lake-canvas px-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6">
+          <div className="bg-lake-canvas @page-sm:px-6 px-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
               {balance ? <LowCredits balance={balance} /> : null}
               {composer}

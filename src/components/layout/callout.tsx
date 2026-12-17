@@ -41,7 +41,7 @@ function Callout(props: CalloutProps) {
   return (
     <div
       className={cn(
-        'rounded-lake-panel flex flex-col gap-3 border p-4 sm:flex-row sm:items-center sm:gap-4',
+        'rounded-lake-panel flex flex-col gap-3 border p-4 @page-sm:flex-row @page-sm:items-center @page-sm:gap-4',
         toneClass[tone],
         className
       )}
