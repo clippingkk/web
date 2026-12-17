@@ -49,7 +49,10 @@ The chat header's Panel button (⌘.) closes the panel or reopens the last tab.
 Both dividers drag, and take the arrow keys when focused (Shift for bigger steps). A double click
 on the menu's divider, or ⌘B, folds the menu to a rail of icons. The sizes are saved in the
 `ck-workspace` cookie (`parseLayout` / `serializeLayout`), so the server renders the columns at
-their size. Below `lg` the menu is a drawer, and a page in the panel takes the screen with a button
+their size. Folding the menu and opening or closing the panel animate the column's width
+(`--ck-column`, `.ws-column` in `src/styles/motion.css`) while the content inside keeps its final
+width; closing waits for the panel to fold before the URL changes. On the rail each icon names
+itself in a tooltip. Below `lg` the menu is a drawer, and a page in the panel takes the screen with a button
 back to the chat.
 
 ## Laying out by the panel's width
