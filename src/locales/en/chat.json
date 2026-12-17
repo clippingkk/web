@@ -280,6 +280,7 @@
     "allBooks": "All books",
     "booksEmpty": "Books you import show up here.",
     "booksFailed": "Couldn’t load your books.",
+    "bookLoading": "Loading book…",
     "bookUntitled": "Untitled book",
     "creditsOf_one": "of {{count}} credit",
     "creditsOf_other": "of {{count}} credits",

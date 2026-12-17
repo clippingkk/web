@@ -15,6 +15,9 @@ import { bookHref, dashHref } from '@/utils/profile.utils'
 /** The books the menu lists, most recently read first. */
 const MENU_BOOKS = 8
 
+/** Varied title-skeleton widths, so loading rows don't read as one block. */
+const TITLE_WIDTHS = [72, 56, 84, 64]
+
 type MenuBooksProps = {
   uid: number
   slug: string
@@ -34,7 +37,7 @@ function MenuBooks({ uid, slug }: MenuBooksProps) {
     () => (data?.books ?? []).map((book) => book.doubanId),
     [data]
   )
-  const { books } = useMultipleBook(ids)
+  const { books, loading: booksLoading } = useMultipleBook(ids)
   const byId = useMemo(
     () => new Map(books.map((book) => [String(book.doubanId), book])),
     [books]
@@ -64,16 +67,20 @@ function MenuBooks({ uid, slug }: MenuBooksProps) {
 
   return (
     <ul className="flex flex-col">
-      {data?.books.map((shelf) => {
+      {data?.books.map((shelf, index) => {
         const book = byId.get(shelf.doubanId)
         const href = bookHref(slug, shelf.doubanId)
-        const title = book?.title ?? t('workspace.bookUntitled')
+        // Wenqu still answering: hold the row's shape instead of calling the
+        // book untitled. "Untitled" is only for a book Wenqu has no title for.
+        const loading = !book && booksLoading
+        const title = book?.title || t('workspace.bookUntitled')
         const active = pathname === href
         return (
           <li key={shelf.doubanId}>
             <Link
               href={href}
               aria-current={active ? 'page' : undefined}
+              aria-busy={loading || undefined}
               className={cn(
                 'rounded-lake-control focus-visible:ring-lake-ring flex items-center gap-2.5 py-1.5 pr-2 pl-3.5 text-sm transition-colors duration-150 outline-none focus-visible:ring-2',
                 active
@@ -81,7 +88,12 @@ function MenuBooks({ uid, slug }: MenuBooksProps) {
                   : 'text-lake-fg-muted hover:bg-lake-surface-muted hover:text-lake-fg'
               )}
             >
-              <span className="bg-lake-surface-muted border-lake-line aspect-[2/3] w-3.5 shrink-0 overflow-hidden rounded-[2px] border">
+              <span
+                className={cn(
+                  'bg-lake-surface-muted border-lake-line aspect-[2/3] w-3.5 shrink-0 overflow-hidden rounded-[2px] border',
+                  loading && 'motion-shimmer'
+                )}
+              >
                 {book?.image ? (
                   <img
                     src={book.image}
@@ -91,9 +103,23 @@ function MenuBooks({ uid, slug }: MenuBooksProps) {
                   />
                 ) : null}
               </span>
-              <span className="font-reading min-w-0 flex-1 truncate">
-                {title}
-              </span>
+              {loading ? (
+                <span className="min-w-0 flex-1">
+                  <span className="sr-only">{t('workspace.bookLoading')}</span>
+                  <span
+                    aria-hidden="true"
+                    data-testid="menu-book-title-skeleton"
+                    className="bg-lake-surface-muted motion-shimmer block h-3.5 rounded"
+                    style={{
+                      width: `${TITLE_WIDTHS[index % TITLE_WIDTHS.length]}%`,
+                    }}
+                  />
+                </span>
+              ) : (
+                <span className="font-reading min-w-0 flex-1 truncate">
+                  {title}
+                </span>
+              )}
               <span className="text-lake-fg-subtle text-xs tabular-nums">
                 {shelf.clippingsCount}
               </span>
