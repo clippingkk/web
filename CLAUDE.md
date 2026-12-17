@@ -273,6 +273,15 @@ highlight comments (`comments`), behind `bookComments` / `createBookComment` / `
 characters; 20 an hour; the author or an administrator deletes. The web reuses
 `src/components/comment/*` with a `CommentTarget`. See `docs/book-comments.md`.
 
+## Highlights page
+
+`/dash/[userid]/highlights` lists one reader's highlights with search (PGroonga), book, visibility
+and note filters, sort and grid/list, grouped by month in the reader's time zone. The owner sees
+Only me highlights and Kindle notes; others see public ones only. Reads are in
+`src/server/highlights/list.ts`, the browser pages through `GET /api/v3/highlights`, and the URL
+holds the filters (`src/lib/highlights.ts`). The profile shows the six newest. See
+`docs/highlights.md`.
+
 ## Wrapped
 
 `/report/wrapped/[year]` (`?uid=` for another reader) is the year as a full-screen story, outside the

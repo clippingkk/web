@@ -82,6 +82,7 @@ export type PanelKind =
   | 'unchecked'
   | 'comments'
   | 'profile'
+  | 'highlights'
   | 'admin'
   | 'page'
 
@@ -95,6 +96,7 @@ const KINDS: Record<string, PanelKind> = {
   unchecked: 'unchecked',
   comments: 'comments',
   profile: 'profile',
+  highlights: 'highlights',
   admin: 'admin',
 }
 

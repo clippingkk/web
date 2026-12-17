@@ -39,7 +39,8 @@
   "clippings": {
     "ownerNote": "这里只展示公开的书摘。",
     "emptyTitle": "还没有公开的书摘",
-    "emptyDescription": "公开的书摘会出现在这里。"
+    "emptyDescription": "公开的书摘会出现在这里。",
+    "seeAll": "查看全部书摘"
   },
   "comments": {
     "emptyTitle": "还没有评论",

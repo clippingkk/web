@@ -33,6 +33,8 @@ import ProfileEditor from './profile-editor'
 import ProfileTabs from './profile-tabs'
 
 const PAGE_SIZE = 20
+/** The profile shows the newest few; the Highlights page has the rest. */
+const RECENT_CLIPPINGS = 6
 
 type PageProps = {
   params: Promise<{ userid: string }>
@@ -114,7 +116,7 @@ async function ProfilePage(props: PageProps) {
     serverQuery(ProfilePageDocument, { id: pathUser.id }),
     serverQuery(FetchClippingsByUidDocument, {
       uid: pathUser.id,
-      pagination: { limit: PAGE_SIZE },
+      pagination: { limit: RECENT_CLIPPINGS },
     }),
     serverQuery(GetCommentListDocument, {
       uid: pathUser.id,

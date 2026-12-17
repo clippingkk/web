@@ -3,20 +3,15 @@
 import Button from '@annatarhe/lake-ui/button'
 import EmptyState from '@annatarhe/lake-ui/empty-state'
 import Tabs, { TabPanel } from '@annatarhe/lake-ui/tabs'
-import { useApolloClient } from '@apollo/client/react'
-import { Quote } from 'lucide-react'
+import { ArrowRight, Quote } from 'lucide-react'
 import Link from 'next/link'
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 
 import ClippingCard from '@/components/clipping/clipping-card'
 import type { CommentItemData } from '@/components/comment/comment-item'
 import CommentList from '@/components/comment/comment-list'
-import LoadMoreFooter from '@/components/list/load-more-footer'
 import MasonryGrid from '@/components/list/masonry-grid'
-import {
-  FetchClippingsByUidDocument,
-  type FetchClippingsByUidQuery,
-} from '@/gql/graphql'
+import type { FetchClippingsByUidQuery } from '@/gql/graphql'
 import { useMultipleBook } from '@/hooks/book'
 import { useTranslation } from '@/i18n/client'
 import { IN_APP_CHANNEL } from '@/services/channel'
@@ -49,32 +44,10 @@ function ProfileTabs(props: ProfileTabsProps) {
     commentsCount,
   } = props
   const { t } = useTranslation(undefined, 'profile')
-  const client = useApolloClient()
   const [tab, setTab] = useState<'clippings' | 'comments'>('clippings')
-  const [items, setItems] = useState(initialClippings)
-  const [loading, setLoading] = useState(false)
+  const items = initialClippings
   const { books } = useMultipleBook(items.map((c) => c.bookID))
   const titleById = new Map(books.map((b) => [String(b.doubanId), b.title]))
-
-  const loadMore = useCallback(async () => {
-    const lastId = items.at(-1)?.id
-    if (!lastId || loading) return
-    setLoading(true)
-    try {
-      const { data } = await client.query({
-        query: FetchClippingsByUidDocument,
-        variables: { uid, pagination: { limit: pageSize, lastId } },
-        fetchPolicy: 'network-only',
-      })
-      const next = data?.clippingList.items ?? []
-      setItems((current) => {
-        const seen = new Set(current.map((c) => c.id))
-        return [...current, ...next.filter((c) => !seen.has(c.id))]
-      })
-    } finally {
-      setLoading(false)
-    }
-  }, [client, uid, pageSize, items, loading])
 
   return (
     <div className="flex flex-col gap-6">
@@ -118,12 +91,15 @@ function ProfileTabs(props: ProfileTabsProps) {
                 />
               )}
             />
-            <LoadMoreFooter
-              hasMore={items.length < clippingsCount}
-              loading={loading}
-              onLoadMore={loadMore}
-              showEnd={clippingsCount > pageSize}
-            />
+            <Button
+              variant="secondary"
+              size="sm"
+              className="mt-4"
+              trailingIcon={<ArrowRight className="size-4" />}
+              render={<Link href={dashHref(slug, 'highlights')} />}
+            >
+              {t('clippings.seeAll', { count: clippingsCount })}
+            </Button>
           </>
         ) : (
           <EmptyState
