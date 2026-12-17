@@ -2,6 +2,62 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.19.13](https://github.com/clippingkk/web/compare/v5.19.12...v5.19.13) (2026-12-17)
+
+
+### Features
+
+* **book:** rebuild the book page and the chat's highlight modal ([e18136b](https://github.com/clippingkk/web/commit/e18136bb06ed89d30182d844c494a498fca3a6b1))
+* **book:** rebuild the book page and the chat's highlight modal ([6af06a8](https://github.com/clippingkk/web/commit/6af06a8ac2d8a696383fb08862d0172e9be3339e))
+* **comments:** group a reader's comments by book ([103e4a9](https://github.com/clippingkk/web/commit/103e4a9cddde415c34c99610e3493b6534ef7b28))
+* **workspace:** animate menu and panel collapse, add rail tooltips ([016ab63](https://github.com/clippingkk/web/commit/016ab637d86c547e5e6687ea49e4109da982ab06))
+* **workspace:** animate the menu and panel, name rail icons with tooltips ([6010cf0](https://github.com/clippingkk/web/commit/6010cf074cb7d2371ac4ce3deeef6d7ed1a5e09c))
+
+
+### Bug Fixes
+
+* **chat:** make New chat work and give each conversation its own URL ([#278](https://github.com/clippingkk/web/issues/278)) ([dc839cf](https://github.com/clippingkk/web/commit/dc839cffe2710cd27c3931d2aedbb7180aed3ec4))
+* **workspace:** bring the chat back through chatHref ([3a87dca](https://github.com/clippingkk/web/commit/3a87dca0181127692bba99a89b74a3f76ff1fe43))
+* **workspace:** leave the ⌘. guard to its own pull request ([8835a19](https://github.com/clippingkk/web/commit/8835a196a3b36887c022d56ecc1f215ba93d3ac6))
+
+
+### Performance Improvements
+
+* **graphql:** batch user lookups in field resolvers ([592799f](https://github.com/clippingkk/web/commit/592799fe4ce5ea42ad5fb6d4745978a50055b433))
+* **graphql:** batch user lookups in field resolvers ([de64ab3](https://github.com/clippingkk/web/commit/de64ab3d0312ab6aa40dd18afae4b2dd4f580401))
+* **web:** cache Wenqu book metadata on the server ([b72cf66](https://github.com/clippingkk/web/commit/b72cf66386fc8614c40c2e645d2b941d431242dd))
+* **web:** cache Wenqu book metadata on the server ([238819f](https://github.com/clippingkk/web/commit/238819f6a01eb38f5da07bae31d095ae223d677e))
+* **web:** load Literata through next/font ([4c5e221](https://github.com/clippingkk/web/commit/4c5e2213a6d00d147f5a8291e711c10efe2a487e))
+* **web:** load Literata through next/font ([e260c28](https://github.com/clippingkk/web/commit/e260c281ff005a801bd3153a3ed2b6eae7dd67b6))
+* **web:** load Markdown and the comment editor only when used ([017ed01](https://github.com/clippingkk/web/commit/017ed01da6ac769e4db3e7aac82c9bfde830ab97))
+* **web:** load Markdown and the comment editor only when used ([72b8fec](https://github.com/clippingkk/web/commit/72b8fecffa8dee8257aa9e516e651a82fd9ebc30))
+* **web:** turn on partial prefetching ([a1df010](https://github.com/clippingkk/web/commit/a1df010c8d7a5f3d613103d95eca463538f25934))
+* **web:** turn on partial prefetching ([8801f83](https://github.com/clippingkk/web/commit/8801f83ae0c3aa979dbb6550ca39305393f15b94))
+
+
+### Code Refactoring
+
+* **highlights:** one highlight card for every page ([bd8cd88](https://github.com/clippingkk/web/commit/bd8cd88bcfdb0006008b1c0d9a034b00d1842347))
+* **highlights:** one highlight card for every page ([f2d8dbb](https://github.com/clippingkk/web/commit/f2d8dbb2a88d5da1b498110b997273c242ae35da))
+* **web:** export images with snapdom only ([be86630](https://github.com/clippingkk/web/commit/be866305addd6fa83859098966ed27d11ef888c5))
+* **web:** export images with snapdom only ([351ffd1](https://github.com/clippingkk/web/commit/351ffd175482354896a1ea7c885b62bf0b50a214))
+* **web:** take Apollo Client out of the browser ([b0cdecc](https://github.com/clippingkk/web/commit/b0cdecc68aacef597dd71b239032a6a2227ac1ab))
+* **web:** take Apollo Client out of the browser ([22ff0b0](https://github.com/clippingkk/web/commit/22ff0b025fe4a1b77362b25d465ca4f1cebb26e6))
+
+
+### Documentation
+
+* **workspace:** note the column animation and rail tooltips ([8387075](https://github.com/clippingkk/web/commit/83870750b64f294046778d9f60b5f4b299588209))
+
+
+### Miscellaneous
+
+* **deps:** upgrade dependencies to their latest versions ([3bad761](https://github.com/clippingkk/web/commit/3bad76141e8d2e141613ffc688dd2059492680aa))
+* **deps:** upgrade dependencies to their latest versions ([4501c29](https://github.com/clippingkk/web/commit/4501c29626e0c06b5d9d5d01f756804f937186fe))
+* leave the highlights list test as main has it ([a1bb414](https://github.com/clippingkk/web/commit/a1bb414d803eda792b2f25c10f9c1318260d0d35))
+* **web:** remove unused dependencies and dead config ([3089a63](https://github.com/clippingkk/web/commit/3089a6330187b6755b78db373f873605d84fc34f))
+* **web:** remove unused dependencies and dead config ([23d3dc9](https://github.com/clippingkk/web/commit/23d3dc9a3369f0b743fa36b28ee546f8f8d95ea1))
+
 ## [5.19.12](https://github.com/clippingkk/web/compare/v5.19.11...v5.19.12) (2026-12-17)
 
 
