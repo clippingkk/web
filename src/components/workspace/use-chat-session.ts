@@ -16,6 +16,7 @@ import {
   readPendingAsk,
   useTouchConversation,
 } from '@/components/ai-chat/chat-client'
+import { chatHref, chatIdFromPath, isChatId, isChatPath } from '@/lib/workspace'
 
 export type ActiveChat = {
   id: string
@@ -24,7 +25,6 @@ export type ActiveChat = {
   ask?: string | null
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** The open conversation, for a reload while a page shows in the panel. */
 const SESSION_KEY = 'ck:chat'
 
@@ -35,7 +35,7 @@ function newId() {
 function readSession() {
   try {
     const id = window.sessionStorage.getItem(SESSION_KEY)
-    return id && UUID.test(id) ? id : null
+    return isChatId(id) ? id : null
   } catch {
     return null
   }
@@ -63,25 +63,26 @@ function writeSession(id: string | null) {
 }
 
 /**
- * Keeps `?c=` in step without a navigation. Only `/` carries it: with a page
- * in the panel the URL belongs to that page, and the conversation waits in
- * session storage instead.
+ * Keeps the URL on the open conversation without a navigation: `/chat/<id>`,
+ * or `/` for a new one. Only the chat alone carries it: with a page in the
+ * panel the URL belongs to that page, and the conversation waits in session
+ * storage instead.
  */
 function writeUrl(id: string | null, mode: 'push' | 'replace') {
   writeSession(id)
-  if (window.location.pathname !== '/') return
-  const url = id ? `/?c=${id}` : '/'
+  if (!isChatPath(window.location.pathname)) return
+  const url = chatHref(id)
   if (`${window.location.pathname}${window.location.search}` === url) return
   if (mode === 'push') window.history.pushState(null, '', url)
   else window.history.replaceState(null, '', url)
 }
 
 type ChatSessionOptions = {
-  /** `?c=` on arrival at `/`. */
-  conversationId: string | null
+  /** The page's path: `/chat/<id>` names the open conversation. */
+  pathname: string
   /** `?ask=1`: back from signing in with a question waiting on this device. */
   hasPendingAsk: boolean
-  /** The page arrived at isn't `/`. */
+  /** The page arrived at isn't the chat alone. */
   arrivedInPanel: boolean
 }
 
@@ -90,21 +91,19 @@ type ChatSessionOptions = {
  * opening a book or a setting never interrupts an answer.
  */
 export function useChatSession({
-  conversationId,
+  pathname,
   hasPendingAsk,
   arrivedInPanel,
 }: ChatSessionOptions) {
   const queryClient = useQueryClient()
   const touch = useTouchConversation()
-  // A conversation chosen on arrival (`?c=`, a waiting question) or since.
+  // A conversation chosen on arrival (`/chat/<id>`, a waiting question) or since.
   const [chosen, setChosen] = useState<ActiveChat | null>(() => {
     // Back from sign-in: the question asked while signed out sends itself.
     const pending = hasPendingAsk ? readPendingAsk() : null
     if (pending) return { id: newId(), fresh: true, ask: pending.text }
-    if (conversationId && UUID.test(conversationId)) {
-      return { id: conversationId, fresh: false }
-    }
-    return null
+    const fromUrl = chatIdFromPath(pathname)
+    return fromUrl ? { id: fromUrl, fresh: false } : null
   })
   const [blank] = useState<ActiveChat>(() => ({ id: newId(), fresh: true }))
   // Reloaded with a page in the panel: the conversation that was open. The
@@ -127,28 +126,36 @@ export function useChatSession({
   )
 
   // The question is on its way; it must not send again on a reload.
+  // The thread's own effect has usually sent it already and moved the URL to
+  // `/chat/<id>`: only a URL still carrying `?ask=1` goes back to `/`.
   useEffect(() => {
     if (!hasPendingAsk) return
     clearPendingAsk()
-    writeUrl(null, 'replace')
+    if (window.location.pathname === '/' && window.location.search) {
+      window.history.replaceState(null, '', '/')
+    }
   }, [hasPendingAsk])
 
+  // The URL moved to another conversation without us: back and forward, or a
+  // link to `/` (a new chat) or to `/chat/<id>`. Our own URL writes land here
+  // too, already in step.
+  const urlChat = isChatPath(pathname) ? chatIdFromPath(pathname) : undefined
   useEffect(() => {
-    const onPop = () => {
-      if (window.location.pathname !== '/') return
-      const id = new URLSearchParams(window.location.search).get('c')
-      setActive((current) =>
-        id && UUID.test(id)
-          ? current.id === id
-            ? current
-            : { id, fresh: false }
-          : current
-      )
+    if (urlChat === undefined) return
+    // `/chat/<not an id>`: a new chat, at its own URL.
+    if (urlChat === null && window.location.pathname !== '/') {
+      window.history.replaceState(null, '', '/')
     }
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [setActive])
+    writeSession(urlChat)
+    setActive((current) => {
+      if (urlChat === null) {
+        return current.fresh ? current : { id: newId(), fresh: true }
+      }
+      return current.id === urlChat ? current : { id: urlChat, fresh: false }
+    })
+  }, [urlChat, setActive])
 
+  // A conversation that hasn't been asked anything yet is already new.
   const newChat = useCallback(() => {
     setActive((current) =>
       current.fresh && !current.ask ? current : { id: newId(), fresh: true }
@@ -178,12 +185,18 @@ export function useChatSession({
     return () => window.removeEventListener('keydown', onKey)
   }, [newChat])
 
+  // The first question: the conversation exists now, under its own URL.
+  // The thread keeps its messages (it decided `fresh` when it mounted), and
+  // New chat starts another one from here on.
   const onStarted = useCallback(
     (id: string) => {
+      setActive((current) =>
+        current.id === id ? { id, fresh: false } : current
+      )
       writeUrl(id, 'replace')
       touch({ id, title: null })
     },
-    [touch]
+    [setActive, touch]
   )
   const onTitle = useCallback(
     (id: string, title: string) => touch({ id, title }),

@@ -19,7 +19,8 @@ Signed in, `/` and every `/dash` page are one app in three columns:
   behind the info icon next to Copy.
 - **Chat** (`chat-pane.tsx`, `use-chat-session.ts`): the conversation, above every page, so
   opening a book or a setting never stops an answer.
-- **Panel** (`workspace.tsx`): the page the URL names. `/` has none, so the chat stands alone.
+- **Panel** (`workspace.tsx`): the page the URL names. `/` and `/chat/<id>` have none, so the chat
+  stands alone.
 
 ## Pages are the panel
 
@@ -29,8 +30,20 @@ chat mounted and shows the book in the panel. Every existing URL still works and
 there is no separate "artifact" route. A reader who isn't signed in sees the same pages in their
 own shell (`AppShell` from `/dash/[userid]/layout.tsx`, `MarketingShell` for `/`).
 
-`?c=<id>` belongs to `/` alone. With a page in the panel the URL is that page's, and the open
-conversation waits in session storage (`ck:chat`) for a reload.
+## Conversation URLs
+
+Every conversation has a client-made UUID and its own URL, `/chat/<id>` (`chatHref`,
+`chatIdFromPath` in `src/lib/workspace.ts`). A new chat is `/`; the first question moves the URL to
+`/chat/<id>` in place (`history.replaceState`, no navigation), so loading that URL later opens the
+conversation again. New chat (⌘K) pushes `/`, picking a conversation in the menu pushes its URL,
+and back and forward step through them. The route (`src/app/(app)/chat/[id]/page.tsx`) renders
+nothing itself: the workspace reads the id from the path. Signed out, it sends the reader to sign
+in and back. Old `/?c=<id>` links redirect to `/chat/<id>` in `src/proxy.ts`: `/` never renders its page while
+signed in, so its page can't redirect.
+
+Only the chat alone carries a conversation in the URL. With a page in the panel the URL is that
+page's, and the open conversation waits in session storage (`ck:chat`) for a reload; closing the
+panel goes back to `/chat/<id>`.
 
 ## Tabs
 

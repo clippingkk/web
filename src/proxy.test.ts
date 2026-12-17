@@ -22,6 +22,24 @@ it('never redirects based on unverified legacy cookies', () => {
   expect(response.headers.get('location')).toBeNull()
 })
 
+it('moves an old conversation link to its own URL', () => {
+  const response = run(
+    'https://ck.test/?c=0F8FAD5B-D9CB-469F-A165-70867728950E'
+  )
+  expect(response.status).toBe(308)
+  expect(response.headers.get('location')).toBe(
+    'https://ck.test/chat/0f8fad5b-d9cb-469f-a165-70867728950e'
+  )
+})
+
+it('leaves `?c=` alone when it is not a conversation id', () => {
+  expect(run('https://ck.test/?c=nope').status).toBe(200)
+  expect(
+    run('https://ck.test/dash/1/home?c=0f8fad5b-d9cb-469f-a165-70867728950e')
+      .status
+  ).toBe(200)
+})
+
 it('forwards the pathname and search to server components', () => {
   const response = run('https://ck.test/dash/annatarhe/clippings/7?iac=0&x=%2F')
   expect(forwarded(response, 'x-ck-path')).toBe(
