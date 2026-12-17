@@ -5,7 +5,7 @@ import OGImageClipping from '@/components/og/image-clipping'
 import { APP_URL_ORIGIN } from '@/constants/config'
 import { FetchClippingDocument } from '@/gql/graphql'
 import { serverQuery } from '@/server/data/query'
-import { getWenquBookByDbId, isValidDoubanId } from '@/services/wenqu'
+import { wenquBook } from '@/server/data/wenqu'
 import { parseRouteId } from '@/utils/route-id'
 
 export const alt = 'A highlight shared on ClippingKK'
@@ -35,10 +35,7 @@ async function loadClipping(clippingid: string) {
       ).catch(() => null)
     : null
   const clipping = data?.clipping
-  const book =
-    clipping && isValidDoubanId(clipping.bookID)
-      ? await getWenquBookByDbId(clipping.bookID).catch(() => null)
-      : null
+  const book = clipping ? await wenquBook(clipping.bookID) : null
   return { clipping, book }
 }
 

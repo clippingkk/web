@@ -4,7 +4,7 @@ import { cache } from 'react'
 
 import { FetchClippingDocument } from '@/gql/graphql'
 import { serverQuery } from '@/server/data/query'
-import { getWenquBookByDbId, isValidDoubanId } from '@/services/wenqu'
+import { wenquBook } from '@/server/data/wenqu'
 
 /**
  * The clipping and its book, shared by the page, its metadata and the social
@@ -15,8 +15,6 @@ export const getClippingPage = cache(async (clippingId: number | null) => {
   const { clipping } = await serverQuery(FetchClippingDocument, {
     id: clippingId,
   })
-  const book = isValidDoubanId(clipping.bookID)
-    ? await getWenquBookByDbId(clipping.bookID).catch(() => null)
-    : null
+  const book = await wenquBook(clipping.bookID)
   return { clipping, book }
 })
