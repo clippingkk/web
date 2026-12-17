@@ -33,7 +33,7 @@ function Section(props: SectionProps) {
       className={cn(
         'flex flex-col gap-4',
         variant === 'card' &&
-          'rounded-lake-panel border border-lake-line bg-lake-surface p-5 shadow-lake-card sm:p-6',
+          'rounded-lake-panel border border-lake-line bg-lake-surface p-5 shadow-lake-card @page-sm:p-6',
         className
       )}
     >

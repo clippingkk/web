@@ -1,32 +1,24 @@
 'use client'
 
 import type React from 'react'
-import { useSyncExternalStore } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
 
 type Columns = { base: number; md?: number; lg?: number; xl?: number }
 
-const QUERIES = {
-  md: '(width >= 48rem)',
-  lg: '(width >= 64rem)',
-  xl: '(width >= 80rem)',
-} as const
+/**
+ * The grid's own width at which each step applies. Measured on the grid, not
+ * the window, so it lays out the same in the workspace panel as on its own
+ * page: about 280px a column.
+ */
+const STEPS = { md: 600, lg: 860, xl: 1140 } as const
 
-function columnCount(columns: Columns): number {
-  if (typeof window === 'undefined' || !window.matchMedia) return columns.base
-  if (columns.xl && window.matchMedia(QUERIES.xl).matches) return columns.xl
-  if (columns.lg && window.matchMedia(QUERIES.lg).matches) return columns.lg
-  if (columns.md && window.matchMedia(QUERIES.md).matches) return columns.md
+export function columnCount(columns: Columns, width: number): number {
+  if (columns.xl && width >= STEPS.xl) return columns.xl
+  if (columns.lg && width >= STEPS.lg) return columns.lg
+  if (columns.md && width >= STEPS.md) return columns.md
   return columns.base
-}
-
-function subscribe(onChange: () => void) {
-  const lists = Object.values(QUERIES).map((q) => window.matchMedia(q))
-  for (const list of lists) list.addEventListener('change', onChange)
-  return () => {
-    for (const list of lists) list.removeEventListener('change', onChange)
-  }
 }
 
 /**
@@ -71,21 +63,29 @@ function MasonryGrid<T>(props: MasonryGridProps<T>) {
     columns = { base: 1, md: 2, xl: 3 },
     className,
   } = props
-  // The server renders a single column; the client widens after hydration.
-  const count = useSyncExternalStore(
-    subscribe,
-    () => columnCount(columns),
-    () => 1
-  )
+  // The server renders a single column; the client widens once measured.
+  const ref = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(0)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(([entry]) =>
+      setWidth(entry.contentRect.width)
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  const count = width > 0 ? columnCount(columns, width) : 1
   const lanes = distribute(items, count, estimateHeight)
 
   return (
     <div
-      className={cn('grid items-start gap-4 md:gap-5', className)}
+      ref={ref}
+      className={cn('grid items-start gap-4 @page-md:gap-5', className)}
       style={{ gridTemplateColumns: `repeat(${lanes.length}, minmax(0, 1fr))` }}
     >
       {lanes.map((lane, index) => (
-        <div key={index} className="flex min-w-0 flex-col gap-4 md:gap-5">
+        <div key={index} className="@page-md:gap-5 flex min-w-0 flex-col gap-4">
           {lane.map((item) => (
             <div key={getKey(item)}>{renderItem(item)}</div>
           ))}

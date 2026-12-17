@@ -42,7 +42,7 @@ function RecommendationPick(props: RecommendationPickProps) {
 
   return (
     <li className="animate-in fade-in flex gap-4 py-5 duration-200 first:pt-0 last:pb-0 motion-reduce:animate-none">
-      <div className="w-16 shrink-0 sm:w-20">
+      <div className="@page-sm:w-20 w-16 shrink-0">
         {pick.title ? (
           <BookCover book={book} title={pick.title} author={pick.author} />
         ) : (

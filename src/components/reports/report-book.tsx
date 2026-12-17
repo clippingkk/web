@@ -28,13 +28,13 @@ async function ReportBook({ owner, year, book, wenqu }: ReportBookProps) {
   return (
     <article
       aria-labelledby={headingId}
-      className="border-lake-line grid gap-6 border-t pt-10 sm:grid-cols-[8rem_minmax(0,1fr)] md:grid-cols-[10rem_minmax(0,1fr)] md:gap-10"
+      className="border-lake-line @page-sm:grid-cols-[8rem_minmax(0,1fr)] @page-md:grid-cols-[10rem_minmax(0,1fr)] @page-md:gap-10 grid gap-6 border-t pt-10"
     >
       <BookCover
         book={wenqu}
         title={title}
         author={wenqu?.author}
-        className="w-28 sm:w-full"
+        className="@page-sm:w-full w-28"
       />
       <div className="flex min-w-0 flex-col gap-5">
         <header className="flex flex-col gap-1">
@@ -49,7 +49,7 @@ async function ReportBook({ owner, year, book, wenqu }: ReportBookProps) {
           </p>
         </header>
         {quotes.length > 0 ? (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="@page-sm:grid-cols-2 @page-lg:grid-cols-3 grid gap-4">
             {quotes.map((clipping) => (
               <li key={clipping.id} className="flex">
                 <ClippingCard

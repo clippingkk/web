@@ -45,7 +45,7 @@ export function SettingsRow({
 }: SettingsRowProps) {
   const Label = htmlFor ? 'label' : 'p'
   return (
-    <div className="border-lake-line flex flex-col gap-3 border-b py-5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+    <div className="border-lake-line @page-sm:flex-row @page-sm:items-center @page-sm:justify-between @page-sm:gap-8 flex flex-col gap-3 border-b py-5 last:border-b-0">
       <div className="flex flex-col gap-0.5">
         <Label
           {...(htmlFor ? { htmlFor } : {})}
@@ -72,7 +72,7 @@ export function SettingsCard({
   return (
     <div
       className={cn(
-        'rounded-lake-panel border-lake-line bg-lake-surface border px-5 sm:px-6',
+        'rounded-lake-panel border-lake-line bg-lake-surface border px-5 @page-sm:px-6',
         className
       )}
     >

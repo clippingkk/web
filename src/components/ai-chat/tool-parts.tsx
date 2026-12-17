@@ -121,7 +121,7 @@ export function ToolResult({ part }: { part: ToolPart }) {
       return <ClippingList items={part.output.items} />
     case 'tool-get_clipping':
       return (
-        <div className="grid sm:max-w-sm">
+        <div className="@page-sm:max-w-sm grid">
           <ClippingCard clipping={part.output} />
         </div>
       )

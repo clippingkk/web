@@ -67,7 +67,7 @@ function AppShell({ viewer, children }: AppShellProps) {
       <Suspense fallback={<TopBarPlaceholder />}>
         <ViewerTopBar viewer={viewer} />
       </Suspense>
-      <main id="main" className="app-main flex flex-1 flex-col">
+      <main id="main" className="app-main @container flex flex-1 flex-col">
         {children}
       </main>
       <Suspense fallback={null}>

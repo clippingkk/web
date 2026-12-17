@@ -140,14 +140,14 @@ export default function ErrorState({
 
   if (variant === 'inline')
     return (
-      <div className="mx-auto flex w-full max-w-3xl justify-center px-4 py-16 sm:px-6">
+      <div className="@page-sm:px-6 mx-auto flex w-full max-w-3xl justify-center px-4 py-16">
         {state}
       </div>
     )
 
   return (
     <div className="bg-lake-canvas text-lake-fg flex min-h-dvh w-full flex-col">
-      <header className="mx-auto flex h-14 w-full max-w-5xl items-center px-4 sm:px-6">
+      <header className="@page-sm:px-6 mx-auto flex h-14 w-full max-w-5xl items-center px-4">
         <Brand href="/" />
       </header>
       <main

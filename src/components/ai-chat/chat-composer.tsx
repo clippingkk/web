@@ -114,7 +114,7 @@ function ChatComposer({
       className={cn(
         'border-lake-line-strong bg-lake-surface-raised flex flex-col gap-2.5 border transition-[border-color,box-shadow] duration-200 ease-[var(--ck-ease-soft)] focus-within:border-lake-accent-text/60',
         variant === 'hero'
-          ? 'shadow-lake-overlay rounded-2xl px-4 pt-4 pb-3 sm:px-5 sm:pt-5'
+          ? 'shadow-lake-overlay rounded-2xl px-4 pt-4 pb-3 @page-sm:px-5 @page-sm:pt-5'
           : 'shadow-lake-card rounded-2xl px-3.5 pt-3 pb-2.5'
       )}
     >
@@ -161,7 +161,7 @@ function ChatComposer({
         className={cn(
           'text-lake-fg placeholder:text-lake-fg-subtle w-full resize-none border-0 bg-transparent p-0 outline-none focus:ring-0',
           variant === 'hero'
-            ? 'min-h-14 text-base leading-relaxed sm:text-lg'
+            ? 'min-h-14 text-base leading-relaxed @page-sm:text-lg'
             : 'min-h-6 text-base leading-normal'
         )}
       />
@@ -224,7 +224,7 @@ function ChatComposer({
             ]}
           />
           {variant === 'hero' ? (
-            <span className="text-lake-fg-subtle hidden text-xs sm:inline">
+            <span className="text-lake-fg-subtle @page-sm:inline hidden text-xs">
               {t('composer.hint')}
             </span>
           ) : null}

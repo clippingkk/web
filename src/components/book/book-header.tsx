@@ -55,12 +55,12 @@ async function BookHeader(props: BookHeaderProps) {
   const to = formatDate(lastReadingAt, lng)
 
   return (
-    <header className="border-lake-line grid gap-8 border-b pb-10 sm:grid-cols-[10rem_1fr] md:grid-cols-[13rem_1fr] md:gap-12">
+    <header className="border-lake-line @page-sm:grid-cols-[10rem_1fr] @page-md:grid-cols-[13rem_1fr] @page-md:gap-12 grid gap-8 border-b pb-10">
       <BookCover
         book={book}
         title={title}
         author={book?.author}
-        className="w-36 sm:w-full"
+        className="@page-sm:w-full w-36"
       />
       <div className="flex min-w-0 flex-col gap-5">
         <div className="flex flex-col gap-3">

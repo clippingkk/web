@@ -28,7 +28,7 @@ export function ClippingCardSkeleton({
 
 export function ClippingGridSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-3">
+    <div className="@page-md:grid-cols-2 @page-md:gap-5 @page-xl:grid-cols-3 grid gap-4">
       {Array.from({ length: count }, (_, i) => (
         <ClippingCardSkeleton key={i} lines={3 + (i % 3)} />
       ))}

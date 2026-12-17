@@ -290,9 +290,10 @@ never use `text-*` or `p-*` sizes inside a page. The iOS app opens it in a web v
 `/` is the chat. Signed out it is `GuestHome` (`src/components/ai-chat/`): the composer, suggestion
 chips and a strip of public highlights, books and readers that swap one card at a time. A question
 asked there is kept in `localStorage` (`ck:pending-ask`) and sends itself after sign-in (`/?ask=1`).
-Signed in it is `ChatApp`: a full-screen layout like Wrapped (no `<Page>`), conversations in the
-sidebar, `?c=<id>` for the open one. The old landing page lives at `/about`. Chat uses the AI SDK's
-`useChat` against `POST /api/v3/chat` (`src/server/ai/chat/`): Claude with tools over the reader's
+Signed in, `/` and every `/dash` page share the workspace (`src/components/workspace/`,
+`docs/workspace.md`): the menu, the chat, and the page itself in a resizable panel beside it,
+with tabs. `?c=<id>` is the open conversation on `/`. The old landing page lives at `/about`.
+Chat uses the AI SDK's `useChat` against `POST /api/v3/chat` (`src/server/ai/chat/`): Claude with tools over the reader's
 library (`src/lib/ai/chat-tools.ts`, shared with the cards and mirrored by iOS), stored conversations
 under `/api/v3/chat/conversations`, and share images from `/api/v3/share-card/[id]`. `AI_CHAT_MODEL`
 picks the model behind "Auto". Tool outputs render as cards (`cards/`), and a highlight opens
@@ -373,6 +374,9 @@ The UI is built on **`@annatarhe/lake-ui`** (the maintainer's component library)
   variants `grid|list|compact|feature`), `components/book/*`, `components/user/user-chip`,
   `components/list/{masonry-grid,load-more-footer}`.
 - Every route renders inside `<Page width="reading|default|wide">`.
+- Inside a page, use the container variants `@page-sm:`/`@page-md:`/`@page-lg:`/`@page-xl:`, not
+  `sm:`/`md:`/`lg:`/`xl:`: signed in, the page sits in the workspace panel, which can be far
+  narrower than the window (`docs/workspace.md`). Viewport variants are for shells and portals.
 - `cn()` from `@/lib/utils` (it re-exports lake-ui's, which understands the lake token classes).
 
 ### Tokens (never raw palette classes)

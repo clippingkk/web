@@ -19,7 +19,7 @@ export function ReaderList({ items }: { items: readonly ChatReader[] }) {
   const { t } = useTranslation(undefined, 'chat')
   if (items.length === 0) return null
   return (
-    <ul className="grid gap-2 sm:grid-cols-2">
+    <ul className="@page-sm:grid-cols-2 grid gap-2">
       {items.map((reader, i) => (
         <li
           key={reader.id}
