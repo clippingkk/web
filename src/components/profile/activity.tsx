@@ -2,6 +2,7 @@
 
 import ContributionWall from '@annatarhe/lake-ui/contribution-wall'
 import dayjs from 'dayjs'
+import { useState } from 'react'
 
 import { useTranslation } from '@/i18n/client'
 import { toHtmlLang } from '@/lib/theme'
@@ -16,8 +17,11 @@ function PersonalActivity(props: PersonalActivityProps) {
     date: dayjs(x.date).startOf('day').unix(),
     count: x.count,
   }))
-  const utcOffset = new Date().getTimezoneOffset()
-  const startDate = dayjs().subtract(1, 'y').startOf('day').add(-utcOffset, 'm')
+  // Read the clock once, on mount: a render must not depend on the time.
+  const [startDate] = useState(() => {
+    const utcOffset = new Date().getTimezoneOffset()
+    return dayjs().subtract(1, 'y').startOf('day').add(-utcOffset, 'm')
+  })
 
   return (
     <ContributionWall

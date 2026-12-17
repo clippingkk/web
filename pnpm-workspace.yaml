@@ -17,3 +17,8 @@ minimumReleaseAgeExclude:
   - '@aws-sdk/client-s3@3.1127.0'
   - jose@6.2.12
   - lint-staged@17.5.0
+
+# The OpenTelemetry SDK 2.x line (the newest @vercel/otel supports) wants
+# @opentelemetry/api below 1.10. Keep one copy of the API on that line.
+overrides:
+  '@opentelemetry/api': ~1.9.1
