@@ -1,6 +1,7 @@
 'use client'
 
 import Kbd from '@annatarhe/lake-ui/kbd'
+import Tooltip from '@annatarhe/lake-ui/tooltip'
 import {
   ArrowLeft,
   BookOpen,
@@ -19,7 +20,7 @@ import type { Route } from 'next'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 
 import { SETTINGS_SECTIONS } from '@/components/settings/settings-nav'
 import Brand from '@/components/shell/brand'
@@ -100,6 +101,14 @@ function AppMenu({
     /^\/dash\/[^/]+\/(highlights|unchecked|comments)/.test(pathname)
   )
   const [searching, setSearching] = useState(false)
+  // The menu fades in when it folds to its rail or opens back out, not on
+  // arrival.
+  const [shownRail, setShownRail] = useState(rail)
+  const [folded, setFolded] = useState(false)
+  if (shownRail !== rail) {
+    setShownRail(rail)
+    setFolded(true)
+  }
 
   // "/" searches, as everywhere else in the app.
   useEffect(() => {
@@ -125,36 +134,65 @@ function AppMenu({
 
   const openSettings = () => setLayer('settings')
 
+  // On the rail every icon names itself beside it, with its shortcut.
+  const tip = (
+    key: string,
+    label: string,
+    node: React.ReactElement,
+    shortcut?: string
+  ) =>
+    rail ? (
+      <Tooltip
+        key={key}
+        side="right"
+        noWrap
+        delay={200}
+        className="text-lake-fg flex items-center gap-2 py-1.5"
+        content={
+          <>
+            {label}
+            {shortcut ? <Kbd>{shortcut}</Kbd> : null}
+          </>
+        }
+      >
+        {node}
+      </Tooltip>
+    ) : (
+      <Fragment key={key}>{node}</Fragment>
+    )
+
   const link = (
     section: DashSection,
     label: string,
     Icon: React.ComponentType<{ className?: string }>,
     className?: string
-  ) => (
-    <Link
-      key={section}
-      href={href(section)}
-      aria-current={isAt(section) ? 'page' : undefined}
-      title={rail ? label : undefined}
-      aria-label={rail ? label : undefined}
-      className={cn(
-        row,
-        isAt(section) ? current : idle,
-        rail && 'justify-center px-0',
-        className
-      )}
-    >
-      <Icon className="size-4 shrink-0" aria-hidden="true" />
-      {rail ? null : <span className="truncate">{label}</span>}
-    </Link>
-  )
+  ) =>
+    tip(
+      section,
+      label,
+      <Link
+        href={href(section)}
+        aria-current={isAt(section) ? 'page' : undefined}
+        aria-label={rail ? label : undefined}
+        className={cn(
+          row,
+          isAt(section) ? current : idle,
+          rail && 'justify-center px-0',
+          className
+        )}
+      >
+        <Icon className="size-4 shrink-0" aria-hidden="true" />
+        {rail ? null : <span className="truncate">{label}</span>}
+      </Link>
+    )
 
-  const search = (
+  const search = tip(
+    'search',
+    t('workspace.search'),
     <button
       type="button"
       onClick={() => setSearching(true)}
       aria-keyshortcuts="/"
-      title={rail ? t('workspace.search') : undefined}
       aria-label={rail ? t('workspace.search') : undefined}
       className={cn(row, idle, rail && 'justify-center px-0')}
     >
@@ -165,15 +203,17 @@ function AppMenu({
           <Kbd className="ml-auto">/</Kbd>
         </>
       )}
-    </button>
+    </button>,
+    '/'
   )
 
-  const newChat = (
+  const newChat = tip(
+    'new-chat',
+    t('sidebar.newChat'),
     <button
       type="button"
       onClick={onNewChat}
       aria-keyshortcuts="Meta+K Control+K"
-      title={rail ? t('sidebar.newChat') : undefined}
       aria-label={rail ? t('sidebar.newChat') : undefined}
       className={cn(row, idle, rail && 'justify-center px-0')}
     >
@@ -184,7 +224,8 @@ function AppMenu({
           <Kbd className="ml-auto">⌘K</Kbd>
         </>
       )}
-    </button>
+    </button>,
+    '⌘K'
   )
 
   const footer = (
@@ -213,26 +254,37 @@ function AppMenu({
 
   if (rail) {
     return (
-      <div className="flex h-full min-h-0 flex-col">
+      <div
+        key="rail"
+        className={cn('flex h-full min-h-0 flex-col', folded && 'motion-fade')}
+      >
         <div className="flex shrink-0 flex-col items-center gap-1 p-2">
-          <Link
-            href={'/' as Route}
-            aria-label="ClippingKK"
-            className="rounded-lake-control focus-visible:ring-lake-ring grid size-9 place-items-center outline-none focus-visible:ring-2"
-          >
-            <LogoMark />
-          </Link>
-          {onToggleRail ? (
-            <button
-              type="button"
-              onClick={onToggleRail}
-              aria-label={t('workspace.expandMenu')}
-              title={t('workspace.expandMenu')}
-              className={cn(row, idle, 'justify-center px-0')}
+          {tip(
+            'home',
+            'ClippingKK',
+            <Link
+              href={'/' as Route}
+              aria-label="ClippingKK"
+              className="rounded-lake-control focus-visible:ring-lake-ring grid size-9 place-items-center outline-none focus-visible:ring-2"
             >
-              <PanelLeftOpen className="size-4" aria-hidden="true" />
-            </button>
-          ) : null}
+              <LogoMark />
+            </Link>
+          )}
+          {onToggleRail
+            ? tip(
+                'expand',
+                t('workspace.expandMenu'),
+                <button
+                  type="button"
+                  onClick={onToggleRail}
+                  aria-label={t('workspace.expandMenu')}
+                  aria-keyshortcuts="Meta+B Control+B"
+                  className={cn(row, idle, 'justify-center px-0')}
+                >
+                  <PanelLeftOpen className="size-4" aria-hidden="true" />
+                </button>
+              )
+            : null}
         </div>
         <nav
           aria-label={t('workspace.menu')}
@@ -252,19 +304,30 @@ function AppMenu({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div
+      key="full"
+      className={cn('flex h-full min-h-0 flex-col', folded && 'motion-fade')}
+    >
       <div className="flex h-14 shrink-0 items-center justify-between gap-2 px-4">
         <Brand href={'/' as Route} />
         {onToggleRail ? (
-          <button
-            type="button"
-            onClick={onToggleRail}
-            aria-label={t('workspace.collapseMenu')}
-            title={t('workspace.collapseMenu')}
-            className="text-lake-fg-subtle hover:text-lake-fg hover:bg-lake-surface-muted focus-visible:ring-lake-ring grid size-8 place-items-center rounded-md transition-colors duration-150 outline-none focus-visible:ring-2"
+          <Tooltip
+            side="bottom"
+            noWrap
+            delay={200}
+            className="text-lake-fg py-1.5"
+            content={t('workspace.collapseMenu')}
           >
-            <PanelLeftClose className="size-4" aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              onClick={onToggleRail}
+              aria-label={t('workspace.collapseMenu')}
+              aria-keyshortcuts="Meta+B Control+B"
+              className="text-lake-fg-subtle hover:text-lake-fg hover:bg-lake-surface-muted focus-visible:ring-lake-ring grid size-8 place-items-center rounded-md transition-colors duration-150 outline-none focus-visible:ring-2"
+            >
+              <PanelLeftClose className="size-4" aria-hidden="true" />
+            </button>
+          </Tooltip>
         ) : null}
       </div>
 

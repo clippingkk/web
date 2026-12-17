@@ -8,6 +8,7 @@
  *   rise       480ms, 14px, 70ms apart (set --i on each item)
  *   morph      360ms, named elements between states and pages
  *   page       240ms crossfade on route changes; the header never moves
+ *   column     280ms, the workspace's menu and panel opening and folding
  *   write      3 characters every 24ms, with a caret (use-written-text.ts)
  *   mark       700ms highlighter stroke, left to right
  */
@@ -18,6 +19,7 @@
   --ck-rise-gap: 70ms;
   --ck-morph: 360ms;
   --ck-page: 240ms;
+  --ck-column: 280ms;
   --ck-mark: 700ms;
 }
 
@@ -91,6 +93,38 @@
 
 @utility motion-slide-back {
   animation: ck-slide-back var(--ck-page) var(--ck-ease-out) both;
+}
+
+/* Content swapped in place, e.g. the menu changing between its rail and full width. */
+@utility motion-fade {
+  animation: ck-fade var(--ck-page) var(--ck-ease-soft) both;
+}
+
+/*
+ * The workspace's columns (workspace.tsx). The menu folds to its rail and back,
+ * and the panel opens from nothing and closes back to it, by animating their
+ * width; their content keeps its final width inside, so it never reflows on the
+ * way. `.ws-motion` arrives after hydration, so a page loaded with the panel open
+ * doesn't slide in, and dragging a divider (`data-resizing`) follows the pointer.
+ */
+.ws-motion .ws-column {
+  transition: width var(--ck-column) var(--ck-ease-soft);
+}
+
+:root[data-resizing] .ws-column {
+  transition: none;
+}
+
+@media (width >= 64rem) {
+  @starting-style {
+    .ws-motion .ws-panel {
+      width: 0;
+    }
+  }
+
+  .ws-panel[data-closing] {
+    width: 0;
+  }
 }
 
 /* A bar of a small chart growing up from its baseline (stagger with --i). */
@@ -217,6 +251,7 @@
   .motion-pop,
   .motion-slide-in,
   .motion-slide-back,
+  .motion-fade,
   .motion-grow,
   .marker-sweep,
   .motion-draw,
@@ -235,5 +270,9 @@
 
   .write-caret {
     animation: none;
+  }
+
+  .ws-motion .ws-column {
+    transition: none;
   }
 }
