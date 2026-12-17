@@ -55,7 +55,9 @@
     "tabs": {
       "label": "本书内容",
       "highlights": "书摘",
-      "discussion": "讨论"
+      "discussion": "讨论",
+      "about": "简介",
+      "ai": "AI 总结"
     },
     "commentsCount_other": "{{count}} 条评论",
     "order": {
@@ -72,7 +74,36 @@
       "title": "这本书没有可见的书摘",
       "description": "书摘可能设为了仅自己可见，或这本书不在这个书房里。",
       "action": "回到书房"
-    }
+    },
+    "askInChat": "在对话中提问",
+    "rating": "豆瓣评分 {{rating}}（满分 10）",
+    "metrics": {
+      "label": "阅读概览",
+      "highlights": "书摘",
+      "inYourCopy": "来自你的书",
+      "inTheirCopy": "来自 {{name}} 的书",
+      "readingTime": "阅读时长",
+      "days_other": "天",
+      "readers": "读者",
+      "readersOn": "在 ClippingKK 上",
+      "byMonth": "每月书摘",
+      "byMonthLabel": "{{year}} 年每月书摘数",
+      "monthsRead": "{{year}} 年有书摘的月份",
+      "monthCount_other": "{{month}}：{{count}} 条书摘"
+    },
+    "details": {
+      "summary": "内容简介",
+      "author": "作者简介",
+      "facts": "图书信息",
+      "originTitle": "原作名",
+      "authorName": "作者",
+      "publisher": "出版社",
+      "published": "出版年",
+      "pages": "页数",
+      "isbn": "ISBN",
+      "empty": "豆瓣暂时没有这本书的信息。"
+    },
+    "ask": "提问"
   },
   "square": {
     "meta": {

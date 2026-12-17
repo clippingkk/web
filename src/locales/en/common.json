@@ -47,7 +47,18 @@
   },
   "clipping": {
     "private": "Private",
-    "public": "Public"
+    "public": "Public",
+    "note": "Your Kindle note",
+    "onlyMe": "Only me",
+    "source": {
+      "kindle": "Kindle",
+      "weread": "WeRead"
+    },
+    "reactions": "Reactions",
+    "reactionCount_one": "{{symbol}}: {{count}} reader",
+    "reactionCount_other": "{{symbol}}: {{count}} readers",
+    "comments_one": "{{count}} comment",
+    "comments_other": "{{count}} comments"
   },
   "book": {
     "highlights_one": "{{count}} highlight",

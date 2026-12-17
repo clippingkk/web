@@ -47,7 +47,16 @@
   },
   "clipping": {
     "private": "仅自己可见",
-    "public": "公开"
+    "public": "公开",
+    "note": "你的 Kindle 笔记",
+    "onlyMe": "仅自己可见",
+    "source": {
+      "kindle": "Kindle",
+      "weread": "微信读书"
+    },
+    "reactions": "回应",
+    "reactionCount_other": "{{symbol}}：{{count}} 位读者",
+    "comments_other": "{{count}} 条评论"
   },
   "book": {
     "highlights_other": "{{count}} 条书摘"

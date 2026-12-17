@@ -36,6 +36,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 
+import { useChatAttach } from '@/components/ai-chat/chat-bridge'
 import { useConversations } from '@/components/ai-chat/chat-client'
 import type { ShellViewer } from '@/components/shell/types'
 import GlobalUpload from '@/components/uploads/global'
@@ -158,6 +159,14 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [toggleRail, togglePanel])
+
+  // On a phone the panel covers the chat: a page asking the chat for
+  // something ("Ask in chat" on a book) brings the chat back into view.
+  useChatAttach(() => {
+    if (panelOpen && !window.matchMedia('(min-width: 64rem)').matches) {
+      router.push(chatHref(active.fresh ? null : active.id))
+    }
+  })
 
   // A page opened from the drawer shows, and the drawer gets out of the way;
   // a panel that closes comes back at its own width next time.

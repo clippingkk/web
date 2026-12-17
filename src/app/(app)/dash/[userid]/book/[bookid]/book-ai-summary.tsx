@@ -2,9 +2,8 @@
 
 import Button from '@annatarhe/lake-ui/button'
 import Skeleton from '@annatarhe/lake-ui/skeleton'
-import { ChevronDown, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import Link from 'next/link'
-import { useState } from 'react'
 
 import AIErrorNotice from '@/components/ai/ai-error-notice'
 import AIResultActions from '@/components/ai/ai-result-actions'
@@ -181,33 +180,23 @@ function SummaryBody(props: BookAiSummaryProps) {
   )
 }
 
+/** The owner's AI summary of their highlights, the book page's last tab. */
 function BookAiSummary(props: BookAiSummaryProps) {
   const { t } = useTranslation(undefined, 'ai')
-  const [open, setOpen] = useState(true)
-
   return (
-    <details
-      className="group rounded-lake-panel border-lake-line bg-lake-surface shadow-lake-card border"
-      open={open}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
+    <section
+      aria-labelledby="book-ai-summary-title"
+      className="rounded-lake-panel border-lake-line bg-lake-surface shadow-lake-card @page-md:p-7 flex flex-col gap-4 border p-5"
     >
-      <summary className="focus-visible:ring-lake-ring rounded-lake-panel @page-md:px-7 flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 outline-none marker:hidden focus-visible:ring-2 [&::-webkit-details-marker]:hidden">
-        <span className="type-eyebrow inline-flex items-center gap-2">
-          <Sparkles
-            className="text-lake-accent-text size-4"
-            aria-hidden="true"
-          />
-          {t('bookSummary.title')}
-        </span>
-        <ChevronDown
-          className="text-lake-fg-subtle size-4 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
-          aria-hidden="true"
-        />
-      </summary>
-      <div className="@page-md:px-7 @page-md:pb-6 px-5 pb-5">
-        <SummaryBody {...props} />
-      </div>
-    </details>
+      <h2
+        id="book-ai-summary-title"
+        className="type-eyebrow inline-flex items-center gap-2"
+      >
+        <Sparkles className="text-lake-accent-text size-4" aria-hidden="true" />
+        {t('bookSummary.title')}
+      </h2>
+      <SummaryBody {...props} />
+    </section>
   )
 }
 

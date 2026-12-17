@@ -13,6 +13,7 @@ import type { ChatModelChoice, ChatUIMessage } from '@/lib/ai/chat'
 import type { ChatClipping } from '@/lib/ai/chat-tools'
 
 import { type ChatActions, ChatActionsProvider } from './chat-actions'
+import { useChatAttach } from './chat-bridge'
 import { chatKeys, useCredits, useSetRemaining } from './chat-client'
 import ChatComposer, { type ComposerRef } from './chat-composer'
 import { AssistantMessage, UserMessage } from './chat-message'
@@ -251,6 +252,8 @@ function ChatThread({
     }),
     [send, canAsk]
   )
+  // "Ask in chat" from a page in the panel
+  useChatAttach(actions.attach)
 
   const placeholder = useRotatingPlaceholder(messages.length === 0 && !input)
   const empty = messages.length === 0
