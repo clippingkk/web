@@ -2,7 +2,6 @@
 import Button from '@annatarhe/lake-ui/button'
 import InputField from '@annatarhe/lake-ui/form-input-field'
 import Modal from '@annatarhe/lake-ui/modal'
-import { useMutation } from '@apollo/client/react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Image from 'next/image'
 import { useState } from 'react'
@@ -14,14 +13,13 @@ import BrandFlomoLogo from '@/assets/brand-flomo.png'
 import { ExportDataToDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
 import { ExportDestination } from '@/schema/generated'
+import { graphqlRequest } from '@/services/graphql-client'
 
 import ExportTriggerButton from './export-trigger-button'
 
 function ExportToFlomo() {
   const [visible, setVisible] = useState(false)
   const { t } = useTranslation(undefined, 'settings')
-  const [mutate] = useMutation(ExportDataToDocument)
-
   const formSchema = z.object({
     endpoint: z
       .string()
@@ -49,17 +47,16 @@ function ExportToFlomo() {
 
   const onSubmit = async (data: FormValues) => {
     try {
-      await mutate({
-        variables: {
-          destination: ExportDestination.Flomo,
-          args: data.endpoint,
-        },
-      })
+      await graphqlRequest(
+        ExportDataToDocument,
+        { destination: ExportDestination.Flomo, args: data.endpoint },
+        { quiet: true }
+      )
       toast.success(t('exports.queued'))
       reset()
       setVisible(false)
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'An error occurred')
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('exports.failed'))
     }
   }
   return (

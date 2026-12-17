@@ -3,7 +3,7 @@
 import Kbd from '@annatarhe/lake-ui/kbd'
 import Modal from '@annatarhe/lake-ui/modal'
 import Spinner from '@annatarhe/lake-ui/spinner'
-import { useLazyQuery } from '@apollo/client/react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
   BookMarked,
   BookOpen,
@@ -25,6 +25,7 @@ import { splitClippingLines } from '@/components/clipping/clipping-text'
 import { CommandSearchDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
 import { cn } from '@/lib/utils'
+import { graphqlRequest } from '@/services/graphql-client'
 import { resolveMediaUrl } from '@/utils/image'
 import { clippingHref, dashHref } from '@/utils/profile.utils'
 
@@ -80,17 +81,26 @@ function CommandPalette({ open, onClose, viewer }: CommandPaletteProps) {
   // mounted only while open (and never on the server), so read storage once
   const [recent] = useState<string[]>(() => readRecent())
   const listRef = useRef<HTMLDivElement>(null)
-  const [search, { data, loading }] = useLazyQuery(CommandSearchDocument)
 
   useEffect(() => {
     const id = setTimeout(() => setDebounced(query.trim()), 250)
     return () => clearTimeout(id)
   }, [query])
 
-  useEffect(() => {
-    if (debounced.length < MIN_QUERY) return
-    void search({ variables: { query: debounced, withMine: !!viewer } })
-  }, [debounced, search, viewer])
+  const withMine = !!viewer
+  const { data, isFetching: loading } = useQuery({
+    queryKey: ['graphql', 'CommandSearch', debounced, withMine],
+    queryFn: ({ signal }) =>
+      graphqlRequest(
+        CommandSearchDocument,
+        { query: debounced, withMine },
+        { signal }
+      ),
+    enabled: debounced.length >= MIN_QUERY,
+    // the last results stay up while the next search runs
+    placeholderData: keepPreviousData,
+    retry: false,
+  })
 
   const options = useMemo<Option[]>(() => {
     const q = query.trim().toLowerCase()

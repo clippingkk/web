@@ -1,12 +1,6 @@
-import { CombinedGraphQLErrors } from '@apollo/client'
 import toast from 'react-hot-toast'
 
-import {
-  isUnauthorizedApolloError,
-  request,
-  requestJson,
-  resolveApiBase,
-} from '@/services/ajax'
+import { request, requestJson, resolveApiBase } from '@/services/ajax'
 
 vi.mock('react-hot-toast', () => ({
   default: {
@@ -116,18 +110,5 @@ describe('HTTP client helpers', () => {
     expect(resolveApiBase()).toBe('http://127.0.0.1:3101')
 
     vi.unstubAllEnvs()
-  })
-
-  it('recognizes unauthorized GraphQL errors', () => {
-    const error = new CombinedGraphQLErrors({
-      errors: [
-        {
-          message: 'invalid token',
-          extensions: { code: 'UNAUTHORIZED' },
-        },
-      ],
-    })
-
-    expect(isUnauthorizedApolloError(error)).toBe(true)
   })
 })

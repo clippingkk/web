@@ -1,7 +1,6 @@
 'use client'
 
 import SegmentedControl from '@annatarhe/lake-ui/segmented-control'
-import { useApolloClient } from '@apollo/client/react'
 import { LayoutGrid, Rows3 } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
@@ -15,6 +14,7 @@ import {
 import { useMultipleBook } from '@/hooks/book'
 import { useTranslation } from '@/i18n/client'
 import { IN_APP_CHANNEL } from '@/services/channel'
+import { graphqlRequest } from '@/services/graphql-client'
 import { clippingHref } from '@/utils/profile.utils'
 
 type SquareClipping = FetchSquareDataQuery['featuredClippings'][number]
@@ -26,7 +26,6 @@ type SquareFeedProps = {
 
 function SquareFeed({ initialItems, pageSize }: SquareFeedProps) {
   const { t } = useTranslation(undefined, 'library')
-  const client = useApolloClient()
   const [items, setItems] = useState(initialItems)
   const [hasMore, setHasMore] = useState(initialItems.length >= pageSize)
   const [loading, setLoading] = useState(false)
@@ -41,12 +40,10 @@ function SquareFeed({ initialItems, pageSize }: SquareFeedProps) {
     if (!lastId) return
     setLoading(true)
     try {
-      const { data } = await client.query({
-        query: FetchSquareDataDocument,
-        variables: { pagination: { limit: pageSize, lastId } },
-        fetchPolicy: 'network-only',
+      const data = await graphqlRequest(FetchSquareDataDocument, {
+        pagination: { limit: pageSize, lastId },
       })
-      const next = data?.featuredClippings ?? []
+      const next = data.featuredClippings
       setItems((current) => {
         const seen = new Set(current.map((c) => c.id))
         return [...current, ...next.filter((c) => !seen.has(c.id))]
@@ -55,7 +52,7 @@ function SquareFeed({ initialItems, pageSize }: SquareFeedProps) {
     } finally {
       setLoading(false)
     }
-  }, [client, items, pageSize, loading, hasMore])
+  }, [items, pageSize, loading, hasMore])
 
   const renderCard = (c: SquareClipping, variant: 'grid' | 'list') => (
     <ClippingCard

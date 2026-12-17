@@ -10,13 +10,17 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
 }))
 
-vi.mock('@apollo/client/react', () => ({
-  useMutation: (doc: { definitions: { name?: { value: string } }[] }) => [
-    doc.definitions[0]?.name?.value?.toLowerCase().startsWith('unfollow')
+vi.mock('@/hooks/use-graphql-mutation', () => ({
+  useGraphQLMutation: (doc: {
+    definitions: { name?: { value: string } }[]
+  }) => ({
+    mutateAsync: doc.definitions[0]?.name?.value
+      ?.toLowerCase()
+      .startsWith('unfollow')
       ? mocks.unfollow
       : mocks.follow,
-    { loading: false },
-  ],
+    isPending: false,
+  }),
 }))
 
 vi.mock('next/navigation', () => ({
@@ -44,9 +48,7 @@ describe('FollowButton', () => {
 
     await act(async () => fireEvent.click(button()))
 
-    expect(mocks.follow).toHaveBeenCalledWith({
-      variables: { targetUserID: 7 },
-    })
+    expect(mocks.follow).toHaveBeenCalledWith({ targetUserID: 7 })
     expect(button().textContent).toContain('following')
     expect(mocks.refresh).toHaveBeenCalled()
   })

@@ -13,17 +13,23 @@ import { useClippingsImport } from '../use-clippings-import'
 const mocks = vi.hoisted(() => ({
   createClippings: vi.fn(),
   onSyncEnd: vi.fn(),
-  resetStore: vi.fn(),
+  invalidateQueries: vi.fn(),
   wenquRequest: vi.fn(),
 }))
 
-vi.mock('@apollo/client/react', () => ({
-  useApolloClient: () => ({ resetStore: mocks.resetStore }),
-  useMutation: (doc: { definitions: { name?: { value: string } }[] }) => [
-    doc.definitions[0]?.name?.value === 'onSyncEnd'
+vi.mock('@/services/graphql-client', () => ({
+  graphqlRequest: (
+    doc: { definitions: { name?: { value: string } }[] },
+    variables: unknown
+  ) =>
+    (doc.definitions[0]?.name?.value === 'onSyncEnd'
       ? mocks.onSyncEnd
-      : mocks.createClippings,
-  ],
+      : mocks.createClippings)({ variables }),
+}))
+
+vi.mock('@tanstack/react-query', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useQueryClient: () => ({ invalidateQueries: mocks.invalidateQueries }),
 }))
 
 vi.mock('@/services/wenqu', () => ({ wenquRequest: mocks.wenquRequest }))

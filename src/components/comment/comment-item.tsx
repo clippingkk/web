@@ -2,7 +2,6 @@
 
 import ConfirmDialog from '@annatarhe/lake-ui/confirm-dialog'
 import IconButton from '@annatarhe/lake-ui/icon-button'
-import { useMutation } from '@apollo/client/react'
 import { BookOpen, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
@@ -13,6 +12,7 @@ import UserChip from '@/components/user/user-chip'
 import { DeleteBookCommentDocument, DeleteCommentDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
 import { cn } from '@/lib/utils'
+import { graphqlRequest } from '@/services/graphql-client'
 import { formatDate } from '@/utils/format-date'
 import { bookHref, clippingHref, dashHref } from '@/utils/profile.utils'
 
@@ -67,8 +67,6 @@ function CommentItem(props: CommentItemProps) {
   } = props
   const { t, i18n } = useTranslation(undefined, 'reading')
   const [confirmOpen, setConfirmOpen] = useState(false)
-  const [deleteComment] = useMutation(DeleteCommentDocument)
-  const [deleteBookComment] = useMutation(DeleteBookCommentDocument)
   const canDelete =
     (!!viewerId && viewerId === comment.creator.id) ||
     (!!doubanId && !!canModerate)
@@ -85,8 +83,13 @@ function CommentItem(props: CommentItemProps) {
 
   const onDelete = async () => {
     try {
-      if (doubanId) await deleteBookComment({ variables: { id: comment.id } })
-      else await deleteComment({ variables: { id: comment.id } })
+      const variables = { id: comment.id }
+      if (doubanId)
+        await graphqlRequest(DeleteBookCommentDocument, variables, {
+          quiet: true,
+        })
+      else
+        await graphqlRequest(DeleteCommentDocument, variables, { quiet: true })
       toast.success(t('comments.deleted'))
       onDeleted?.(comment.id)
     } catch (error) {

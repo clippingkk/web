@@ -2,20 +2,21 @@
 
 import Button from '@annatarhe/lake-ui/button'
 import InputField from '@annatarhe/lake-ui/form-input-field'
-import { useMutation } from '@apollo/client/react'
 import { useRouter } from 'next/navigation'
 import type React from 'react'
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
 
 import { SyncHomelessBookDocument } from '@/gql/graphql'
+import { useGraphQLMutation } from '@/hooks/use-graphql-mutation'
 import { useTranslation } from '@/i18n/client'
 
 function HomelessBookSyncInput({ bookName }: { bookName: string }) {
   const { t } = useTranslation(undefined, 'settings')
   const router = useRouter()
   const [doubanId, setDoubanId] = useState('')
-  const [sync, { loading }] = useMutation(SyncHomelessBookDocument)
+  const sync = useGraphQLMutation(SyncHomelessBookDocument, { quiet: true })
+  const loading = sync.isPending
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -25,7 +26,7 @@ function HomelessBookSyncInput({ bookName }: { bookName: string }) {
       return
     }
     try {
-      await sync({ variables: { title: bookName, doubanID: id } })
+      await sync.mutateAsync({ title: bookName, doubanID: id })
       toast.success(t('admin.synced', { title: bookName }))
       setDoubanId('')
       router.refresh()

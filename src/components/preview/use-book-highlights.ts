@@ -1,9 +1,9 @@
 'use client'
 
-import { useApolloClient } from '@apollo/client/react'
 import { useCallback, useEffect, useState } from 'react'
 
 import { BookShelfDocument, type BookShelfQuery } from '@/gql/graphql'
+import { graphqlRequest } from '@/services/graphql-client'
 
 import { countShareable, pickHighlights, randomWindow } from './poster-text'
 
@@ -28,7 +28,6 @@ export function useBookHighlights({
   total: number
   enabled: boolean
 }) {
-  const client = useApolloClient()
   const [pool, setPool] = useState<BookHighlight[]>([])
   const [highlights, setHighlights] = useState<BookHighlight[]>([])
   const [status, setStatus] = useState<HighlightsStatus>(
@@ -36,19 +35,14 @@ export function useBookHighlights({
   )
   const load = useCallback(() => {
     let cancelled = false
-    client
-      .query({
-        query: BookShelfDocument,
-        variables: {
-          id: bookId,
-          uid,
-          pagination: randomWindow(total, POOL_SIZE),
-        },
-        fetchPolicy: 'network-only',
-      })
-      .then(({ data }) => {
+    graphqlRequest(
+      BookShelfDocument,
+      { id: bookId, uid, pagination: randomWindow(total, POOL_SIZE) },
+      { quiet: true }
+    )
+      .then((data) => {
         if (cancelled) return
-        const clippings = data?.book.clippings ?? []
+        const clippings = data.book.clippings
         setPool(clippings)
         setHighlights(pickHighlights(clippings))
         setStatus('ready')
@@ -59,7 +53,7 @@ export function useBookHighlights({
     return () => {
       cancelled = true
     }
-  }, [client, bookId, uid, total])
+  }, [bookId, uid, total])
 
   useEffect(() => {
     if (enabled) return load()

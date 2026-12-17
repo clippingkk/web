@@ -1,15 +1,3 @@
-import {
-  ApolloLink,
-  CombinedGraphQLErrors,
-  HttpLink,
-  ServerError,
-} from '@apollo/client'
-import {
-  ApolloClient,
-  InMemoryCache,
-  SSRMultipartLink,
-} from '@apollo/client-integration-nextjs'
-import { onError } from '@apollo/client/link/error'
 import { cache } from 'react'
 import toast from 'react-hot-toast'
 
@@ -17,9 +5,6 @@ import { getLanguage } from '@/i18n/language'
 
 import { API_HOST } from '../constants/config'
 import type { ApiResponse } from '../contracts/http'
-import profile from '../utils/profile'
-import { classifyApolloError } from './apollo-errors'
-import { apolloCacheConfig } from './apollo.shard'
 import { createReactQueryClient } from './query-client'
 
 export { createReactQueryClient } from './query-client'
@@ -98,73 +83,6 @@ export function requestJson<TResponse, TBody>(
     method,
     headers,
     body: JSON.stringify(payload),
-  })
-}
-
-function apolloFetcher(url: RequestInfo | URL, options: RequestInit = {}) {
-  return fetch(url, { ...options, credentials: 'same-origin' })
-}
-
-export const authLink = new ApolloLink((operation, forward) => {
-  operation.setContext(({ headers = {} as Record<string, string> }) => {
-    return {
-      headers: {
-        'X-Accept-Language': getLanguage(),
-        ...headers,
-      },
-    }
-  })
-
-  return forward(operation)
-})
-
-export function isUnauthorizedApolloError(error: unknown) {
-  return classifyApolloError(error) === 'unauthorized'
-}
-
-/**
- * Deliberately does not treat a transport-level 404 as "not found": that means
- * the GraphQL endpoint itself was misrouted, and rendering a not-found page for
- * it would hide a broken deployment. Only a resolver saying NOT_FOUND counts.
- */
-export function isNotFoundApolloError(error: unknown) {
-  return classifyApolloError(error) === 'not_found'
-}
-
-const errorLink = onError(({ error }) => {
-  if (isUnauthorizedApolloError(error)) {
-    if (typeof window !== 'undefined') {
-      profile.onLogout()
-    }
-  } else if (CombinedGraphQLErrors.is(error)) {
-    if (typeof window !== 'undefined') {
-      toast.error(error.errors[0].message)
-    }
-  } else if (error instanceof ServerError) {
-    console.log(`[Network error]: ${error}`)
-  }
-})
-
-// This client is also constructed while server-rendering client components, and
-// Node's fetch rejects the relative URL a browser accepts. resolveApiBase() is
-// '' in the browser and a loopback origin on the server -- loopback, not the
-// public domain, so we never leave the process to reach our own API.
-const httpLink = new HttpLink({
-  uri: `${resolveApiBase()}/api/v2/graphql`,
-  fetch: apolloFetcher,
-})
-
-export function makeApolloClient() {
-  const links: ApolloLink[] = []
-  if (typeof window === 'undefined') {
-    links.push(new SSRMultipartLink({ stripDefer: true }))
-  }
-  links.push(errorLink, authLink, httpLink)
-
-  return new ApolloClient({
-    cache: new InMemoryCache(apolloCacheConfig),
-    link: ApolloLink.from(links),
-    devtools: { enabled: process.env.NODE_ENV !== 'production' },
   })
 }
 

@@ -309,6 +309,7 @@
     "mailDescription": "모든 하이라이트를 Markdown 파일로 받아요.",
     "start": "내보내기",
     "queued": "내보내기를 시작했어요. 몇 분 걸릴 수 있어요.",
+    "failed": "내보내기를 시작하지 못했어요. 다시 시도해 주세요.",
     "flomoTitle": "flomo로 내보내기",
     "flomoSubmit": "flomo로 내보내기",
     "notionTitle": "Notion으로 내보내기",

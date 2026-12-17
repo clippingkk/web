@@ -1,7 +1,6 @@
 'use client'
 
 import Avatar from '@annatarhe/lake-ui/avatar'
-import { useMutation } from '@apollo/client/react'
 import { Camera } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -9,6 +8,7 @@ import { useState } from 'react'
 import AvatarPicker from '@/components/profile/avatar-picker'
 import { UpdateProfileDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
+import { graphqlRequest } from '@/services/graphql-client'
 import { resolveMediaUrl } from '@/utils/image'
 
 type OwnerAvatarProps = {
@@ -23,7 +23,6 @@ function OwnerAvatar({ uid, name, avatar, isPremium }: OwnerAvatarProps) {
   const { t } = useTranslation(undefined, 'profile')
   const router = useRouter()
   const [open, setOpen] = useState(false)
-  const [updateProfile] = useMutation(UpdateProfileDocument)
 
   return (
     <>
@@ -52,7 +51,7 @@ function OwnerAvatar({ uid, name, avatar, isPremium }: OwnerAvatarProps) {
           opened={open}
           onCancel={() => setOpen(false)}
           onSubmit={async (next) => {
-            await updateProfile({ variables: { avatar: next } })
+            await graphqlRequest(UpdateProfileDocument, { avatar: next })
             router.refresh()
           }}
         />

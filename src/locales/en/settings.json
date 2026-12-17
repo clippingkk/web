@@ -310,6 +310,7 @@
     "mailDescription": "Receive all your highlights as a Markdown file.",
     "start": "Export",
     "queued": "Export started. It may take a few minutes.",
+    "failed": "Couldn’t start the export. Try again.",
     "flomoTitle": "Export to flomo",
     "flomoSubmit": "Export to flomo",
     "notionTitle": "Export to Notion",

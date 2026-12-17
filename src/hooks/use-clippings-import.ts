@@ -1,8 +1,9 @@
-import { useApolloClient, useMutation } from '@apollo/client/react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useMachine } from '@xstate/react'
 import { useCallback, useState } from 'react'
 
 import { CreateClippingsDocument, OnSyncEndDocument } from '@/gql/graphql'
+import { graphqlRequest } from '@/services/graphql-client'
 import { getQueryGcTime } from '@/services/query-client'
 
 import { getReactQueryClient } from '../services/ajax'
@@ -110,9 +111,7 @@ export function useClippingsImport() {
   const [errors, setErrors] = useState<ImportError[]>([])
   const [result, setResult] = useState<ImportResult | null>(null)
   const [failedStep, setFailedStep] = useState<UploadStep | null>(null)
-  const client = useApolloClient()
-  const [createClippings] = useMutation(CreateClippingsDocument)
-  const [onSyncEnd] = useMutation(OnSyncEndDocument)
+  const queryClient = useQueryClient()
 
   const fail = useCallback(
     (kind: FatalErrorKind, error: unknown) => {
@@ -189,33 +188,39 @@ export function useClippingsImport() {
       setCount(batches.length)
       try {
         for (let i = 0; i < batches.length; i++) {
-          await createClippings({
-            variables: {
+          await graphqlRequest(
+            CreateClippingsDocument,
+            {
               payload: batches[i].map(toClippingInput),
               visible: options.visible,
             },
-          })
+            // the import screen reports the failure itself
+            { quiet: true }
+          )
           saveUploaded(batches[i].map((item) => item.digest))
           setAt(i + 1)
         }
         if (batches.length > 0) {
           // best-effort: the highlights are saved either way, and a retry
           // would find nothing new to send it for
-          await onSyncEnd({
-            variables: { startedAt: Math.floor(startedAt / 1000) },
-          }).catch(() => undefined)
+          await graphqlRequest(
+            OnSyncEndDocument,
+            { startedAt: Math.floor(startedAt / 1000) },
+            { quiet: true }
+          ).catch(() => undefined)
         }
       } catch (error) {
         fail('upload', error)
         return
       } finally {
-        void client.resetStore()
+        // lists already on screen (the menu's books) pick up the new highlights
+        void queryClient.invalidateQueries({ queryKey: ['graphql'] })
       }
 
       setResult({ imported: fresh.length, duplicates })
       send({ type: 'Next' })
     },
-    [client, createClippings, fail, onSyncEnd, send]
+    [queryClient, fail, send]
   )
 
   /** Resolves false, without starting, while another import is running. */

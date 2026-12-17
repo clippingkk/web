@@ -1,6 +1,6 @@
 'use client'
 
-import { useQuery } from '@apollo/client/react'
+import { useQuery } from '@tanstack/react-query'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useMemo } from 'react'
@@ -9,6 +9,7 @@ import { LibraryBooksDocument } from '@/gql/graphql'
 import { useMultipleBook } from '@/hooks/book'
 import { useTranslation } from '@/i18n/client'
 import { cn } from '@/lib/utils'
+import { graphqlRequest } from '@/services/graphql-client'
 import { bookHref, dashHref } from '@/utils/profile.utils'
 
 /** The books the menu lists, most recently read first. */
@@ -23,8 +24,11 @@ type MenuBooksProps = {
 function MenuBooks({ uid, slug }: MenuBooksProps) {
   const { t } = useTranslation(undefined, 'chat')
   const pathname = usePathname()
-  const { data, loading, error } = useQuery(LibraryBooksDocument, {
-    variables: { uid, pagination: { limit: MENU_BOOKS, offset: 0 } },
+  const variables = { uid, pagination: { limit: MENU_BOOKS, offset: 0 } }
+  const { data, isPending, error } = useQuery({
+    queryKey: ['graphql', 'LibraryBooks', variables],
+    queryFn: ({ signal }) =>
+      graphqlRequest(LibraryBooksDocument, variables, { signal, quiet: true }),
   })
   const ids = useMemo(
     () => (data?.books ?? []).map((book) => book.doubanId),
@@ -36,7 +40,7 @@ function MenuBooks({ uid, slug }: MenuBooksProps) {
     [books]
   )
 
-  if (loading && !data) {
+  if (isPending) {
     return (
       <ul className="flex flex-col gap-2 py-1 pl-9" aria-hidden="true">
         {[70, 55, 80].map((width) => (

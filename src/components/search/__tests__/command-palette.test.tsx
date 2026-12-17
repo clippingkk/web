@@ -25,8 +25,12 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: mocks.push }),
 }))
 
-vi.mock('@apollo/client/react', () => ({
-  useLazyQuery: () => [mocks.search, { data: mocks.data, loading: false }],
+vi.mock('@tanstack/react-query', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useQuery: (options: { queryKey: unknown[]; enabled: boolean }) => {
+    if (options.enabled) mocks.search(options.queryKey)
+    return { data: mocks.data, isFetching: false }
+  },
 }))
 
 vi.mock('@/i18n/client', () => ({
@@ -81,9 +85,12 @@ describe('CommandPalette', () => {
     expect(mocks.search).not.toHaveBeenCalled()
     act(() => vi.advanceTimersByTime(250))
 
-    expect(mocks.search).toHaveBeenCalledWith({
-      variables: { query: 'dune', withMine: true },
-    })
+    expect(mocks.search).toHaveBeenCalledWith([
+      'graphql',
+      'CommandSearch',
+      'dune',
+      true,
+    ])
   })
 
   it('keeps the highlighted result when more results land above it', () => {

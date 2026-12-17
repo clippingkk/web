@@ -2,7 +2,6 @@
 
 import Avatar from '@annatarhe/lake-ui/avatar'
 import Button from '@annatarhe/lake-ui/button'
-import { useMutation } from '@apollo/client/react'
 import { Globe, Send } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useId, useRef, useState } from 'react'
@@ -12,7 +11,7 @@ import AICommentEnhancer from '@/components/ai/enhance-comment'
 import { CreateBookCommentDocument, CreateCommentDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
 import { cn } from '@/lib/utils'
-import { isRateLimited } from '@/services/apollo-errors'
+import { graphqlRequest, isRateLimited } from '@/services/graphql-client'
 import { resolveMediaUrl } from '@/utils/image'
 
 import {
@@ -44,13 +43,7 @@ function CommentComposer(props: CommentComposerProps) {
     clear: () => void
   }>(null)
   const [content, setContent] = useState('')
-  const [createComment, { loading: postingComment }] = useMutation(
-    CreateCommentDocument
-  )
-  const [createBookComment, { loading: postingBookComment }] = useMutation(
-    CreateBookCommentDocument
-  )
-  const loading = postingComment || postingBookComment
+  const [loading, setLoading] = useState(false)
   const isBook = target.kind === 'book'
   const length = content.trim().length
   const tooLong = isBook && length > BOOK_COMMENT_MAX_LENGTH
@@ -65,15 +58,22 @@ function CommentComposer(props: CommentComposerProps) {
       toast.error(t('bookComments.tooLong', { max: BOOK_COMMENT_MAX_LENGTH }))
       return
     }
+    if (loading) return
+    setLoading(true)
     try {
+      // the failure gets its own toast below
       if (target.kind === 'book')
-        await createBookComment({
-          variables: { doubanId: target.doubanId, content },
-        })
+        await graphqlRequest(
+          CreateBookCommentDocument,
+          { doubanId: target.doubanId, content },
+          { quiet: true }
+        )
       else
-        await createComment({
-          variables: { cid: target.clippingId, content },
-        })
+        await graphqlRequest(
+          CreateCommentDocument,
+          { cid: target.clippingId, content },
+          { quiet: true }
+        )
       editor.current?.clear()
       setContent('')
       toast.success(t('comments.posted'))
@@ -82,6 +82,8 @@ function CommentComposer(props: CommentComposerProps) {
       toast.error(
         isRateLimited(error) ? t('bookComments.slowDown') : t('comments.failed')
       )
+    } finally {
+      setLoading(false)
     }
   }
 

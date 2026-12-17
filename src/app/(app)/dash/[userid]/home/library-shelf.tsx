@@ -1,12 +1,12 @@
 'use client'
 
-import { useApolloClient } from '@apollo/client/react'
 import { useCallback, useState } from 'react'
 
 import BookCard from '@/components/book/book-card'
 import LoadMoreFooter from '@/components/list/load-more-footer'
 import { LibraryBooksDocument, type LibraryBooksQuery } from '@/gql/graphql'
 import { useMultipleBook } from '@/hooks/book'
+import { graphqlRequest } from '@/services/graphql-client'
 import { bookHref } from '@/utils/profile.utils'
 
 export type ShelfBook = LibraryBooksQuery['books'][number]
@@ -20,7 +20,6 @@ type LibraryShelfProps = {
 
 function LibraryShelf(props: LibraryShelfProps) {
   const { uid, slug, initialBooks, pageSize } = props
-  const client = useApolloClient()
   const [books, setBooks] = useState(initialBooks)
   const [hasMore, setHasMore] = useState(initialBooks.length >= pageSize)
   const [loading, setLoading] = useState(false)
@@ -32,15 +31,11 @@ function LibraryShelf(props: LibraryShelfProps) {
     if (loading || !hasMore) return
     setLoading(true)
     try {
-      const { data } = await client.query({
-        query: LibraryBooksDocument,
-        variables: {
-          uid,
-          pagination: { limit: pageSize, offset: books.length },
-        },
-        fetchPolicy: 'network-only',
+      const data = await graphqlRequest(LibraryBooksDocument, {
+        uid,
+        pagination: { limit: pageSize, offset: books.length },
       })
-      const next = data?.books ?? []
+      const next = data.books
       setBooks((current) => {
         const seen = new Set(current.map((b) => b.doubanId))
         return [...current, ...next.filter((b) => !seen.has(b.doubanId))]
@@ -49,7 +44,7 @@ function LibraryShelf(props: LibraryShelfProps) {
     } finally {
       setLoading(false)
     }
-  }, [client, uid, pageSize, books.length, loading, hasMore])
+  }, [uid, pageSize, books.length, loading, hasMore])
 
   return (
     <>

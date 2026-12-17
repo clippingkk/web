@@ -10,12 +10,14 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
 }))
 
-vi.mock('@apollo/client/react', () => ({
-  useMutation: (doc: { definitions: { name?: { value: string } }[] }) => [
-    doc.definitions[0]?.name?.value === 'reactionRemove'
+vi.mock('@/services/graphql-client', () => ({
+  graphqlRequest: (
+    doc: { definitions: { name?: { value: string } }[] },
+    variables: unknown
+  ) =>
+    (doc.definitions[0]?.name?.value === 'reactionRemove'
       ? mocks.remove
-      : mocks.create,
-  ],
+      : mocks.create)(variables),
 }))
 
 vi.mock('next/navigation', () => ({
@@ -81,9 +83,7 @@ describe('ReactionBar', () => {
     expect(thumbsUpButton().disabled).toBe(false)
 
     await act(async () => fireEvent.click(thumbsUpButton()))
-    expect(mocks.remove).toHaveBeenCalledWith({
-      variables: { rid: 900, symbol: '👍' },
-    })
+    expect(mocks.remove).toHaveBeenCalledWith({ rid: 900, symbol: '👍' })
     expect(thumbsUpButton().getAttribute('aria-pressed')).toBe('false')
   })
 
