@@ -388,6 +388,10 @@ The UI is built on **`@annatarhe/lake-ui`** (the maintainer's component library)
   `nav-tabs`, `segmented-control`, `avatar`, `badge`, `skeleton`, `spinner`, `empty-state`,
   `progress`, `table`, `tooltip`, `kbd`, form fields, `contribution-wall`. Import per component:
   `import Button from '@annatarhe/lake-ui/button'`.
+- Fix lake-ui bugs in lake-ui itself (AnnatarHe/lake-ui) and bump it, never with a local patch.
+  A hand-made hover popover portals with `@floating-ui/react` and grows from the trigger with
+  `anchorOrigin()` (`src/lib/floating.ts`, the same rule as lake-ui's Menu and Popover), as
+  `use-hover-popover.ts` does.
 - App-level building blocks: `components/layout/{page,page-header,section,callout}`,
   `components/shell/*` (app and marketing shells), `components/clipping/clipping-card` (one card,
   variants `grid|list|compact|feature`), `components/book/*`, `components/user/user-chip`,
