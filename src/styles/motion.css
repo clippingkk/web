@@ -127,6 +127,19 @@
   }
 }
 
+/* A bar of a small chart growing up from its baseline (stagger with --i). */
+@keyframes ck-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@utility motion-grow {
+  transform-origin: bottom;
+  animation: ck-grow var(--ck-rise) var(--ck-ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
 /* The highlighter drawn under a word, e.g. "Premium" on the success page. */
 @utility marker-sweep {
   background-image: linear-gradient(
@@ -239,6 +252,7 @@
   .motion-slide-in,
   .motion-slide-back,
   .motion-fade,
+  .motion-grow,
   .marker-sweep,
   .motion-draw,
   .motion-swap-in,

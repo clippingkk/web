@@ -1,17 +1,17 @@
 'use client'
 
-import Badge from '@annatarhe/lake-ui/badge'
 import Button from '@annatarhe/lake-ui/button'
 import Modal from '@annatarhe/lake-ui/modal'
 import SegmentedControl from '@annatarhe/lake-ui/segmented-control'
+import { useQuery } from '@tanstack/react-query'
 import {
   ArrowLeft,
   ArrowUpRight,
+  BookOpen,
   Copy,
   Download,
   ImageIcon,
   Link2,
-  Lock,
   Search,
   Sparkles,
   Users,
@@ -21,19 +21,21 @@ import Link from 'next/link'
 import { useId, useState } from 'react'
 import { toast } from 'react-hot-toast'
 
+import HighlightCard from '@/components/clipping/highlight-card'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { useTranslation } from '@/i18n/client'
 import type { ChatClipping, ShareCardStyle } from '@/lib/ai/chat-tools'
+import { type ClippingExtras, extrasPath } from '@/lib/clipping-extras'
 import { cn } from '@/lib/utils'
+import { bookHref } from '@/utils/profile.utils'
 
 import {
   copyShareCard,
   downloadShareCard,
-  longDate,
   shareCardSrc,
 } from './cards/card-utils'
 import { clippingRef, useChatActions } from './chat-actions'
-import { localPath } from './chat-client'
+import { chatFetch, localPath } from './chat-client'
 
 type ClippingDetailProps = {
   clipping: ChatClipping | null
@@ -89,6 +91,59 @@ function ClippingDetail({
 const actionButton =
   'border-lake-line text-lake-fg hover:bg-lake-surface-muted focus-visible:ring-lake-ring rounded-lake-control inline-flex h-9 items-center gap-2 border px-3 text-sm transition-colors duration-150 outline-none focus-visible:ring-2 disabled:opacity-50'
 
+/** The book the highlight is from, linking to the owner's page for it. */
+function BookLine({
+  clipping,
+  onNavigate,
+}: {
+  clipping: ChatClipping
+  onNavigate: () => void
+}) {
+  const { t } = useTranslation(undefined, 'chat')
+  const { book, owner } = clipping
+  const title = (
+    <span className="font-reading text-lake-fg block truncate text-base font-semibold">
+      {book.title}
+    </span>
+  )
+  return (
+    <div className="border-lake-line flex items-center gap-3 border-b pb-4">
+      {book.cover ? (
+        <img
+          src={book.cover}
+          alt=""
+          className="rounded-lake-control border-lake-line h-16 w-11 shrink-0 border object-cover"
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="rounded-lake-control border-lake-line bg-lake-surface-muted text-lake-fg-subtle inline-flex h-16 w-11 shrink-0 items-center justify-center border"
+        >
+          <BookOpen className="size-4" />
+        </span>
+      )}
+      <div className="flex min-w-0 flex-col gap-0.5">
+        {book.doubanId ? (
+          <Link
+            href={bookHref(owner, book.doubanId)}
+            onClick={onNavigate}
+            className="hover:text-lake-accent-text focus-visible:ring-lake-ring rounded-sm transition-colors duration-150 outline-none focus-visible:ring-2"
+          >
+            {title}
+          </Link>
+        ) : (
+          title
+        )}
+        <span className="text-lake-fg-muted truncate text-sm">
+          {[book.author, t('detail.by', { name: owner.name })]
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 function DetailBody({
   clipping,
   onShare,
@@ -102,6 +157,16 @@ function DetailBody({
   const { ask, attach, canAsk } = useChatActions()
   const page = localPath(clipping.url) as Route
   const ref = clippingRef(clipping)
+  const extras = useQuery({
+    queryKey: ['clipping-extras', clipping.id],
+    queryFn: async () => {
+      const { items } = await chatFetch<{ items: ClippingExtras[] }>(
+        extrasPath([clipping.id])
+      )
+      return items[0] ?? null
+    },
+    staleTime: 30_000,
+  })
 
   const copy = async (text: string, done: string) => {
     try {
@@ -119,31 +184,16 @@ function DetailBody({
 
   return (
     <div className="flex flex-col gap-6">
-      <figure className="flex flex-col gap-4">
-        <blockquote className="font-reading text-lake-fg type-quote-lg text-pretty whitespace-pre-line">
-          {clipping.content}
-        </blockquote>
-        <figcaption className="text-lake-fg-muted flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <span className="text-lake-fg font-medium">
-            {clipping.book.title}
-          </span>
-          {clipping.book.author ? <span>{clipping.book.author}</span> : null}
-          {clipping.pageAt ? (
-            <span>{t('detail.page', { page: clipping.pageAt })}</span>
-          ) : null}
-          {clipping.createdAt ? (
-            <span>{longDate(clipping.createdAt, i18n.language)}</span>
-          ) : null}
-          {!clipping.visible ? (
-            <Badge tone="neutral" size="sm" icon={<Lock className="size-3" />}>
-              {t('tools.private')}
-            </Badge>
-          ) : null}
-        </figcaption>
-        <p className="text-lake-fg-subtle text-xs">
-          {t('detail.by', { name: clipping.owner.name })}
-        </p>
-      </figure>
+      <div className="flex flex-col gap-5">
+        <BookLine clipping={clipping} onNavigate={onClose} />
+        <HighlightCard
+          clipping={clipping}
+          extras={extras.data}
+          showVisibility
+          marker
+          size="lg"
+        />
+      </div>
 
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={onShare} className={actionButton}>

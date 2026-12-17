@@ -1,20 +1,23 @@
 import type { Metadata } from 'next'
 
 import BookHeader from '@/components/book/book-header'
+import BookMetrics from '@/components/book/book-metrics'
 import Page from '@/components/layout/page'
 import { BookCommentsDocument, BookShelfDocument } from '@/gql/graphql'
 import { getTranslation } from '@/i18n'
 import { pageMetadata } from '@/lib/metadata'
 import { cachedBookSummary } from '@/server/ai/book-summary'
+import { bookInsights } from '@/server/books/insights'
+import { clippingExtras } from '@/server/clippings/extras'
 import { resolvePathUser } from '@/server/data/path-user'
 import { serverQuery } from '@/server/data/query'
 import { getViewer } from '@/server/data/viewer'
 import { getWenquBookByDbId } from '@/services/wenqu'
 import { bookHref, getUserSlug } from '@/utils/profile.utils'
 
+import BookAbout from './book-about'
 import BookAiSummary from './book-ai-summary'
 import BookClippings from './book-clippings'
-import BookCommentsLink from './book-comments-link'
 import BookTabs from './book-tabs'
 
 const PAGE_SIZE = 24
@@ -54,7 +57,8 @@ async function BookPage(props: PageProps) {
     resolvePathUser(userid),
     getViewer(),
   ])
-  const [data, book, comments, { t }] = await Promise.all([
+  const viewerId = viewer?.id ?? 0
+  const [data, book, comments, insights] = await Promise.all([
     // An unknown or non-numeric id has no visible clippings: not found.
     serverQuery(BookShelfDocument, {
       id: Number.isNaN(bookId) ? -1 : bookId,
@@ -67,44 +71,38 @@ async function BookPage(props: PageProps) {
       doubanId: bookid,
       pagination: { limit: COMMENTS_PAGE_SIZE },
     }),
-    getTranslation(undefined, 'library'),
+    bookInsights({ doubanId: bookid, ownerId: pathUser.id, viewerId }),
   ])
-  const isOwner = viewer?.id === pathUser.id
+  const isOwner = viewerId === pathUser.id
   const shelf = data.book
   const fallbackTitle = shelf.clippings[0]?.title ?? bookid
   const bookTitle = book?.title ?? fallbackTitle
-  const commentsCount = comments.bookComments.count
-  const initialSummary =
-    isOwner && viewer && Number.isInteger(bookId)
-      ? await cachedBookSummary(viewer.id, String(bookId))
-      : null
+  const canSummarize = isOwner && !!viewer && Number.isInteger(bookId)
+  const [extras, initialSummary] = await Promise.all([
+    clippingExtras(
+      shelf.clippings.map((c) => c.id),
+      viewerId
+    ),
+    canSummarize ? cachedBookSummary(viewerId, String(bookId)) : null,
+  ])
 
   return (
-    <Page width="wide">
+    <Page width="wide" className="gap-6">
       <BookHeader
         book={book}
         fallbackTitle={fallbackTitle}
+        doubanId={bookid}
         owner={pathUser}
         isOwner={isOwner}
         clippingsCount={shelf.clippingsCount}
-        startReadingAt={shelf.startReadingAt}
-        lastReadingAt={shelf.lastReadingAt}
-        extraMeta={
-          commentsCount > 0 ? (
-            <BookCommentsLink>
-              {t('book.commentsCount', { count: commentsCount })}
-            </BookCommentsLink>
-          ) : null
-        }
+        canAsk={!!viewer}
       />
-      {isOwner && viewer && Number.isInteger(bookId) ? (
-        <BookAiSummary
-          bookId={String(bookId)}
-          title={bookTitle}
-          owner={pathUser}
-          initial={initialSummary}
-        />
-      ) : null}
+      <BookMetrics
+        insights={insights}
+        clippingsCount={shelf.clippingsCount}
+        isOwner={isOwner}
+        ownerName={pathUser.name}
+      />
       <BookTabs
         doubanId={bookid}
         bookTitle={bookTitle}
@@ -115,14 +113,28 @@ async function BookPage(props: PageProps) {
             uid={pathUser.id}
             slug={getUserSlug(pathUser)}
             bookTitle={bookTitle}
+            doubanId={bookid}
             totalCount={shelf.clippingsCount}
             initialClippings={shelf.clippings}
+            initialExtras={extras}
             pageSize={PAGE_SIZE}
             isOwner={isOwner}
+            canAsk={!!viewer}
           />
         }
+        about={<BookAbout book={book} />}
+        aiSummary={
+          canSummarize ? (
+            <BookAiSummary
+              bookId={String(bookId)}
+              title={bookTitle}
+              owner={pathUser}
+              initial={initialSummary}
+            />
+          ) : undefined
+        }
         initialComments={comments.bookComments.items}
-        commentsCount={commentsCount}
+        commentsCount={comments.bookComments.count}
         commentsPageSize={COMMENTS_PAGE_SIZE}
         viewer={
           viewer

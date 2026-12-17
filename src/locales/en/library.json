@@ -56,7 +56,9 @@
     "tabs": {
       "label": "Book sections",
       "highlights": "Highlights",
-      "discussion": "Discussion"
+      "discussion": "Discussion",
+      "about": "About",
+      "ai": "AI summary"
     },
     "commentsCount_one": "{{count}} comment",
     "commentsCount_other": "{{count}} comments",
@@ -74,7 +76,38 @@
       "title": "No visible highlights for this book",
       "description": "They may be private, or this book isn't in the library.",
       "action": "Back to library"
-    }
+    },
+    "askInChat": "Ask in chat",
+    "rating": "Rated {{rating}} of 10 on Douban",
+    "metrics": {
+      "label": "Reading at a glance",
+      "highlights": "Highlights",
+      "inYourCopy": "in your copy",
+      "inTheirCopy": "in {{name}}'s copy",
+      "readingTime": "Reading time",
+      "days_one": "day",
+      "days_other": "days",
+      "readers": "Readers",
+      "readersOn": "on ClippingKK",
+      "byMonth": "Highlights by month",
+      "byMonthLabel": "Highlights per month in {{year}}",
+      "monthsRead": "Months with highlights in {{year}}",
+      "monthCount_one": "{{month}}: {{count}} highlight",
+      "monthCount_other": "{{month}}: {{count}} highlights"
+    },
+    "details": {
+      "summary": "Summary",
+      "author": "About the author",
+      "facts": "Book details",
+      "originTitle": "Original title",
+      "authorName": "Author",
+      "publisher": "Publisher",
+      "published": "Published",
+      "pages": "Pages",
+      "isbn": "ISBN",
+      "empty": "Douban has no details for this book yet."
+    },
+    "ask": "Ask"
   },
   "square": {
     "meta": {
