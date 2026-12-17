@@ -98,9 +98,10 @@
     "metaTitle": "{{name}} 的评论",
     "ownerTitle": "我的评论",
     "visitorTitle": "{{name}} 的评论",
-    "description": "在书摘下留下的想法，按时间倒序。",
+    "description": "在书摘下留下的想法，按书归类。",
     "emptyTitle": "还没有评论",
     "emptyDescription": "在书摘下发表的评论会出现在这里。",
+    "untitledBook": "未命名的书",
     "back": "回到主页"
   },
   "commentPage": {

@@ -7,6 +7,7 @@ query getCommentList($cid: Int, $uid: Int, $pagination: Pagination) {
         id
         title
         content
+        bookID
       }
       creator {
         id
