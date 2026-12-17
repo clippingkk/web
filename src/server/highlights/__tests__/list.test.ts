@@ -62,31 +62,33 @@ beforeEach(async () => {
     createdAt: new Date(createdAt),
     ...extra,
   })
-  await db.insert(schema.clippings).values([
-    clip(1, '100', 'Simplify, simplify.', '2026-10-15T00:00:00Z'),
-    clip(
-      2,
-      '200',
-      'What stands in the way becomes the way.',
-      '2026-11-04T00:00:00Z',
-      { visible: false }
-    ),
-    clip(
-      3,
-      '100',
-      'I never found the companion so companionable as solitude.',
-      '2026-12-09T00:00:00Z',
-      { source: 2 }
-    ),
-    clip(4, '', 'A highlight with no book yet.', '2026-12-10T00:00:00Z'),
-    clip(5, '100', 'Deleted.', '2026-12-11T00:00:00Z', {
-      deletedAt: new Date(),
-    }),
-    {
-      ...clip(6, '100', 'Someone else’s.', '2026-12-12T00:00:00Z'),
-      createdBy: VISITOR,
-    },
-  ])
+  await db
+    .insert(schema.clippings)
+    .values([
+      clip(1, '100', 'Simplify, simplify.', '2026-10-15T00:00:00Z'),
+      clip(
+        2,
+        '200',
+        'What stands in the way becomes the way.',
+        '2026-11-04T00:00:00Z',
+        { visible: false }
+      ),
+      clip(
+        3,
+        '100',
+        'I never found the companion so companionable as solitude.',
+        '2026-12-09T00:00:00Z',
+        { source: 2 }
+      ),
+      clip(4, '', 'A highlight with no book yet.', '2026-12-10T00:00:00Z'),
+      clip(5, '100', 'Deleted.', '2026-12-11T00:00:00Z', {
+        deletedAt: new Date(),
+      }),
+      {
+        ...clip(6, '100', 'Someone else’s.', '2026-12-12T00:00:00Z'),
+        createdBy: VISITOR,
+      },
+    ])
   await db.insert(schema.readerNotes).values([
     {
       userId: OWNER,
