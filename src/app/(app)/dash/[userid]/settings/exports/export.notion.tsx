@@ -2,7 +2,6 @@
 import Button from '@annatarhe/lake-ui/button'
 import InputField from '@annatarhe/lake-ui/form-input-field'
 import Modal from '@annatarhe/lake-ui/modal'
-import { useMutation } from '@apollo/client/react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Image from 'next/image'
 import { useState } from 'react'
@@ -14,6 +13,7 @@ import BrandNotionLogo from '@/assets/brand-notion.svg'
 import { ExportDataToDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
 import { ExportDestination } from '@/schema/generated'
+import { graphqlRequest } from '@/services/graphql-client'
 
 import ExportTriggerButton from './export-trigger-button'
 
@@ -47,24 +47,22 @@ function ExportToNotion() {
     },
   })
 
-  const [mutate] = useMutation(ExportDataToDocument, {
-    onCompleted() {
+  const onSubmit = async (data: FormValues) => {
+    try {
+      await graphqlRequest(
+        ExportDataToDocument,
+        {
+          destination: ExportDestination.Notion,
+          args: `${data.notionToken}|${data.notionPageId}`,
+        },
+        { quiet: true }
+      )
       toast.success(t('exports.queued'))
       reset()
       setVisible(false)
-    },
-    onError(err) {
-      toast.error(err.message)
-    },
-  })
-
-  const onSubmit = async (data: FormValues) => {
-    await mutate({
-      variables: {
-        destination: ExportDestination.Notion,
-        args: `${data.notionToken}|${data.notionPageId}`,
-      },
-    })
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('exports.failed'))
+    }
   }
   return (
     <>

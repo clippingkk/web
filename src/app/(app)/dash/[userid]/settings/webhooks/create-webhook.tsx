@@ -3,7 +3,6 @@
 import Button from '@annatarhe/lake-ui/button'
 import InputField from '@annatarhe/lake-ui/form-input-field'
 import Modal from '@annatarhe/lake-ui/modal'
-import { useMutation } from '@apollo/client/react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -15,12 +14,12 @@ import { z } from 'zod'
 import { CreateNewWebHookDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
 import { WebHookStep } from '@/schema/generated'
+import { graphqlRequest } from '@/services/graphql-client'
 
 function CreateWebhook() {
   const { t } = useTranslation(undefined, 'settings')
   const router = useRouter()
   const [open, setOpen] = useState(false)
-  const [createWebhook] = useMutation(CreateNewWebHookDocument)
   const schema = useMemo(
     () =>
       z.object({
@@ -53,9 +52,11 @@ function CreateWebhook() {
 
   const onSubmit = async ({ hookUrl }: z.infer<typeof schema>) => {
     try {
-      await createWebhook({
-        variables: { step: WebHookStep.OnCreateClippings, hookUrl },
-      })
+      await graphqlRequest(
+        CreateNewWebHookDocument,
+        { step: WebHookStep.OnCreateClippings, hookUrl },
+        { quiet: true }
+      )
       toast.success(t('webhooks.create.created'))
       close()
       router.refresh()

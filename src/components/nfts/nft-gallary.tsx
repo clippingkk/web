@@ -1,8 +1,9 @@
 import Skeleton from '@annatarhe/lake-ui/skeleton'
-import { useQuery } from '@apollo/client/react'
+import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
 import { FetchMyNfTsDocument } from '@/gql/graphql'
+import { graphqlRequest } from '@/services/graphql-client'
 
 import { type NftItem } from '../../schema/generated'
 import NFTGallaryItem from './nft-gallary-item'
@@ -17,8 +18,10 @@ type NFTGallaryProps = {
 // FIXME: the server should verify the picked NFT really belongs to the user.
 function NFTGallary(props: NFTGallaryProps) {
   const { uid, selectedTokenID, emptyLabel, onPick } = props
-  const { data, loading } = useQuery(FetchMyNfTsDocument, {
-    variables: { uid },
+  const { data, isPending: loading } = useQuery({
+    queryKey: ['graphql', 'FetchMyNFTs', uid],
+    queryFn: ({ signal }) =>
+      graphqlRequest(FetchMyNfTsDocument, { uid }, { signal }),
   })
 
   const nftList = useMemo(

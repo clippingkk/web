@@ -4,7 +4,6 @@ import type { ClippingData } from '@annatarhe/clippingkk-widget'
 import Button from '@annatarhe/lake-ui/button'
 import IconButton from '@annatarhe/lake-ui/icon-button'
 import Menu, { type MenuEntry } from '@annatarhe/lake-ui/menu'
-import { useMutation } from '@apollo/client/react'
 import {
   BookMarked,
   CodeXml,
@@ -24,6 +23,7 @@ import Preview from '@/components/preview/preview3'
 import type { ShareClipping } from '@/components/preview/share-poster'
 import { ToggleClippingVisibleDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
+import { graphqlRequest } from '@/services/graphql-client'
 import type { WenquBook } from '@/services/wenqu'
 import { clippingHref } from '@/utils/profile.utils'
 
@@ -71,7 +71,6 @@ function ClippingActions(props: ClippingActionsProps) {
     setSyncedVisible(clipping.visible)
     setVisible(clipping.visible)
   }
-  const [toggleVisible] = useMutation(ToggleClippingVisibleDocument)
 
   const copy = async (text: string, success: string) => {
     try {
@@ -86,7 +85,11 @@ function ClippingActions(props: ClippingActionsProps) {
     if (next === visible) return
     setVisible(next)
     try {
-      await toggleVisible({ variables: { ids: [clipping.id] } })
+      await graphqlRequest(
+        ToggleClippingVisibleDocument,
+        { ids: [clipping.id] },
+        { quiet: true }
+      )
       toast.success(next ? t('actions.madePublic') : t('actions.madePrivate'))
       router.refresh()
     } catch {

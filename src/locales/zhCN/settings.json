@@ -309,6 +309,7 @@
     "mailDescription": "以 Markdown 文件的形式接收全部书摘。",
     "start": "导出",
     "queued": "已开始导出，可能需要几分钟。",
+    "failed": "导出没能开始，请再试一次。",
     "flomoTitle": "导出至 flomo",
     "flomoSubmit": "导出至 flomo",
     "notionTitle": "导出至 Notion",

@@ -3,13 +3,14 @@
 import Button from '@annatarhe/lake-ui/button'
 import Modal from '@annatarhe/lake-ui/modal'
 import Spinner from '@annatarhe/lake-ui/spinner'
-import { useQuery } from '@apollo/client/react'
+import { useQuery } from '@tanstack/react-query'
 import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
 
 import Markdown from '@/components/markdown/markdown'
 import { FetchUserPersonalityDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
+import { graphqlRequest } from '@/services/graphql-client'
 
 type PersonalityViewProps = {
   uid: number
@@ -19,9 +20,15 @@ type PersonalityViewProps = {
 function PersonalityView({ uid }: PersonalityViewProps) {
   const { t } = useTranslation(undefined, 'profile')
   const [open, setOpen] = useState(false)
-  const { data, loading, error } = useQuery(FetchUserPersonalityDocument, {
-    variables: { id: uid },
-    skip: !open,
+  const { data, isFetching, error } = useQuery({
+    queryKey: ['graphql', 'FetchUserPersonality', uid],
+    queryFn: ({ signal }) =>
+      graphqlRequest(FetchUserPersonalityDocument, { id: uid }, { signal }),
+    enabled: open,
+    // a portrait costs AI credits: keep it for the visit, never refetch it
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
   })
   const text = data?.me.personalityByAI
 
@@ -42,7 +49,7 @@ function PersonalityView({ uid }: PersonalityViewProps) {
         size="lg"
       >
         <div aria-live="polite" className="min-h-40">
-          {loading ? (
+          {isFetching ? (
             <div className="flex flex-col items-center gap-3 py-12">
               <Spinner size="md" />
               <p className="type-meta">{t('personality.loading')}</p>

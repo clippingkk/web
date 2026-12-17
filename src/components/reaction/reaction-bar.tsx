@@ -1,7 +1,6 @@
 'use client'
 
 import Tooltip from '@annatarhe/lake-ui/tooltip'
-import { useMutation } from '@apollo/client/react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { toast } from 'react-hot-toast'
@@ -15,6 +14,7 @@ import { useTranslation } from '@/i18n/client'
 import { authHref } from '@/lib/auth-href'
 import { cn } from '@/lib/utils'
 import { ReactionTarget } from '@/schema/generated'
+import { graphqlRequest } from '@/services/graphql-client'
 
 export const REACTION_SYMBOLS = ['👍', '❤️', '⭐️', '🐶', '😱'] as const
 
@@ -67,8 +67,6 @@ function ReactionBar({ clippingId, viewerId, symbolCounts }: ReactionBarProps) {
   }
   const [pending, setPending] = useState<string | null>(null)
   const [, startTransition] = useTransition()
-  const [createReaction] = useMutation(ReactionCreateDocument)
-  const [removeReaction] = useMutation(ReactionRemoveDocument)
 
   const onToggle = async (symbol: string) => {
     if (!viewerId) {
@@ -92,17 +90,17 @@ function ReactionBar({ clippingId, viewerId, symbolCounts }: ReactionBarProps) {
     }))
     try {
       if (removing && before.reactionId) {
-        await removeReaction({
-          variables: { rid: before.reactionId, symbol },
-        })
+        await graphqlRequest(
+          ReactionRemoveDocument,
+          { rid: before.reactionId, symbol },
+          { quiet: true }
+        )
       } else {
-        await createReaction({
-          variables: {
-            target: ReactionTarget.Clipping,
-            targetId: clippingId,
-            symbol,
-          },
-        })
+        await graphqlRequest(
+          ReactionCreateDocument,
+          { target: ReactionTarget.Clipping, targetId: clippingId, symbol },
+          { quiet: true }
+        )
         // the mutation returns no id; the refreshed props bring it back
         startTransition(() => router.refresh())
       }

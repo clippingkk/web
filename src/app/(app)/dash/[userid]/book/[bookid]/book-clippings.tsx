@@ -1,7 +1,6 @@
 'use client'
 
 import SegmentedControl from '@annatarhe/lake-ui/segmented-control'
-import { useApolloClient } from '@apollo/client/react'
 import { LayoutGrid, MessageSquareText, Rows3 } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
@@ -15,6 +14,7 @@ import { BookShelfDocument, type BookShelfQuery } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
 import { type ClippingExtras, extrasPath } from '@/lib/clipping-extras'
 import { IN_APP_CHANNEL } from '@/services/channel'
+import { graphqlRequest } from '@/services/graphql-client'
 import { clippingHref } from '@/utils/profile.utils'
 
 type BookClipping = BookShelfQuery['book']['clippings'][number]
@@ -77,7 +77,6 @@ function BookClippings(props: BookClippingsProps) {
     doubanId,
   } = props
   const { t } = useTranslation(undefined, 'library')
-  const client = useApolloClient()
   const [order, setOrder] = useState<Order>('newest')
   const [layout, setLayout] = useState<Layout>('grid')
   const [items, setItems] = useState(initialClippings)
@@ -102,16 +101,16 @@ function BookClippings(props: BookClippingsProps) {
     async (nextOrder: Order, loaded: number) => {
       const window = pageWindow(nextOrder, loaded, totalCount, pageSize)
       if (!window) return []
-      const { data } = await client.query({
-        query: BookShelfDocument,
-        variables: { id: bookId, uid, pagination: window },
-        fetchPolicy: 'network-only',
+      const data = await graphqlRequest(BookShelfDocument, {
+        id: bookId,
+        uid,
+        pagination: window,
       })
-      const page = data?.book.clippings ?? []
+      const page = data.book.clippings
       void loadExtras(page.filter((c) => !extras[c.id]))
       return nextOrder === 'oldest' ? [...page].reverse() : page
     },
-    [client, bookId, uid, totalCount, pageSize, loadExtras, extras]
+    [bookId, uid, totalCount, pageSize, loadExtras, extras]
   )
 
   const loadMore = useCallback(async () => {

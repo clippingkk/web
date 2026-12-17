@@ -4,7 +4,6 @@ import Button from '@annatarhe/lake-ui/button'
 import InputField from '@annatarhe/lake-ui/form-input-field'
 import TextareaField from '@annatarhe/lake-ui/form-textarea-field'
 import Modal from '@annatarhe/lake-ui/modal'
-import { useMutation } from '@apollo/client/react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { PenLine } from 'lucide-react'
 import type { Route } from 'next'
@@ -16,6 +15,7 @@ import { z } from 'zod'
 
 import { UpdateProfileDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
+import { graphqlRequest } from '@/services/graphql-client'
 import { isUsableDomain } from '@/utils/profile.utils'
 
 type ProfileEditorProps = {
@@ -60,7 +60,6 @@ function ProfileEditor(props: ProfileEditorProps) {
   const router = useRouter()
   const pathname = usePathname()
   const [open, setOpen] = useState(defaultOpen)
-  const [updateProfile] = useMutation(UpdateProfileDocument)
   const canRename = name.startsWith('user.')
   const currentDomain = domain.toLowerCase()
   const domainLocked = isUsableDomain(domain)
@@ -104,14 +103,17 @@ function ProfileEditor(props: ProfileEditorProps) {
         ? null
         : values.domain
     try {
-      await updateProfile({
-        variables: {
+      // the failure is shown below, with the server's reason
+      await graphqlRequest(
+        UpdateProfileDocument,
+        {
           name: canRename && values.name ? values.name : null,
           bio: values.bio !== bio ? values.bio : null,
           domain: nextDomain,
           avatar: null,
         },
-      })
+        { quiet: true }
+      )
       toast.success(t('editor.saved'))
       leave(true)
     } catch (error) {

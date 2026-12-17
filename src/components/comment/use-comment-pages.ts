@@ -1,9 +1,9 @@
 'use client'
 
-import { useApolloClient } from '@apollo/client/react'
 import { useCallback, useState } from 'react'
 
 import { BookCommentsDocument, GetCommentListDocument } from '@/gql/graphql'
+import { graphqlRequest } from '@/services/graphql-client'
 
 import type { CommentItemData } from './comment-item'
 
@@ -22,7 +22,6 @@ type UseCommentPagesOptions = {
 /** Cursor paging over getCommentList or bookComments, shared by every comment list. */
 export function useCommentPages(options: UseCommentPagesOptions) {
   const { cid, uid, doubanId, initialItems, initialCount, pageSize } = options
-  const client = useApolloClient()
   const [items, setItems] = useState(initialItems)
   const [count, setCount] = useState(initialCount)
   const [loading, setLoading] = useState(false)
@@ -33,21 +32,20 @@ export function useCommentPages(options: UseCommentPagesOptions) {
     ): Promise<{ items: CommentItemData[]; count: number } | undefined> => {
       const pagination = { limit: pageSize, lastId }
       if (doubanId) {
-        const { data } = await client.query({
-          query: BookCommentsDocument,
-          variables: { doubanId, pagination },
-          fetchPolicy: 'network-only',
+        const data = await graphqlRequest(BookCommentsDocument, {
+          doubanId,
+          pagination,
         })
-        return data?.bookComments
+        return data.bookComments
       }
-      const { data } = await client.query({
-        query: GetCommentListDocument,
-        variables: { cid, uid, pagination },
-        fetchPolicy: 'network-only',
+      const data = await graphqlRequest(GetCommentListDocument, {
+        cid,
+        uid,
+        pagination,
       })
-      return data?.getCommentList
+      return data.getCommentList
     },
-    [client, cid, uid, doubanId, pageSize]
+    [cid, uid, doubanId, pageSize]
   )
 
   const reload = useCallback(async () => {

@@ -39,7 +39,7 @@ This is the **ClippingKK web application** - a Next.js 15 application for managi
 
 ### Data Layer
 
-- **GraphQL**: Apollo Client with separate server/client instances
+- **GraphQL**: Apollo Client in server components only; the browser uses `graphqlRequest` (`src/services/graphql-client.ts`) with React Query
 - **REST API**: "Wenqu" service for book metadata via `wenquRequest()`
 - **State Management**: XState for the Kindle import flow (`src/hooks/my-file.machine.ts`), React Query for Wenqu book metadata
 - **Caching**: Wenqu queries are fresh for 3 days; other React Query queries go stale after a few seconds
@@ -65,9 +65,15 @@ const data = await serverQuery(ProfileDocument, { id })
 const viewer = await getViewer() // or requireViewer() / requireViewerRoute()
 const user = await resolvePathUser(params.userid)
 
-// Client components pass the generated document to Apollo's hooks
-import { useQuery } from '@apollo/client/react'
-const { data, loading } = useQuery(ProfileDocument, { variables: { id } })
+// Client components: no Apollo in the browser. graphqlRequest posts the generated
+// document to /api/v2/graphql; wrap reads in React Query, writes in useGraphQLMutation.
+// A resolver error toasts unless { quiet: true } (pass it when the caller shows its own).
+const { data } = useQuery({
+  queryKey: ['graphql', 'Profile', id],
+  queryFn: ({ signal }) => graphqlRequest(ProfileDocument, { id }, { signal }),
+})
+const follow = useGraphQLMutation(FollowUserDocument, { quiet: true })
+await follow.mutateAsync({ targetUserID })
 ```
 
 Links: build sign-in links with `authHref(next)` (`src/lib/auth-href.ts`) and user

@@ -4,7 +4,6 @@ import Button from '@annatarhe/lake-ui/button'
 import ConfirmDialog from '@annatarhe/lake-ui/confirm-dialog'
 import IconButton from '@annatarhe/lake-ui/icon-button'
 import Table from '@annatarhe/lake-ui/table'
-import { useMutation } from '@apollo/client/react'
 import { Trash2 } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
@@ -18,6 +17,7 @@ import {
 } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
 import { WebHookStep } from '@/schema/generated'
+import { graphqlRequest } from '@/services/graphql-client'
 
 type Webhook = FetchMyWebHooksQuery['me']['webhooks'][number]
 
@@ -30,12 +30,15 @@ function WebhookList({ webhooks, basePath }: WebhookListProps) {
   const { t } = useTranslation(undefined, 'settings')
   const router = useRouter()
   const [pending, setPending] = useState<Webhook | null>(null)
-  const [deleteWebhook] = useMutation(DeleteAWebHookDocument)
 
   const onDelete = async () => {
     if (!pending) return
     try {
-      await deleteWebhook({ variables: { id: pending.id } })
+      await graphqlRequest(
+        DeleteAWebHookDocument,
+        { id: pending.id },
+        { quiet: true }
+      )
       toast.success(t('webhooks.deleted'))
       router.refresh()
     } catch (error) {

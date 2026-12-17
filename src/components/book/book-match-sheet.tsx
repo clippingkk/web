@@ -4,7 +4,6 @@ import Button from '@annatarhe/lake-ui/button'
 import InputField from '@annatarhe/lake-ui/form-input-field'
 import Sheet from '@annatarhe/lake-ui/sheet'
 import Spinner from '@annatarhe/lake-ui/spinner'
-import { useMutation } from '@apollo/client/react'
 import { Check } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -13,6 +12,7 @@ import { toast } from 'react-hot-toast'
 import { UpdateClippingBookIdDocument } from '@/gql/graphql'
 import { useBookSearch } from '@/hooks/book'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
+import { useGraphQLMutation } from '@/hooks/use-graphql-mutation'
 import { useTranslation } from '@/i18n/client'
 import { cn } from '@/lib/utils'
 import type { WenquBook } from '@/services/wenqu'
@@ -37,9 +37,10 @@ function BookMatchSheet(props: BookMatchSheetProps) {
   const deferredQuery = useDebouncedValue(query.trim(), 300)
   const [selected, setSelected] = useState<WenquBook | null>(null)
   const search = useBookSearch(deferredQuery, 0, open)
-  const [updateBook, { loading: saving }] = useMutation(
-    UpdateClippingBookIdDocument
-  )
+  const updateBook = useGraphQLMutation(UpdateClippingBookIdDocument, {
+    quiet: true,
+  })
+  const saving = updateBook.isPending
 
   const candidates = search.data?.books ?? []
   const searching = search.isFetching
@@ -47,8 +48,9 @@ function BookMatchSheet(props: BookMatchSheetProps) {
   const onConfirm = async () => {
     if (!selected) return
     try {
-      await updateBook({
-        variables: { cid: clippingId, doubanId: Number(selected.doubanId) },
+      await updateBook.mutateAsync({
+        cid: clippingId,
+        doubanId: Number(selected.doubanId),
       })
       toast.success(t('match.done', { title: selected.title }))
       onMatched?.(selected)

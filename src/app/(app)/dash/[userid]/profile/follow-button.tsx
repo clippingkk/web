@@ -1,13 +1,13 @@
 'use client'
 
 import Button from '@annatarhe/lake-ui/button'
-import { useMutation } from '@apollo/client/react'
 import { UserCheck, UserPlus } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
 
 import { FollowUserDocument, UnfollowUserDocument } from '@/gql/graphql'
+import { useGraphQLMutation } from '@/hooks/use-graphql-mutation'
 import { useTranslation } from '@/i18n/client'
 import { authHref } from '@/lib/auth-href'
 
@@ -29,10 +29,9 @@ function FollowButton({ userId, isFan, signedIn }: FollowButtonProps) {
     setFollowing(isFan)
   }
   const [hover, setHover] = useState(false)
-  const [follow, { loading: followLoading }] = useMutation(FollowUserDocument)
-  const [unfollow, { loading: unfollowLoading }] =
-    useMutation(UnfollowUserDocument)
-  const loading = followLoading || unfollowLoading
+  const follow = useGraphQLMutation(FollowUserDocument, { quiet: true })
+  const unfollow = useGraphQLMutation(UnfollowUserDocument, { quiet: true })
+  const loading = follow.isPending || unfollow.isPending
 
   const onClick = async () => {
     if (!signedIn) {
@@ -44,8 +43,8 @@ function FollowButton({ userId, isFan, signedIn }: FollowButtonProps) {
     setFollowing(next)
     try {
       const variables = { targetUserID: userId }
-      if (next) await follow({ variables })
-      else await unfollow({ variables })
+      if (next) await follow.mutateAsync(variables)
+      else await unfollow.mutateAsync(variables)
       router.refresh()
     } catch {
       setFollowing(!next)

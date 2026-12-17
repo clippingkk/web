@@ -2,7 +2,6 @@
 import Button from '@annatarhe/lake-ui/button'
 import InputField from '@annatarhe/lake-ui/form-input-field'
 import Modal from '@annatarhe/lake-ui/modal'
-import { useMutation } from '@apollo/client/react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Library } from 'lucide-react'
 import { useState } from 'react'
@@ -13,6 +12,7 @@ import { z } from 'zod/v4'
 import { ExportDataToDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
 import { ExportDestination } from '@/schema/generated'
+import { graphqlRequest } from '@/services/graphql-client'
 
 import ExportTriggerButton from './export-trigger-button'
 
@@ -40,31 +40,18 @@ function ExportToObsidian({ email }: { email: string }) {
     },
   })
 
-  const [mutate] = useMutation(ExportDataToDocument, {
-    onCompleted() {
+  const onSubmit = async (data: FormValues) => {
+    try {
+      await graphqlRequest(
+        ExportDataToDocument,
+        { destination: ExportDestination.Obsidian, args: data.endpoint },
+        { quiet: true }
+      )
       toast.success(t('exports.queued'))
       reset()
       close()
-    },
-    onError(err) {
-      toast.error(err.message)
-    },
-  })
-
-  const onSubmit = async (data: FormValues) => {
-    try {
-      const result = await mutate({
-        variables: {
-          destination: ExportDestination.Obsidian,
-          args: data.endpoint,
-        },
-      })
-
-      if (result.error) {
-        throw new Error(result.error.message)
-      }
-    } catch {
-      // The mutation's onError already reports the failure.
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('exports.failed'))
     }
   }
   return (

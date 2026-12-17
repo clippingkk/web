@@ -4,12 +4,12 @@ import Button from '@annatarhe/lake-ui/button'
 import Menu from '@annatarhe/lake-ui/menu'
 import Modal from '@annatarhe/lake-ui/modal'
 import Spinner from '@annatarhe/lake-ui/spinner'
-import { useMutation } from '@apollo/client/react'
 import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
 
 import { AiEnhanceCommentDocument } from '@/gql/graphql'
+import { useGraphQLMutation } from '@/hooks/use-graphql-mutation'
 import { useTranslation } from '@/i18n/client'
 
 type AICommentEnhancerProps = {
@@ -32,9 +32,9 @@ function AICommentEnhancer(props: AICommentEnhancerProps) {
   const { bookName, clippingId, comment, onAccept } = props
   const { t } = useTranslation(undefined, 'reading')
   const [open, setOpen] = useState(false)
-  const [enhance, { loading, data, reset }] = useMutation(
-    AiEnhanceCommentDocument
-  )
+  // the failure is shown below, so no second toast
+  const enhance = useGraphQLMutation(AiEnhanceCommentDocument, { quiet: true })
+  const { isPending: loading, data, reset } = enhance
   const suggestion = data?.aiEnhanceComment.content ?? ''
 
   const run = async (promptId: number) => {
@@ -43,8 +43,11 @@ function AICommentEnhancer(props: AICommentEnhancerProps) {
     setOpen(true)
     reset()
     try {
-      await enhance({
-        variables: { promptId, bookName, clippingId, content: comment },
+      await enhance.mutateAsync({
+        promptId,
+        bookName,
+        clippingId,
+        content: comment,
       })
     } catch (error) {
       setOpen(false)

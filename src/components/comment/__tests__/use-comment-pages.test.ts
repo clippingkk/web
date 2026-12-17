@@ -6,16 +6,14 @@ import { useCommentPages } from '../use-comment-pages'
 
 const query = vi.hoisted(() => vi.fn())
 
-vi.mock('@apollo/client/react', () => ({
-  useApolloClient: () => ({ query }),
-}))
+vi.mock('@/services/graphql-client', () => ({ graphqlRequest: query }))
 
 function comments(...ids: number[]) {
   return ids.map((id) => ({ id }) as CommentItemData)
 }
 
 function page(items: CommentItemData[], count = 0) {
-  return { data: { getCommentList: { items, count } } }
+  return { getCommentList: { items, count } }
 }
 
 describe('useCommentPages', () => {
@@ -34,22 +32,18 @@ describe('useCommentPages', () => {
 
     await act(() => result.current.loadMore())
 
-    expect(query).toHaveBeenCalledWith(
-      expect.objectContaining({
-        variables: {
-          cid: 7,
-          uid: undefined,
-          pagination: { limit: 3, lastId: 2 },
-        },
-      })
-    )
+    expect(query).toHaveBeenCalledWith(expect.anything(), {
+      cid: 7,
+      uid: undefined,
+      pagination: { limit: 3, lastId: 2 },
+    })
     expect(result.current.items.map((c) => c.id)).toEqual([1, 2, 3, 4])
     expect(result.current.hasMore).toBe(true)
   })
 
   it('pages a book discussion through bookComments', async () => {
     query.mockResolvedValue({
-      data: { bookComments: { items: comments(5, 4), count: 4 } },
+      bookComments: { items: comments(5, 4), count: 4 },
     })
     const { result } = renderHook(() =>
       useCommentPages({
@@ -62,14 +56,10 @@ describe('useCommentPages', () => {
 
     await act(() => result.current.loadMore())
 
-    expect(query).toHaveBeenCalledWith(
-      expect.objectContaining({
-        variables: {
-          doubanId: '6082808',
-          pagination: { limit: 2, lastId: 6 },
-        },
-      })
-    )
+    expect(query).toHaveBeenCalledWith(expect.anything(), {
+      doubanId: '6082808',
+      pagination: { limit: 2, lastId: 6 },
+    })
     expect(result.current.items.map((c) => c.id)).toEqual([7, 6, 5, 4])
     expect(result.current.hasMore).toBe(false)
   })
@@ -141,10 +131,9 @@ describe('useCommentPages', () => {
     await act(() => result.current.loadMore())
 
     expect(query).toHaveBeenCalledWith(
+      expect.anything(),
       expect.objectContaining({
-        variables: expect.objectContaining({
-          pagination: { limit: 3, lastId: undefined },
-        }),
+        pagination: { limit: 3, lastId: undefined },
       })
     )
     expect(result.current.items.map((c) => c.id)).toEqual([3, 4])
