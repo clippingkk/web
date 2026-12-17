@@ -98,7 +98,7 @@ function AppMenu({
   }
   const [booksOpen, setBooksOpen] = useState(true)
   const [highlightsOpen, setHighlightsOpen] = useState(() =>
-    /^\/dash\/[^/]+\/(profile|unchecked|comments)/.test(pathname)
+    /^\/dash\/[^/]+\/(highlights|unchecked|comments)/.test(pathname)
   )
   const [searching, setSearching] = useState(false)
   // The menu fades in when it folds to its rail or opens back out, not on
@@ -293,7 +293,7 @@ function AppMenu({
           {newChat}
           {search}
           {link('home', t('workspace.books'), BookOpen)}
-          {link('profile', t('workspace.highlights'), Highlighter)}
+          {link('highlights', t('workspace.highlights'), Highlighter)}
           {link('square', t('sidebar.discover'), Compass)}
           {link('upload', t('workspace.import'), Upload)}
         </nav>
@@ -367,7 +367,7 @@ function AppMenu({
                 onToggle={() => setHighlightsOpen((open) => !open)}
               >
                 <div className="flex flex-col">
-                  {link('profile', t('workspace.allHighlights'), Dot, 'h-8')}
+                  {link('highlights', t('workspace.allHighlights'), Dot, 'h-8')}
                   {link('unchecked', t('workspace.needsBook'), Dot, 'h-8')}
                   {link('comments', t('workspace.comments'), Dot, 'h-8')}
                 </div>
