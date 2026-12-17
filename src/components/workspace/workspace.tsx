@@ -72,10 +72,25 @@ const KIND_ICONS: Record<PanelKind, LucideIcon> = {
   page: FileText,
 }
 
+function subscribeNothing() {
+  return () => {}
+}
+
 function subscribeResize(onChange: () => void) {
   window.addEventListener('resize', onChange)
   return () => window.removeEventListener('resize', onChange)
 }
+
+/** Whether folding the panel should be seen: a wide window, motion welcome. */
+function panelAnimates() {
+  return (
+    window.matchMedia('(min-width: 64rem)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+/** Longer than `--ck-column`, in case the transition never reports its end. */
+const CLOSE_FALLBACK = 400
 
 function saveLayout(layout: WorkspaceLayout) {
   document.cookie = `${WORKSPACE_COOKIE}=${encodeURIComponent(
@@ -116,6 +131,15 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
   const [layout, setLayout] = useState(initialLayout)
   const [maximised, setMaximised] = useState(false)
   const [drawer, setDrawer] = useState(false)
+  // Columns animate only after hydration (`ws-motion` in motion.css).
+  const motion = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false
+  )
+  // The panel folding shut before the URL leaves it: where to go then.
+  const [closingTo, setClosingTo] = useState<string | null>(null)
+  const closingRef = useRef<string | null>(null)
   const layoutRef = useRef(layout)
   layoutRef.current = layout
 
@@ -128,22 +152,54 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
     })
   }, [])
 
+  // Leaving the panel for the chat alone: the panel folds shut first, then
+  // the URL changes and it goes. A maximised panel, a phone or reduced motion
+  // goes at once.
+  const closePanel = useCallback(
+    (href: string) => {
+      if (!motion || maximised || !panelAnimates()) {
+        setMaximised(false)
+        router.push(href as Route)
+        return
+      }
+      closingRef.current = href
+      setClosingTo(href)
+    },
+    [motion, maximised, router]
+  )
+  // Folded: now the URL moves. The panel stays shut until it has.
+  const closed = useCallback(() => {
+    const href = closingRef.current
+    if (!href) return
+    closingRef.current = null
+    router.push(href as Route)
+  }, [router])
+  useEffect(() => {
+    if (!closingTo) return
+    const timer = window.setTimeout(closed, CLOSE_FALLBACK)
+    return () => window.clearTimeout(timer)
+  }, [closingTo, closed])
+
   // ⌘B / Ctrl+B folds the menu; ⌘. / Ctrl+. opens and closes the panel.
   const lastTab = tabs.at(-1)
   const togglePanel = useCallback(() => {
+    if (closingTo) return
     if (panelOpen) {
-      setMaximised(false)
-      router.push((active.fresh ? '/' : `/?c=${active.id}`) as Route)
+      closePanel(active.fresh ? '/' : `/?c=${active.id}`)
     } else if (lastTab) {
       router.push(lastTab.href as Route)
     } else {
       router.push(dashHref(viewer.slug, 'home'))
     }
-  }, [panelOpen, active, lastTab, router, viewer.slug])
+  }, [closingTo, panelOpen, closePanel, active, lastTab, router, viewer.slug])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.altKey) return
+      // A rich text editor keeps its own shortcuts (⌘B is bold there). The
+      // composer, a plain textarea that has focus most of the time, doesn't.
+      if (event.target instanceof HTMLElement && event.target.isContentEditable)
+        return
       if (event.key.toLowerCase() === 'b') {
         event.preventDefault()
         toggleRail()
@@ -163,6 +219,9 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
     setShownPath(pathname)
     setDrawer(false)
     if (!panelOpen) setMaximised(false)
+    // Arrived, or another page opened before the panel had folded.
+    closingRef.current = null
+    setClosingTo(null)
   }
 
   const title = useMemo(() => {
@@ -215,7 +274,10 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
 
   return (
     <div
-      className="bg-lake-canvas text-lake-fg flex h-dvh overflow-hidden"
+      className={cn(
+        'bg-lake-canvas text-lake-fg flex h-dvh overflow-hidden',
+        motion && 'ws-motion'
+      )}
       style={
         {
           '--ws-menu': `${menuWidth}px`,
@@ -233,9 +295,12 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
       {/* the menu: a column from lg up, a drawer below */}
       <aside
         aria-label={t('workspace.menu')}
-        className="bg-lake-surface relative z-30 hidden w-(--ws-menu) shrink-0 lg:block"
+        className="ws-column bg-lake-surface relative z-30 hidden w-(--ws-menu) shrink-0 overflow-hidden lg:block"
       >
-        {menu(layout.rail, toggleRail)}
+        {/* already at the width it is heading for, so nothing reflows */}
+        <div className="h-full w-(--ws-menu)">
+          {menu(layout.rail, toggleRail)}
+        </div>
       </aside>
       {layout.rail ? (
         <div className="bg-lake-line hidden w-px shrink-0 lg:block" />
@@ -326,7 +391,7 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
 
       {panelOpen ? (
         <>
-          {maximised ? null : (
+          {maximised || closingTo ? null : (
             <ResizeHandle
               className="hidden lg:block"
               label={t('workspace.resizePanel')}
@@ -342,32 +407,50 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
           )}
           <section
             aria-label={t('workspace.panel')}
+            data-closing={closingTo ? '' : undefined}
+            onTransitionEnd={(event) => {
+              if (
+                closingTo &&
+                event.target === event.currentTarget &&
+                event.propertyName === 'width'
+              ) {
+                closed()
+              }
+            }}
             className={cn(
-              'bg-lake-canvas flex min-w-0 flex-col max-lg:flex-1',
+              // the page leaves to the right and comes back from it
+              'bg-lake-canvas flex min-w-0 flex-col items-end overflow-hidden max-lg:flex-1',
               maximised
                 ? 'lg:flex-1'
-                : 'lg:w-[clamp(340px,var(--ws-panel),calc(100vw-var(--ws-menu)-420px))] lg:shrink-0'
+                : 'ws-column ws-panel lg:w-[clamp(340px,var(--ws-panel),calc(100vw-var(--ws-menu)-420px))] lg:shrink-0'
             )}
           >
-            <PanelBar
-              tabs={tabs}
-              activeKey={activeKey}
-              maximised={maximised}
-              onMaximise={() => setMaximised((value) => !value)}
-              onClose={(key) => {
-                const next = close(key)
-                if (next) {
-                  router.push(
-                    (next === '/' && !active.fresh
-                      ? `/?c=${active.id}`
-                      : next) as Route
-                  )
-                }
-              }}
-              onClosePanel={togglePanel}
-              onOpenMenu={() => setDrawer(true)}
-            />
-            <PanelBody pathname={pathname}>{children}</PanelBody>
+            {/* the page keeps its width while the panel opens and folds */}
+            <div
+              className={cn(
+                'flex min-h-0 w-full flex-1 flex-col',
+                !maximised &&
+                  'lg:w-[clamp(340px,var(--ws-panel),calc(100vw-var(--ws-menu)-420px))]'
+              )}
+            >
+              <PanelBar
+                tabs={tabs}
+                activeKey={activeKey}
+                maximised={maximised}
+                onMaximise={() => setMaximised((value) => !value)}
+                onClose={(key) => {
+                  const next = close(key)
+                  if (next === '/') {
+                    closePanel(active.fresh ? '/' : `/?c=${active.id}`)
+                  } else if (next) {
+                    router.push(next as Route)
+                  }
+                }}
+                onClosePanel={togglePanel}
+                onOpenMenu={() => setDrawer(true)}
+              />
+              <PanelBody pathname={pathname}>{children}</PanelBody>
+            </div>
           </section>
         </>
       ) : null}
