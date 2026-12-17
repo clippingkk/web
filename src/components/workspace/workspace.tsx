@@ -42,6 +42,7 @@ import GlobalUpload from '@/components/uploads/global'
 import { useTranslation } from '@/i18n/client'
 import { cn } from '@/lib/utils'
 import {
+  chatHref,
   MENU_WIDTH,
   PANEL_WIDTH,
   type PanelKind,
@@ -103,11 +104,11 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
   const pathname = usePathname()
   const target = panelTarget(pathname)
   const panelOpen = target !== null
-  // `?c=` and `?ask=1` belong to `/` alone.
+  // `/chat/<id>` names the open conversation; `?ask=1` belongs to `/` alone.
   const params = useSearchParams()
   const session = useChatSession({
-    conversationId: panelOpen ? null : params.get('c'),
-    hasPendingAsk: !panelOpen && params.get('ask') === '1',
+    pathname,
+    hasPendingAsk: pathname === '/' && params.get('ask') === '1',
     arrivedInPanel: panelOpen,
   })
   const { active } = session
@@ -134,7 +135,7 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
   const togglePanel = useCallback(() => {
     if (panelOpen) {
       setMaximised(false)
-      router.push((active.fresh ? '/' : `/?c=${active.id}`) as Route)
+      router.push(chatHref(active.fresh ? null : active.id))
     } else if (lastTab) {
       router.push(lastTab.href as Route)
     } else {
@@ -200,7 +201,7 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
     setDrawer(false)
     // On a phone the chat and the panel share the screen: show the chat.
     if (panelOpen && !window.matchMedia('(min-width: 64rem)').matches) {
-      router.push(`/?c=${id}` as Route)
+      router.push(chatHref(id))
     }
   }
   const newChat = () => {
@@ -368,7 +369,7 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
                 if (next) {
                   router.push(
                     (next === '/' && !active.fresh
-                      ? `/?c=${active.id}`
+                      ? chatHref(active.id)
                       : next) as Route
                   )
                 }
