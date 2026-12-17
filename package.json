@@ -76,7 +76,7 @@
     "@ai-sdk/react": "^4.0.203",
     "@annatarhe/blurhash-react": "^0.0.2",
     "@annatarhe/clippingkk-widget": "^0.0.9",
-    "@annatarhe/lake-ui": "^0.0.33",
+    "@annatarhe/lake-ui": "^0.0.34",
     "@apollo/client": "^4.3.11",
     "@apollo/client-integration-nextjs": "^0.14.5",
     "@apple/app-store-server-library": "^3.1.0",

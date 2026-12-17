@@ -108,9 +108,6 @@ settings:
 overrides:
   '@opentelemetry/api': ~1.9.1
 
-patchedDependencies:
-  '@annatarhe/lake-ui': 65dc269dadad1bcb2807a8f9d9195dad0f7e1c68cce262dbbfde7d33fd28fb42
-
 importers:
 
   .:
@@ -128,8 +125,8 @@ importers:
         specifier: ^0.0.9
         version: 0.0.9
       '@annatarhe/lake-ui':
-        specifier: ^0.0.33
-        version: 0.0.33(patch_hash=65dc269dadad1bcb2807a8f9d9195dad0f7e1c68cce262dbbfde7d33fd28fb42)(lucide-react@1.93.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.0.34
+        version: 0.0.34(lucide-react@1.93.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@apollo/client':
         specifier: ^4.3.11
         version: 4.3.11(graphql-ws@6.5.0(graphql@17.1.0)(ws@8.23.1))(graphql@17.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rxjs@7.8.2)
@@ -512,8 +509,8 @@ packages:
   '@annatarhe/clippingkk-widget@0.0.9':
     resolution: {integrity: sha512-YckNnme78QbOk3vO7UJx4lTVs0NaBba+J86DVrL2DwLI3pEB1exXPABTq8vuDpvN9atcGIBkQGK6g8ptyCh6Ow==}
 
-  '@annatarhe/lake-ui@0.0.33':
-    resolution: {integrity: sha512-s7Yy0IOLO8RkZO7cipSvqMcm5jU9k+Ehawa5opC4IneSdwRA1DLfw0z4N0AGOVk3VTbWUFDtzgjcyKJYARPUdw==}
+  '@annatarhe/lake-ui@0.0.34':
+    resolution: {integrity: sha512-xhq+C5bN9dYvl99eHCJobtK0SV26dpv5gZX4ZD7vTYOfzxtBYnt2qvsndFKB5JZKhi3Om+5H357g/7GZwYqXhw==}
     peerDependencies:
       lucide-react: ^0.475.0 || ^0.539.0 || ^1.41.0
       react: ^19.0.0
@@ -6270,7 +6267,7 @@ snapshots:
 
   '@annatarhe/clippingkk-widget@0.0.9': {}
 
-  '@annatarhe/lake-ui@0.0.33(patch_hash=65dc269dadad1bcb2807a8f9d9195dad0f7e1c68cce262dbbfde7d33fd28fb42)(lucide-react@1.93.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@annatarhe/lake-ui@0.0.34(lucide-react@1.93.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@floating-ui/react': 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       clsx: 2.1.1

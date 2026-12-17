@@ -21,5 +21,3 @@ minimumReleaseAgeExclude:
 overrides:
   '@opentelemetry/api': ~1.9.1
 
-patchedDependencies:
-  '@annatarhe/lake-ui': patches/@annatarhe__lake-ui.patch

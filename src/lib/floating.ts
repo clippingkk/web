@@ -5,8 +5,7 @@ export type AnchorOrigin = { x: number; y: number }
 /**
  * Where a floating panel should grow from: its edge that faces the anchor, at
  * the point nearest the anchor's centre. Put it last, after `shift`, so it
- * sees the final position. The same rule is patched into lake-ui's Menu and
- * Popover (patches/@annatarhe__lake-ui.patch).
+ * sees the final position. lake-ui's Menu and Popover use the same rule.
  */
 export function anchorOrigin(): Middleware {
   return {
