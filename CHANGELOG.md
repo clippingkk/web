@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.19.14](https://github.com/clippingkk/web/compare/v5.19.13...v5.19.14) (2026-12-17)
+
+
+### Bug Fixes
+
+* **web:** popovers in the rail, popover origin, tooltip arrow, panel delay ([aa64140](https://github.com/clippingkk/web/commit/aa64140d803fc7248b10af5ab025d2786e4626ad))
+* **web:** popovers in the rail, popover origin, tooltip arrow, panel delay ([df4f8cd](https://github.com/clippingkk/web/commit/df4f8cd341cd698b08b44817956486a8ab718b81))
+
+
+### Build System
+
+* **web:** use lake-ui 0.0.34 instead of the local patch ([9414fc6](https://github.com/clippingkk/web/commit/9414fc6b133e5ed5fca11ce09c9061d8226be742))
+
 ## [5.19.13](https://github.com/clippingkk/web/compare/v5.19.12...v5.19.13) (2026-12-17)
 
 
