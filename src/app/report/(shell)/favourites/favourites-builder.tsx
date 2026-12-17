@@ -4,8 +4,6 @@ import Button from '@annatarhe/lake-ui/button'
 import InputField from '@annatarhe/lake-ui/form-input-field'
 import IconButton from '@annatarhe/lake-ui/icon-button'
 import Spinner from '@annatarhe/lake-ui/spinner'
-import download from 'downloadjs'
-import { toPng } from 'html-to-image'
 import { Check, Download, Plus, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { toast } from 'react-hot-toast'
@@ -14,6 +12,8 @@ import BookCover from '@/components/book/book-cover'
 import { useBookSearch } from '@/hooks/book'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { useTranslation } from '@/i18n/client'
+import { saveFile } from '@/lib/save-file'
+import { snapshotPng } from '@/lib/snapshot'
 import { cn } from '@/lib/utils'
 import type { WenquBook } from '@/services/wenqu'
 
@@ -26,9 +26,7 @@ const EXPORT_IGNORE = 'data-export-ignore'
 const raw = { interpolation: { escapeValue: false } } as const
 
 /** Controls on the card (remove buttons) stay out of the saved image. */
-function keepInExport(node: HTMLElement) {
-  return !(node instanceof Element && node.hasAttribute(EXPORT_IGNORE))
-}
+const EXPORT_EXCLUDE = [`[${EXPORT_IGNORE}]`]
 
 function FavouritesBuilder() {
   const { t } = useTranslation(undefined, 'report')
@@ -64,13 +62,12 @@ function FavouritesBuilder() {
     if (!node || !ready) return
     setExporting(true)
     try {
-      const image = await toPng(node, {
-        pixelRatio: 2,
-        cacheBust: true,
-        filter: keepInExport,
+      const image = await snapshotPng(node, {
+        scale: 2,
+        exclude: EXPORT_EXCLUDE,
         backgroundColor: getComputedStyle(node).backgroundColor,
       })
-      download(image, 'clippingkk-favourites.png', 'image/png')
+      saveFile(image, 'clippingkk-favourites.png')
       toast.success(t('favourites.export.done'))
     } catch (error) {
       console.error('favourites: export failed', error)

@@ -1,5 +1,7 @@
 'use client'
 
+import { saveFile } from '@/lib/save-file'
+
 /** "Apr 3" this year, "Apr 3, 2024" before it. */
 export function shortDate(iso: string, language: string, now = new Date()) {
   const date = new Date(iso)
@@ -35,15 +37,7 @@ async function shareCardBlob(src: string) {
 }
 
 export async function downloadShareCard(src: string, clippingId: number) {
-  const blob = await shareCardBlob(src)
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `clippingkk-${clippingId}.png`
-  document.body.append(link)
-  link.click()
-  link.remove()
-  URL.revokeObjectURL(url)
+  saveFile(await shareCardBlob(src), `clippingkk-${clippingId}.png`)
 }
 
 /** Copies the PNG; false where the browser cannot put images on the clipboard. */

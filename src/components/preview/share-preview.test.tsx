@@ -37,7 +37,7 @@ vi.mock('@/i18n/client', () => ({
     i18n: { resolvedLanguage: 'en' },
   }),
 }))
-vi.mock('file-saver', () => ({ default: { saveAs: mocks.save } }))
+vi.mock('@/lib/save-file', () => ({ saveFile: mocks.save }))
 vi.mock('react-hot-toast', () => ({ toast: { success: mocks.success } }))
 vi.mock('./use-book-highlights', () => ({
   useBookHighlights: (options: { enabled: boolean }) => {
