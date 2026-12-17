@@ -159,5 +159,91 @@
     "saving": "Moving highlights…",
     "done": "Moved to {{title}}.",
     "failed": "Couldn't update the book. Please try again."
+  },
+  "highlights": {
+    "meta": {
+      "title": "{{name}}'s highlights",
+      "description": "{{count}} highlights {{name}} saved on ClippingKK."
+    },
+    "ownerEyebrow": "Library",
+    "ownerTitle": "Highlights",
+    "visitorEyebrow": "{{name}} · Public highlights",
+    "visitorTitle": "{{name}}'s highlights",
+    "summary": "{{highlights}} from {{books}}",
+    "count_one": "{{count}} highlight",
+    "count_other": "{{count}} highlights",
+    "bookTotal_one": "{{count}} book",
+    "bookTotal_other": "{{count}} books",
+    "bookCount_one": "{{count}} highlight in this copy",
+    "bookCount_other": "{{count}} highlights in this copy",
+    "import": "Import",
+    "openBook": "Open book",
+    "noBook": "No book yet",
+    "metrics": {
+      "label": "Highlight stats",
+      "highlights": "Highlights",
+      "thisMonth_one": "+{{count}} this month",
+      "thisMonth_other": "+{{count}} this month",
+      "books": "Books",
+      "booksThisYear_one": "{{count}} this year",
+      "booksThisYear_other": "{{count}} this year",
+      "notes": "Kindle notes",
+      "notesSub": "Typed on your Kindle",
+      "private": "Only me",
+      "privateSub": "Hidden from others",
+      "thisYear": "This year",
+      "thisYearSub": "Highlights since January"
+    },
+    "toolbar": {
+      "search": "Search highlights",
+      "searchOwner": "Search your highlights",
+      "searchVisitor": "Search {{name}}'s highlights",
+      "book": "Filter by book",
+      "allBooks": "All books",
+      "bookCount_one": "{{count}} book",
+      "bookCount_other": "{{count}} books",
+      "findBook": "Find a book",
+      "noBooks": "No books match",
+      "visibility": "Visibility",
+      "visAll": "All",
+      "visPublic": "Public",
+      "visPrivate": "Only me",
+      "withNote": "With a note",
+      "sort": "Sort",
+      "sortNewest": "Newest first",
+      "sortOldest": "Oldest first",
+      "sortBook": "By book",
+      "layout": "Layout",
+      "grid": "Grid",
+      "list": "List",
+      "removeFilter": "Remove filter: {{label}}",
+      "clearAll": "Clear all"
+    },
+    "card": {
+      "note": "Kindle note",
+      "public": "Public",
+      "private": "Only me",
+      "untitled": "Untitled book",
+      "source": {
+        "kindle": "Kindle",
+        "weread": "WeRead",
+        "unknown": "Imported"
+      },
+      "showBook": "Show only {{title}}",
+      "share": "Share card",
+      "comments_one": "{{count}} comment",
+      "comments_other": "{{count}} comments",
+      "reacted_one": "{{count}} reader reacted with {{symbol}}",
+      "reacted_other": "{{count}} readers reacted with {{symbol}}"
+    },
+    "empty": {
+      "title": "No highlights match",
+      "description": "Try another word, or clear a filter.",
+      "clear": "Clear filters",
+      "ownerTitle": "No highlights yet",
+      "ownerDescription": "Import My Clippings.txt from your Kindle and your highlights appear here.",
+      "visitorTitle": "Nothing shared yet",
+      "visitorDescription": "{{name}} hasn't made any highlights public."
+    }
   }
 }

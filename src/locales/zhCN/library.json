@@ -153,5 +153,83 @@
     "saving": "正在归档书摘…",
     "done": "已归入《{{title}}》。",
     "failed": "更新失败，请重试。"
+  },
+  "highlights": {
+    "meta": {
+      "title": "{{name}} 的书摘",
+      "description": "{{name}} 在 ClippingKK 上保存的 {{count}} 条书摘。"
+    },
+    "ownerEyebrow": "书库",
+    "ownerTitle": "书摘",
+    "visitorEyebrow": "{{name}} · 公开书摘",
+    "visitorTitle": "{{name}} 的书摘",
+    "summary": "{{highlights}}，来自 {{books}}",
+    "count_other": "{{count}} 条书摘",
+    "bookTotal_other": "{{count}} 本书",
+    "bookCount_other": "这本书里有 {{count}} 条书摘",
+    "import": "导入",
+    "openBook": "打开这本书",
+    "noBook": "尚未匹配书籍",
+    "metrics": {
+      "label": "书摘统计",
+      "highlights": "书摘",
+      "thisMonth_other": "本月 +{{count}}",
+      "books": "书",
+      "booksThisYear_other": "今年 {{count}} 本",
+      "notes": "Kindle 笔记",
+      "notesSub": "你在 Kindle 上写下的",
+      "private": "仅自己可见",
+      "privateSub": "其他人看不到",
+      "thisYear": "今年",
+      "thisYearSub": "一月以来的书摘"
+    },
+    "toolbar": {
+      "search": "搜索书摘",
+      "searchOwner": "搜索你的书摘",
+      "searchVisitor": "搜索 {{name}} 的书摘",
+      "book": "按书筛选",
+      "allBooks": "全部书籍",
+      "bookCount_other": "{{count}} 本书",
+      "findBook": "查找书籍",
+      "noBooks": "没有匹配的书",
+      "visibility": "可见性",
+      "visAll": "全部",
+      "visPublic": "公开",
+      "visPrivate": "仅自己",
+      "withNote": "有笔记",
+      "sort": "排序",
+      "sortNewest": "最新在前",
+      "sortOldest": "最早在前",
+      "sortBook": "按书",
+      "layout": "布局",
+      "grid": "网格",
+      "list": "列表",
+      "removeFilter": "移除筛选：{{label}}",
+      "clearAll": "全部清除"
+    },
+    "card": {
+      "note": "Kindle 笔记",
+      "public": "公开",
+      "private": "仅自己",
+      "untitled": "未命名的书",
+      "source": {
+        "kindle": "Kindle",
+        "weread": "微信读书",
+        "unknown": "导入"
+      },
+      "showBook": "只看《{{title}}》",
+      "share": "分享卡片",
+      "comments_other": "{{count}} 条评论",
+      "reacted_other": "{{count}} 位读者用 {{symbol}} 回应"
+    },
+    "empty": {
+      "title": "没有符合条件的书摘",
+      "description": "换个词试试，或清除一个筛选条件。",
+      "clear": "清除筛选",
+      "ownerTitle": "还没有书摘",
+      "ownerDescription": "从 Kindle 导入 My Clippings.txt，你的书摘就会出现在这里。",
+      "visitorTitle": "还没有分享内容",
+      "visitorDescription": "{{name}} 还没有公开任何书摘。"
+    }
   }
 }

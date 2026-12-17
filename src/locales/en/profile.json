@@ -39,7 +39,8 @@
   "clippings": {
     "ownerNote": "Only public highlights appear here.",
     "emptyTitle": "No public highlights",
-    "emptyDescription": "Public highlights will show up here."
+    "emptyDescription": "Public highlights will show up here.",
+    "seeAll": "See all highlights"
   },
   "comments": {
     "emptyTitle": "No comments yet",

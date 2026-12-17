@@ -153,5 +153,83 @@
     "saving": "하이라이트를 옮기는 중…",
     "done": "{{title}}(으)로 옮겼어요.",
     "failed": "책을 바꾸지 못했어요. 다시 시도해 주세요."
+  },
+  "highlights": {
+    "meta": {
+      "title": "{{name}}의 하이라이트",
+      "description": "{{name}}님이 ClippingKK에 저장한 하이라이트 {{count}}개."
+    },
+    "ownerEyebrow": "서재",
+    "ownerTitle": "하이라이트",
+    "visitorEyebrow": "{{name}} · 공개 하이라이트",
+    "visitorTitle": "{{name}}의 하이라이트",
+    "summary": "{{books}}에서 {{highlights}}",
+    "count_other": "하이라이트 {{count}}개",
+    "bookTotal_other": "책 {{count}}권",
+    "bookCount_other": "이 책의 하이라이트 {{count}}개",
+    "import": "가져오기",
+    "openBook": "책 열기",
+    "noBook": "책 미지정",
+    "metrics": {
+      "label": "하이라이트 통계",
+      "highlights": "하이라이트",
+      "thisMonth_other": "이번 달 +{{count}}",
+      "books": "책",
+      "booksThisYear_other": "올해 {{count}}권",
+      "notes": "Kindle 메모",
+      "notesSub": "Kindle에서 작성한 메모",
+      "private": "나만 보기",
+      "privateSub": "다른 사람에게 숨김",
+      "thisYear": "올해",
+      "thisYearSub": "1월 이후 하이라이트"
+    },
+    "toolbar": {
+      "search": "하이라이트 검색",
+      "searchOwner": "내 하이라이트 검색",
+      "searchVisitor": "{{name}}의 하이라이트 검색",
+      "book": "책으로 필터",
+      "allBooks": "모든 책",
+      "bookCount_other": "책 {{count}}권",
+      "findBook": "책 찾기",
+      "noBooks": "일치하는 책이 없습니다",
+      "visibility": "공개 범위",
+      "visAll": "전체",
+      "visPublic": "공개",
+      "visPrivate": "나만 보기",
+      "withNote": "메모 있음",
+      "sort": "정렬",
+      "sortNewest": "최신순",
+      "sortOldest": "오래된순",
+      "sortBook": "책별",
+      "layout": "레이아웃",
+      "grid": "그리드",
+      "list": "목록",
+      "removeFilter": "필터 해제: {{label}}",
+      "clearAll": "모두 해제"
+    },
+    "card": {
+      "note": "Kindle 메모",
+      "public": "공개",
+      "private": "나만 보기",
+      "untitled": "제목 없는 책",
+      "source": {
+        "kindle": "Kindle",
+        "weread": "WeRead",
+        "unknown": "가져옴"
+      },
+      "showBook": "《{{title}}》만 보기",
+      "share": "카드로 공유",
+      "comments_other": "댓글 {{count}}개",
+      "reacted_other": "독자 {{count}}명이 {{symbol}}(으)로 반응"
+    },
+    "empty": {
+      "title": "일치하는 하이라이트가 없습니다",
+      "description": "다른 단어로 찾거나 필터를 해제해 보세요.",
+      "clear": "필터 해제",
+      "ownerTitle": "아직 하이라이트가 없습니다",
+      "ownerDescription": "Kindle의 My Clippings.txt를 가져오면 여기에 하이라이트가 표시됩니다.",
+      "visitorTitle": "아직 공유한 내용이 없습니다",
+      "visitorDescription": "{{name}}님은 아직 하이라이트를 공개하지 않았습니다."
+    }
   }
 }
