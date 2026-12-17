@@ -1,6 +1,7 @@
 'use client'
 
 import Avatar from '@annatarhe/lake-ui/avatar'
+import { FloatingPortal } from '@floating-ui/react'
 import {
   LogOut,
   Monitor,
@@ -13,7 +14,7 @@ import {
 } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
-import { useCallback, useEffect, useId, useRef } from 'react'
+import { useCallback, useId, useRef } from 'react'
 import { toast } from 'react-hot-toast'
 
 import { longDate } from '@/components/ai-chat/cards/card-utils'
@@ -31,35 +32,12 @@ import { resolveMediaUrl } from '@/utils/image'
 import profile from '@/utils/profile'
 import { dashHref } from '@/utils/profile.utils'
 
-import { useHoverOpen } from './use-hover-open'
+import { useHoverPopover } from './use-hover-popover'
 
 const card =
-  'rounded-lake-panel border-lake-line bg-lake-surface-raised shadow-lake-overlay text-lake-fg absolute bottom-[calc(100%+0.5rem)] z-40 border text-sm motion-pop'
+  'rounded-lake-panel border-lake-line bg-lake-surface-raised shadow-lake-overlay text-lake-fg z-50 border text-sm'
 const item =
   'rounded-lake-control hover:bg-lake-surface-muted focus-visible:ring-lake-ring flex w-full items-center gap-2.5 px-2.5 py-2 text-left text-sm transition-colors duration-150 outline-none focus-visible:ring-2'
-
-/** Closes on Escape and on a press outside `ref`. */
-function useDismiss(
-  open: boolean,
-  close: () => void,
-  ref: React.RefObject<HTMLElement | null>
-) {
-  useEffect(() => {
-    if (!open) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close()
-    }
-    const onDown = (event: PointerEvent) => {
-      if (!ref.current?.contains(event.target as Node)) close()
-    }
-    window.addEventListener('keydown', onKey)
-    window.addEventListener('pointerdown', onDown)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      window.removeEventListener('pointerdown', onDown)
-    }
-  }, [open, close, ref])
-}
 
 const THEMES: { key: ThemePreference; icon: typeof Sun }[] = [
   { key: 'system', icon: Monitor },
@@ -86,12 +64,11 @@ export function AccountButton({
   const { t } = useTranslation(undefined, 'common')
   const { t: tc } = useTranslation(undefined, 'chat')
   const { preference, setPreference } = useTheme()
-  const { open, setOpen, hover } = useHoverOpen()
-  const root = useRef<HTMLDivElement>(null)
+  const popover = useHoverPopover('top-start')
+  const { open, setOpen } = popover
   const firstItem = useRef<HTMLAnchorElement>(null)
   const id = useId()
   const close = useCallback(() => setOpen(false), [setOpen])
-  useDismiss(open, close, root)
 
   const onSignOut = useCallback(async () => {
     const response = await fetch('/api/auth/logout', { method: 'POST' })
@@ -108,14 +85,9 @@ export function AccountButton({
 
   return (
     <div
-      ref={root}
-      className="relative min-w-0 flex-1"
-      {...hover}
-      onBlur={(event) => {
-        if (!root.current?.contains(event.relatedTarget as Node | null)) {
-          close()
-        }
-      }}
+      ref={popover.setReference}
+      className="min-w-0 flex-1"
+      {...popover.getReferenceProps({ onBlur: popover.onBlur })}
     >
       <button
         type="button"
@@ -159,100 +131,112 @@ export function AccountButton({
         )}
       </button>
       {open ? (
-        <div id={id} className={cn(card, 'left-0 w-60 p-1.5')}>
-          <Link
-            ref={firstItem}
-            href={dashHref(viewer.slug, 'profile')}
-            onClick={close}
-            className={item}
+        <FloatingPortal>
+          <div
+            id={id}
+            ref={popover.setFloating}
+            style={popover.floatingStyle}
+            className={cn(
+              card,
+              popover.positioned && 'motion-pop',
+              'w-60 p-1.5'
+            )}
+            {...popover.getFloatingProps({ onBlur: popover.onBlur })}
           >
-            <UserRound
-              className="text-lake-fg-muted size-4"
-              aria-hidden="true"
-            />
-            {t('shell.userMenu.profile')}
-          </Link>
-          <button
-            type="button"
-            onClick={() => {
-              close()
-              onOpenSettings()
-            }}
-            className={item}
-          >
-            <Settings
-              className="text-lake-fg-muted size-4"
-              aria-hidden="true"
-            />
-            {t('shell.userMenu.settings')}
-          </button>
-          <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
-            <span className="text-lake-fg-muted text-sm">
-              {t('shell.userMenu.theme')}
-            </span>
-            <div
-              aria-label={t('shell.userMenu.theme')}
-              className="bg-lake-surface-muted flex gap-0.5 rounded-lg p-0.5"
-            >
-              {THEMES.map(({ key, icon: Icon }) => {
-                const label = t(
-                  `shell.userMenu.theme${key[0].toUpperCase()}${key.slice(1)}`
-                )
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={preference === key}
-                    aria-label={label}
-                    title={label}
-                    onClick={() => setPreference(key)}
-                    className={cn(
-                      'focus-visible:ring-lake-ring grid size-7 place-items-center rounded-md transition-colors duration-150 outline-none focus-visible:ring-2',
-                      preference === key
-                        ? 'bg-lake-surface-raised text-lake-fg shadow-lake-card'
-                        : 'text-lake-fg-muted hover:text-lake-fg'
-                    )}
-                  >
-                    <Icon className="size-3.5" aria-hidden="true" />
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-          <div className="bg-lake-line my-1 h-px" />
-          <button
-            type="button"
-            onClick={() => window.location.assign('/api/auth/account')}
-            className={item}
-          >
-            <UserRoundCog
-              className="text-lake-fg-muted size-4"
-              aria-hidden="true"
-            />
-            {t('shell.userMenu.account')}
-          </button>
-          {viewer.isAdmin ? (
             <Link
-              href={dashHref(viewer.slug, 'admin')}
+              ref={firstItem}
+              href={dashHref(viewer.slug, 'profile')}
               onClick={close}
               className={item}
             >
-              <ShieldCheck
+              <UserRound
                 className="text-lake-fg-muted size-4"
                 aria-hidden="true"
               />
-              {t('shell.userMenu.admin')}
+              {t('shell.userMenu.profile')}
             </Link>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => void onSignOut()}
-            className={cn(item, 'text-lake-danger')}
-          >
-            <LogOut className="size-4" aria-hidden="true" />
-            {t('shell.userMenu.signOut')}
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                onOpenSettings()
+              }}
+              className={item}
+            >
+              <Settings
+                className="text-lake-fg-muted size-4"
+                aria-hidden="true"
+              />
+              {t('shell.userMenu.settings')}
+            </button>
+            <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
+              <span className="text-lake-fg-muted text-sm">
+                {t('shell.userMenu.theme')}
+              </span>
+              <div
+                aria-label={t('shell.userMenu.theme')}
+                className="bg-lake-surface-muted flex gap-0.5 rounded-lg p-0.5"
+              >
+                {THEMES.map(({ key, icon: Icon }) => {
+                  const label = t(
+                    `shell.userMenu.theme${key[0].toUpperCase()}${key.slice(1)}`
+                  )
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={preference === key}
+                      aria-label={label}
+                      title={label}
+                      onClick={() => setPreference(key)}
+                      className={cn(
+                        'focus-visible:ring-lake-ring grid size-7 place-items-center rounded-md transition-colors duration-150 outline-none focus-visible:ring-2',
+                        preference === key
+                          ? 'bg-lake-surface-raised text-lake-fg shadow-lake-card'
+                          : 'text-lake-fg-muted hover:text-lake-fg'
+                      )}
+                    >
+                      <Icon className="size-3.5" aria-hidden="true" />
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+            <div className="bg-lake-line my-1 h-px" />
+            <button
+              type="button"
+              onClick={() => window.location.assign('/api/auth/account')}
+              className={item}
+            >
+              <UserRoundCog
+                className="text-lake-fg-muted size-4"
+                aria-hidden="true"
+              />
+              {t('shell.userMenu.account')}
+            </button>
+            {viewer.isAdmin ? (
+              <Link
+                href={dashHref(viewer.slug, 'admin')}
+                onClick={close}
+                className={item}
+              >
+                <ShieldCheck
+                  className="text-lake-fg-muted size-4"
+                  aria-hidden="true"
+                />
+                {t('shell.userMenu.admin')}
+              </Link>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => void onSignOut()}
+              className={cn(item, 'text-lake-danger')}
+            >
+              <LogOut className="size-4" aria-hidden="true" />
+              {t('shell.userMenu.signOut')}
+            </button>
+          </div>
+        </FloatingPortal>
       ) : null}
     </div>
   )
@@ -267,25 +251,19 @@ type CreditsButtonProps = {
 export function CreditsButton({ slug, rail }: CreditsButtonProps) {
   const { t } = useTranslation(undefined, 'chat')
   const credits = useCredits()
-  const { open, setOpen, hover } = useHoverOpen()
-  const root = useRef<HTMLDivElement>(null)
+  const popover = useHoverPopover(rail ? 'top-start' : 'top-end')
+  const { open, setOpen } = popover
   const id = useId()
   const close = useCallback(() => setOpen(false), [setOpen])
-  useDismiss(open, close, root)
 
   const balance = credits.data
   const label = balance ? t('credits.meter', balance) : t('credits.label')
 
   return (
     <div
-      ref={root}
-      className="relative shrink-0"
-      {...hover}
-      onBlur={(event) => {
-        if (!root.current?.contains(event.relatedTarget as Node | null)) {
-          close()
-        }
-      }}
+      ref={popover.setReference}
+      className="shrink-0"
+      {...popover.getReferenceProps({ onBlur: popover.onBlur })}
     >
       <button
         type="button"
@@ -313,20 +291,29 @@ export function CreditsButton({ slug, rail }: CreditsButtonProps) {
         )}
       </button>
       {open ? (
-        <div
-          id={id}
-          className={cn(card, rail ? 'left-0' : 'right-0', 'w-60 p-4')}
-        >
-          {balance ? (
-            <CreditsDetails balance={balance} slug={slug} onNavigate={close} />
-          ) : (
-            <p className="text-lake-fg-muted text-sm">
-              {credits.isError
-                ? t('workspace.creditsFailed')
-                : t('thread.writing')}
-            </p>
-          )}
-        </div>
+        <FloatingPortal>
+          <div
+            id={id}
+            ref={popover.setFloating}
+            style={popover.floatingStyle}
+            className={cn(card, popover.positioned && 'motion-pop', 'w-60 p-4')}
+            {...popover.getFloatingProps({ onBlur: popover.onBlur })}
+          >
+            {balance ? (
+              <CreditsDetails
+                balance={balance}
+                slug={slug}
+                onNavigate={close}
+              />
+            ) : (
+              <p className="text-lake-fg-muted text-sm">
+                {credits.isError
+                  ? t('workspace.creditsFailed')
+                  : t('thread.writing')}
+              </p>
+            )}
+          </div>
+        </FloatingPortal>
       ) : null}
     </div>
   )

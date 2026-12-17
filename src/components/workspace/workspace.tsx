@@ -2,6 +2,7 @@
 
 import IconButton from '@annatarhe/lake-ui/icon-button'
 import Sheet from '@annatarhe/lake-ui/sheet'
+import Spinner from '@annatarhe/lake-ui/spinner'
 import {
   BookOpen,
   CircleUserRound,
@@ -144,6 +145,9 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
   // The panel folding shut before the URL leaves it: where to go then.
   const [closingTo, setClosingTo] = useState<string | null>(null)
   const closingRef = useRef<string | null>(null)
+  // The panel opening before the page it shows has arrived.
+  const [opening, setOpening] = useState(false)
+  const panelShown = panelOpen || opening
   const layoutRef = useRef(layout)
   layoutRef.current = layout
 
@@ -185,17 +189,21 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
   }, [closingTo, closed])
 
   // ⌘B / Ctrl+B folds the menu; ⌘. / Ctrl+. opens and closes the panel.
-  const lastTab = tabs.at(-1)
+  const reopenHref = (tabs.at(-1)?.href ??
+    dashHref(viewer.slug, 'home')) as Route
+  // A page in the panel is a navigation: nothing changes until the server has
+  // rendered the page and its code has loaded, two round trips one after the
+  // other. So the panel opens at once, with a spinner, and the page fills it
+  // when it arrives (usually while the panel is still opening).
   const togglePanel = useCallback(() => {
-    if (closingTo) return
+    if (closingTo || opening) return
     if (panelOpen) {
       closePanel(chatHref(active.fresh ? null : active.id))
-    } else if (lastTab) {
-      router.push(lastTab.href as Route)
     } else {
-      router.push(dashHref(viewer.slug, 'home'))
+      setOpening(true)
+      router.push(reopenHref)
     }
-  }, [closingTo, panelOpen, closePanel, active, lastTab, router, viewer.slug])
+  }, [closingTo, opening, panelOpen, closePanel, active, reopenHref, router])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -234,6 +242,7 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
     // Arrived, or another page opened before the panel had folded.
     closingRef.current = null
     setClosingTo(null)
+    setOpening(false)
   }
 
   const title = useMemo(() => {
@@ -347,7 +356,7 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
         className={cn(
           '@container flex min-w-0 flex-1 flex-col',
           // below lg a page in the panel takes the screen; the chat waits
-          panelOpen && 'max-lg:hidden',
+          panelShown && 'max-lg:hidden',
           maximised && 'lg:hidden'
         )}
       >
@@ -372,11 +381,11 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
           <button
             type="button"
             onClick={togglePanel}
-            aria-pressed={panelOpen}
+            aria-pressed={panelShown}
             aria-keyshortcuts="Meta+. Control+."
             className={cn(
               'rounded-lake-control focus-visible:ring-lake-ring hidden h-8 items-center gap-2 px-2.5 text-sm transition-colors duration-150 outline-none focus-visible:ring-2 lg:inline-flex',
-              panelOpen
+              panelShown
                 ? 'bg-lake-surface-muted text-lake-fg'
                 : 'text-lake-fg-muted hover:bg-lake-surface-muted hover:text-lake-fg'
             )}
@@ -401,7 +410,7 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
         />
       </main>
 
-      {panelOpen ? (
+      {panelShown ? (
         <>
           {maximised || closingTo ? null : (
             <ResizeHandle
@@ -461,7 +470,15 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
                 onClosePanel={togglePanel}
                 onOpenMenu={() => setDrawer(true)}
               />
-              <PanelBody pathname={pathname}>{children}</PanelBody>
+              <PanelBody pathname={pathname}>
+                {panelOpen ? (
+                  children
+                ) : (
+                  <div className="flex justify-center py-24">
+                    <Spinner size="md" />
+                  </div>
+                )}
+              </PanelBody>
             </div>
           </section>
         </>

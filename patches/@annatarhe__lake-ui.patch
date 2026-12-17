@@ -1,0 +1,179 @@
+diff --git a/dist/menu/index.js b/dist/menu/index.js
+index 7f55884753d6b3304d7b8acd12d7e55a667254e5..650ac3167db8298fcd677589e7a9b3bbe5f11e4f 100644
+--- a/dist/menu/index.js
++++ b/dist/menu/index.js
+@@ -6,6 +6,32 @@ import { cloneElement as n, isValidElement as r, useId as i, useRef as a, useSta
+ import { Fragment as s, jsx as c, jsxs as l } from "react/jsx-runtime";
+ import { Check as u } from "lucide-react";
+ import { FloatingFocusManager as d, FloatingPortal as ee, autoUpdate as f, flip as p, offset as m, shift as h, size as g, useClick as _, useDismiss as v, useFloating as te, useInteractions as ne, useListNavigation as y, useMergeRefs as b, useTypeahead as x } from "@floating-ui/react";
++
++//#region patch: grow from the anchor
++// The enter animation (tw-animate-css) animates `transform`, which replaced
++// floating-ui's inline `transform: translate(…)` for the whole animation: the
++// panel started at the top left of the page. Place with top/left instead and
++// scale from the point nearest the anchor.
++var anchorOrigin = {
++	name: "anchorOrigin",
++	fn({ placement, rects, x, y }) {
++		let side = placement.split("-")[0], f = rects.floating, r = rects.reference;
++		let clamp = (v, max) => Math.min(Math.max(v, 0), max);
++		return { data: {
++			x: side === "left" ? f.width : side === "right" ? 0 : clamp(r.x + r.width / 2 - x, f.width),
++			y: side === "top" ? f.height : side === "bottom" ? 0 : clamp(r.y + r.height / 2 - y, f.height)
++		} };
++	}
++};
++function originStyle(styles, data, positioned) {
++	let o = data.anchorOrigin;
++	return {
++		...styles,
++		transformOrigin: o ? `${o.x}px ${o.y}px` : void 0,
++		opacity: positioned ? void 0 : 0
++	};
++}
++//#endregion
+ //#region src/menu/index.tsx
+ var S = (t = "default") => e("flex w-full cursor-default select-none items-center gap-2 rounded-[calc(var(--lake-radius-control)_-_2px)] px-2.5 py-1.5 text-left text-sm outline-none", "transition-colors duration-100 aria-disabled:pointer-events-none aria-disabled:opacity-50", t === "danger" ? "text-lake-danger focus:bg-lake-danger-soft" : "text-lake-fg focus:bg-lake-surface-muted");
+ function C(e) {
+@@ -14,11 +40,12 @@ function C(e) {
+ function w({ trigger: w, items: T, header: E, label: D, placement: re = "bottom-end", portal: O = !0, open: k, onOpenChange: A, className: j }) {
+ 	let [M, N] = o(!1), P = k ?? M, F = (e) => {
+ 		k === void 0 && N(e), A?.(e);
+-	}, [I, L] = o(null), R = a([]), z = i(), B = i(), { refs: V, floatingStyles: H, context: U } = te({
++	}, [I, L] = o(null), R = a([]), z = i(), B = i(), { refs: V, floatingStyles: H, context: U, middlewareData: md, isPositioned: ip } = te({
+ 		open: P,
+ 		onOpenChange: F,
+ 		placement: re,
+ 		whileElementsMounted: f,
++		transform: !1,
+ 		middleware: [
+ 			m(6),
+ 			p({ padding: 8 }),
+@@ -28,7 +55,8 @@ function w({ trigger: w, items: T, header: E, label: D, placement: re = "bottom-
+ 				apply({ availableHeight: e, elements: t }) {
+ 					t.floating.style.maxHeight = `${Math.max(160, e)}px`;
+ 				}
+-			})
++			}),
++			anchorOrigin
+ 		]
+ 	}), W = T.filter((e) => e.type !== "separator" && e.type !== "label"), G = a([]);
+ 	G.current = W.map((e) => C(e.label));
+@@ -145,8 +173,8 @@ function w({ trigger: w, items: T, header: E, label: D, placement: re = "bottom-
+ 		returnFocus: !0,
+ 		children: /* @__PURE__ */ l("div", {
+ 			ref: V.setFloating,
+-			style: H,
+-			className: e("z-50 flex min-w-44 flex-col overflow-y-auto rounded-lake-control border border-lake-line bg-lake-surface-raised p-1", "text-lake-fg shadow-lake-overlay outline-none animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none", j),
++			style: originStyle(H, md, ip),
++			className: e("z-50 flex min-w-44 flex-col overflow-y-auto rounded-lake-control border border-lake-line bg-lake-surface-raised p-1", "text-lake-fg shadow-lake-overlay outline-none motion-reduce:animate-none", ip && "animate-in fade-in-0 zoom-in-95", j),
+ 			...ae(),
+ 			children: [E && /* @__PURE__ */ c("div", {
+ 				className: "-mx-1 -mt-1 mb-1 border-b border-lake-line px-3 py-2.5",
+diff --git a/dist/popover/index.js b/dist/popover/index.js
+index 991c6e57a5ca371c6740b3feb4b6a049636defb6..00160ebaee63244bed88c331a6f0e8e3b863a986 100644
+--- a/dist/popover/index.js
++++ b/dist/popover/index.js
+@@ -5,15 +5,42 @@ import t from "../hooks/usePortalHost.js";
+ import { cloneElement as n, isValidElement as r, useCallback as i, useRef as a, useState as o } from "react";
+ import { Fragment as s, jsx as c, jsxs as l } from "react/jsx-runtime";
+ import { FloatingArrow as ee, FloatingFocusManager as u, FloatingPortal as d, arrow as f, autoUpdate as p, flip as te, offset as m, shift as h, useClick as g, useDismiss as _, useFloating as v, useInteractions as y, useMergeRefs as b, useRole as x } from "@floating-ui/react";
++
++//#region patch: grow from the anchor
++// The enter animation (tw-animate-css) animates `transform`, which replaced
++// floating-ui's inline `transform: translate(…)` for the whole animation: the
++// panel started at the top left of the page. Place with top/left instead and
++// scale from the point nearest the anchor.
++var anchorOrigin = {
++	name: "anchorOrigin",
++	fn({ placement, rects, x, y }) {
++		let side = placement.split("-")[0], f = rects.floating, r = rects.reference;
++		let clamp = (v, max) => Math.min(Math.max(v, 0), max);
++		return { data: {
++			x: side === "left" ? f.width : side === "right" ? 0 : clamp(r.x + r.width / 2 - x, f.width),
++			y: side === "top" ? f.height : side === "bottom" ? 0 : clamp(r.y + r.height / 2 - y, f.height)
++		} };
++	}
++};
++function originStyle(styles, data, positioned) {
++	let o = data.anchorOrigin;
++	return {
++		...styles,
++		transformOrigin: o ? `${o.x}px ${o.y}px` : void 0,
++		opacity: positioned ? void 0 : 0
++	};
++}
++//#endregion
+ //#region src/popover/index.tsx
+ function S({ trigger: S, children: C, placement: w = "bottom", label: T, modal: E = !1, initialFocus: D, portal: O = !0, arrow: k = !1, open: A, onOpenChange: j, className: M }) {
+ 	let [N, P] = o(!1), F = A ?? N, I = i((e) => {
+ 		A === void 0 && P(e), j?.(e);
+-	}, [A, j]), L = a(null), R = a(null), { refs: z, floatingStyles: B, context: V } = v({
++	}, [A, j]), L = a(null), R = a(null), { refs: z, floatingStyles: B, context: V, middlewareData: md, isPositioned: ip } = v({
+ 		open: F,
+ 		onOpenChange: I,
+ 		placement: w,
+ 		whileElementsMounted: p,
++		transform: !1,
+ 		middleware: [
+ 			m(k ? 10 : 6),
+ 			te({ padding: 8 }),
+@@ -21,7 +48,8 @@ function S({ trigger: S, children: C, placement: w = "bottom", label: T, modal:
+ 			k ? f({
+ 				element: L,
+ 				padding: 8
+-			}) : void 0
++			}) : void 0,
++			anchorOrigin
+ 		]
+ 	}), H = g(V), U = _(V), W = x(V, { role: "dialog" }), { getReferenceProps: G, getFloatingProps: K } = y([
+ 		H,
+@@ -39,15 +67,22 @@ function S({ trigger: S, children: C, placement: w = "bottom", label: T, modal:
+ 		returnFocus: !0,
+ 		children: /* @__PURE__ */ l("div", {
+ 			ref: X,
+-			style: B,
++			style: originStyle(B, md, ip),
+ 			"aria-label": T,
+-			className: e("z-50 max-w-[calc(100vw-1rem)] rounded-lake-panel border border-lake-line bg-lake-surface-raised p-4 text-sm text-lake-fg", "shadow-lake-overlay outline-none animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none", M),
++			className: e("z-50 max-w-[calc(100vw-1rem)] rounded-lake-panel border border-lake-line bg-lake-surface-raised p-4 text-sm text-lake-fg", "shadow-lake-overlay outline-none motion-reduce:animate-none", ip && "animate-in fade-in-0 zoom-in-95", M),
+ 			...K(),
+ 			children: [k && /* @__PURE__ */ c(ee, {
+ 				ref: L,
+ 				context: V,
+ 				strokeWidth: 1,
+-				className: "fill-lake-surface-raised [&>path:first-of-type]:stroke-lake-line"
++				// The arrow ended at the outside of the 1px border, so the border ran on
++				// past it and the arrow looked detached. Move it 1px in (towards the
++				// bubble on every side: this comes after FloatingArrow's rotation) and
++				// paint its base (the second path) in the bubble's colour over the
++				// border. FloatingArrow takes that colour from `fill`, which can't be a
++				// CSS variable, hence the classes.
++				style: { transform: "translateY(-1px)" },
++				className: "fill-lake-surface-raised [&>path:first-of-type]:stroke-lake-line [&>path:nth-of-type(2)]:stroke-lake-surface-raised"
+ 			}), typeof C == "function" ? C({ close: Z }) : C]
+ 		})
+ 	});
+diff --git a/dist/tooltip/index.js b/dist/tooltip/index.js
+index b9fae19e2bf564198af5b89ce304bab76faa3e46..44774c3b5febc171a10683e0fc43a2f8f2cc97e5 100644
+--- a/dist/tooltip/index.js
++++ b/dist/tooltip/index.js
+@@ -65,9 +65,16 @@ function E(n) {
+ 				ref: I,
+ 				context: B,
+ 				strokeWidth: 1,
+-				className: "z-[51] fill-lake-surface [&>path:first-of-type]:stroke-lake-line"
++				// The arrow ended at the outside of the 1px border, so the border ran on
++				// past it and the arrow looked detached. Move it 1px in (towards the
++				// bubble on every side: this comes after FloatingArrow's rotation) and
++				// paint its base (the second path) in the bubble's colour over the
++				// border. FloatingArrow takes that colour from `fill`, which can't be a
++				// CSS variable, hence the classes.
++				style: { transform: "translateY(-1px)" },
++				className: "z-[51] fill-lake-surface-raised [&>path:first-of-type]:stroke-lake-line [&>path:nth-of-type(2)]:stroke-lake-surface-raised"
+ 			}), /* @__PURE__ */ l("div", {
+-				className: e("px-3 py-2 text-sm backdrop-blur-lake", "rounded-lake-control shadow-lake-overlay border", "bg-lake-surface/95 text-lake-fg-muted border-lake-line", "transition-all duration-200", O && "whitespace-nowrap", `animate-in fade-in-50 motion-reduce:animate-none ${Q}`, k),
++				className: e("px-3 py-2 text-sm", "rounded-lake-control shadow-lake-overlay border", "bg-lake-surface-raised text-lake-fg-muted border-lake-line", "transition-all duration-200", O && "whitespace-nowrap", `animate-in fade-in-50 motion-reduce:animate-none ${Q}`, k),
+ 				children: i
+ 			})]
+ 		})

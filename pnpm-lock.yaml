@@ -108,6 +108,9 @@ settings:
 overrides:
   '@opentelemetry/api': ~1.9.1
 
+patchedDependencies:
+  '@annatarhe/lake-ui': 65dc269dadad1bcb2807a8f9d9195dad0f7e1c68cce262dbbfde7d33fd28fb42
+
 importers:
 
   .:
@@ -126,7 +129,7 @@ importers:
         version: 0.0.9
       '@annatarhe/lake-ui':
         specifier: ^0.0.33
-        version: 0.0.33(lucide-react@1.93.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.0.33(patch_hash=65dc269dadad1bcb2807a8f9d9195dad0f7e1c68cce262dbbfde7d33fd28fb42)(lucide-react@1.93.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@apollo/client':
         specifier: ^4.3.11
         version: 4.3.11(graphql-ws@6.5.0(graphql@17.1.0)(ws@8.23.1))(graphql@17.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rxjs@7.8.2)
@@ -139,6 +142,9 @@ importers:
       '@aws-sdk/client-s3':
         specifier: ^3.1191.0
         version: 3.1191.0
+      '@floating-ui/react':
+        specifier: 0.27.20
+        version: 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@graphql-tools/schema':
         specifier: ^11.0.10
         version: 11.0.10(graphql@17.1.0)
@@ -6264,7 +6270,7 @@ snapshots:
 
   '@annatarhe/clippingkk-widget@0.0.9': {}
 
-  '@annatarhe/lake-ui@0.0.33(lucide-react@1.93.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@annatarhe/lake-ui@0.0.33(patch_hash=65dc269dadad1bcb2807a8f9d9195dad0f7e1c68cce262dbbfde7d33fd28fb42)(lucide-react@1.93.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@floating-ui/react': 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       clsx: 2.1.1

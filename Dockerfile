@@ -10,6 +10,8 @@ WORKDIR /app
 
 # Install the native pnpm version pinned by the project.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+# pnpm-workspace.yaml patches dependencies from here (patchedDependencies).
+COPY patches ./patches
 RUN wget -qO /tmp/install-pnpm.sh https://get.pnpm.io/install.sh \
     && PNPM_VERSION="$(node -p 'require("./package.json").packageManager.slice(5)')" \
        ENV=/root/.shrc SHELL=/bin/sh sh /tmp/install-pnpm.sh \

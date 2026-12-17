@@ -55,7 +55,9 @@ Each page opened in the panel gets a tab (`use-panel-tabs.ts`, rules in `src/lib
 - Closing the showing tab moves to its neighbour, or to the chat alone.
 - Tabs last for the browser tab's session (`ck:panel-tabs` in session storage).
 
-The chat header's Panel button (⌘.) closes the panel or reopens the last tab.
+The chat header's Panel button (⌘.) closes the panel or reopens the last tab. Reopening opens
+the panel at once with a spinner and lets the page fill it when it arrives: the page is a
+navigation (its server render, then its code), which used to hold the whole panel back.
 
 ## Sizes
 
