@@ -40,7 +40,6 @@ import { useConversations } from '@/components/ai-chat/chat-client'
 import type { ShellViewer } from '@/components/shell/types'
 import GlobalUpload from '@/components/uploads/global'
 import { useTranslation } from '@/i18n/client'
-import { isEditableTarget } from '@/lib/dom'
 import { cn } from '@/lib/utils'
 import {
   MENU_WIDTH,
@@ -149,7 +148,7 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
       if (event.key.toLowerCase() === 'b') {
         event.preventDefault()
         toggleRail()
-      } else if (event.key === '.' && !isEditableTarget(event.target)) {
+      } else if (event.key === '.') {
         event.preventDefault()
         togglePanel()
       }
