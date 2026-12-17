@@ -99,6 +99,7 @@ import {
 } from '../redis'
 import { wechatLogin } from '../wechat'
 import type { GraphQLContext } from './context'
+import { loaders } from './loaders'
 
 type Args = Record<string, any>
 type Book = {
@@ -174,6 +175,11 @@ async function userById(id: number) {
     }),
     'user not found'
   )
+}
+
+/** userById for field resolvers: batched with the operation's other lookups. */
+async function loadUser(context: GraphQLContext, id: number) {
+  return assertFound(await loaders(context).user.load(id), 'user not found')
 }
 
 async function clippingById(id: number, includeDeleted = false) {
@@ -1704,7 +1710,8 @@ export const resolvers: Record<string, Record<string, any>> = {
     bookID: (clipping: Clipping) => clipping.bookId,
     createdAt: (clipping: Clipping) => date(clipping.createdAt),
     source: (clipping: Clipping) => sourceToEnum(clipping.source),
-    creator: (clipping: Clipping) => userById(clipping.createdBy),
+    creator: (clipping: Clipping, _args: Args, context: GraphQLContext) =>
+      loadUser(context, clipping.createdBy),
     richContent: async (clipping: Clipping) => {
       const nounIds = Array.isArray(clipping.nouns) ? clipping.nouns : []
       const nounRows = nounIds.length
@@ -1851,13 +1858,14 @@ export const resolvers: Record<string, Record<string, any>> = {
     // NOT_FOUND rather than null -- never its content.
     belongsTo: (comment: Comment, _args: Args, context: GraphQLContext) =>
       visibleClippingById(comment.belongsTo, context.userId),
-    creator: (comment: Comment) => userById(comment.createdBy),
-    replyTo: async (comment: Comment) => {
+    creator: (comment: Comment, _args: Args, context: GraphQLContext) =>
+      loadUser(context, comment.createdBy),
+    replyTo: async (comment: Comment, _args: Args, context: GraphQLContext) => {
       if (comment.replyTo <= 0) return null
       const parent = await db().query.comments.findFirst({
         where: eq(comments.id, comment.replyTo),
       })
-      return parent ? userById(parent.createdBy) : null
+      return parent ? loadUser(context, parent.createdBy) : null
     },
     createdAt: (comment: Comment) => date(comment.createdAt),
     updatedAt: (comment: Comment) => date(comment.updatedAt),
@@ -1865,7 +1873,8 @@ export const resolvers: Record<string, Record<string, any>> = {
   },
   BookComment: {
     doubanId: (comment: BookCommentRow) => comment.bookId,
-    creator: (comment: BookCommentRow) => userById(comment.createdBy),
+    creator: (comment: BookCommentRow, _args: Args, context: GraphQLContext) =>
+      loadUser(context, comment.createdBy),
     creatorClippingsCount: (
       comment: BookCommentRow,
       _args: Args,
@@ -1877,7 +1886,8 @@ export const resolvers: Record<string, Record<string, any>> = {
     updatedAt: (comment: BookCommentRow) => date(comment.updatedAt),
   },
   Reaction: {
-    creator: (reaction: Reaction) => userById(reaction.creator),
+    creator: (reaction: Reaction, _args: Args, context: GraphQLContext) =>
+      loadUser(context, reaction.creator),
     target: (reaction: Reaction) => targetToEnum(reaction.target),
     createdAt: (reaction: Reaction) => date(reaction.createdAt),
     updatedAt: (reaction: Reaction) => date(reaction.updatedAt),
@@ -1903,8 +1913,8 @@ export const resolvers: Record<string, Record<string, any>> = {
             .where(and(inArray(users.id, noun.updaters), activeUser))
         : [],
     scope: (noun: Noun) => scopeToEnum(noun.scope),
-    creator: (noun: Noun) =>
-      userById(assertFound(noun.userNouns, 'noun creator not found')),
+    creator: (noun: Noun, _args: Args, context: GraphQLContext) =>
+      loadUser(context, assertFound(noun.userNouns, 'noun creator not found')),
     createdAt: (noun: Noun) => date(noun.createdAt),
     updatedAt: (noun: Noun) => date(noun.updatedAt),
   },
