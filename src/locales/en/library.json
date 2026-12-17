@@ -220,21 +220,9 @@
       "clearAll": "Clear all"
     },
     "card": {
-      "note": "Kindle note",
-      "public": "Public",
-      "private": "Only me",
       "untitled": "Untitled book",
-      "source": {
-        "kindle": "Kindle",
-        "weread": "WeRead",
-        "unknown": "Imported"
-      },
       "showBook": "Show only {{title}}",
-      "share": "Share card",
-      "comments_one": "{{count}} comment",
-      "comments_other": "{{count}} comments",
-      "reacted_one": "{{count}} reader reacted with {{symbol}}",
-      "reacted_other": "{{count}} readers reacted with {{symbol}}"
+      "share": "Share card"
     },
     "empty": {
       "title": "No highlights match",

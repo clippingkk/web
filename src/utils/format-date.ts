@@ -12,18 +12,20 @@ const formatters = new Map<string, Intl.DateTimeFormat>()
 export function formatDate(
   value: string | number | Date | null | undefined,
   language?: string | null,
-  style: DateStyle = 'medium'
+  style: DateStyle = 'medium',
+  /** A zone both sides agree on, such as the reader's `ck-tz`; UTC otherwise. */
+  timeZone = 'UTC'
 ): string {
   if (value === null || value === undefined || value === '') return ''
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) return ''
   const locale = toHtmlLang(language)
-  const key = `${locale}:${style}`
+  const key = `${locale}:${style}:${timeZone}`
   let formatter = formatters.get(key)
   if (!formatter) {
     formatter = new Intl.DateTimeFormat(locale, {
       dateStyle: style,
-      timeZone: 'UTC',
+      timeZone,
     })
     formatters.set(key, formatter)
   }

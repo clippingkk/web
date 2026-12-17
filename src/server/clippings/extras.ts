@@ -1,9 +1,7 @@
 import { and, count, desc, eq, inArray, isNull } from 'drizzle-orm'
 
-import type {
-  ClippingExtras,
-  ClippingReactionCount,
-} from '@/lib/clipping-extras'
+import type { ClippingExtras } from '@/lib/clipping-extras'
+import type { HighlightReaction } from '@/lib/highlights'
 
 import { getDatabase } from '../db'
 import { clippings, comments, reactions, readerNotes } from '../db/schema'
@@ -106,17 +104,17 @@ export async function clippingExtras(
   const commentsOf = new Map(
     commentCounts.map((row) => [row.clippingId, row.total])
   )
-  const reactionsOf = new Map<number, Map<string, ClippingReactionCount>>()
+  const reactionsOf = new Map<number, Map<string, HighlightReaction>>()
   for (const row of reactionRows) {
     const bySymbol = reactionsOf.get(row.clippingId) ?? new Map()
     reactionsOf.set(row.clippingId, bySymbol)
     const entry = bySymbol.get(row.symbol) ?? {
       symbol: row.symbol,
       count: 0,
-      done: false,
+      mine: false,
     }
     entry.count += 1
-    if (viewerId && row.creator === viewerId) entry.done = true
+    if (viewerId && row.creator === viewerId) entry.mine = true
     bySymbol.set(row.symbol, entry)
   }
 
@@ -126,7 +124,7 @@ export async function clippingExtras(
       id: row.id,
       source: sourceToEnum(row.source) as ClippingExtras['source'],
       note: noteOf.get(row.id) || null,
-      commentsCount: commentsOf.get(row.id) ?? 0,
+      comments: commentsOf.get(row.id) ?? 0,
       reactions: [...(reactionsOf.get(row.id)?.values() ?? [])].sort(
         (a, b) => b.count - a.count
       ),
