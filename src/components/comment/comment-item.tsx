@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
 
-import CKBaseEditor from '@/components/RichTextEditor'
+import Markdown from '@/components/markdown/markdown'
 import UserChip from '@/components/user/user-chip'
 import { DeleteBookCommentDocument, DeleteCommentDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
@@ -17,6 +17,9 @@ import { formatDate } from '@/utils/format-date'
 import { bookHref, clippingHref, dashHref } from '@/utils/profile.utils'
 
 import { splitClippingLines } from '../clipping/clipping-text'
+
+/** The editor can't insert images, so a comment never shows one. */
+const COMMENT_DISALLOWED = ['img']
 
 export type CommentItemData = {
   id: number
@@ -160,9 +163,11 @@ function CommentItem(props: CommentItemProps) {
         </Link>
       ) : null}
 
-      <div className="text-lake-fg text-[0.9375rem] leading-relaxed">
-        <CKBaseEditor editable={false} markdown={comment.content} />
-      </div>
+      <Markdown
+        className="text-lake-fg text-[0.9375rem] leading-relaxed"
+        text={comment.content}
+        disallowedElements={COMMENT_DISALLOWED}
+      />
 
       {canDelete ? (
         <ConfirmDialog

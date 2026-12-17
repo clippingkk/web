@@ -4,11 +4,11 @@ import Avatar from '@annatarhe/lake-ui/avatar'
 import Button from '@annatarhe/lake-ui/button'
 import { useMutation } from '@apollo/client/react'
 import { Globe, Send } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import { useId, useRef, useState } from 'react'
 import { toast } from 'react-hot-toast'
 
 import AICommentEnhancer from '@/components/ai/enhance-comment'
-import CKBaseEditor from '@/components/RichTextEditor'
 import { CreateBookCommentDocument, CreateCommentDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
 import { cn } from '@/lib/utils'
@@ -20,6 +20,13 @@ import {
   COMMENT_MIN_LENGTH,
   type CommentTarget,
 } from './target'
+
+// Tiptap, ProseMirror and lowlight are ~200 KB gzipped: fetch them only
+// where someone can write, after the page itself has loaded.
+const CKBaseEditor = dynamic(() => import('@/components/RichTextEditor'), {
+  ssr: false,
+  loading: () => <div className="min-h-28" aria-hidden="true" />,
+})
 
 type CommentComposerProps = {
   target: CommentTarget
