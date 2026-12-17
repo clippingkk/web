@@ -139,9 +139,6 @@ importers:
       '@aws-sdk/client-s3':
         specifier: ^3.1191.0
         version: 3.1191.0
-      '@fontsource/literata':
-        specifier: ^5.3.1
-        version: 5.3.1
       '@graphql-tools/schema':
         specifier: ^11.0.10
         version: 11.0.10(graphql@17.1.0)
@@ -1252,9 +1249,6 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
-
-  '@fontsource/literata@5.3.1':
-    resolution: {integrity: sha512-qcxAcxa/JMLbPHHGTV759HD3peVXKTB4pnfxnegSz1BbJwFs448zv8ek46nb5xHE349Ms1W0/L2ZmB8dz4OFag==}
 
   '@graphql-codegen/add@8.0.0':
     resolution: {integrity: sha512-V6P890QPPvafeKM+uU+3u4NAqpGmtcWE5tHYl7KPjvlUKul4g5Ou4uKvTrlVchM3aR2E4LgX4dR7K9lPxDJntQ==}
@@ -6949,8 +6943,6 @@ snapshots:
       tabbable: 6.5.3
 
   '@floating-ui/utils@0.2.12': {}
-
-  '@fontsource/literata@5.3.1': {}
 
   '@graphql-codegen/add@8.0.0(graphql@17.1.0)':
     dependencies:

@@ -1,8 +1,5 @@
 'use client'
 
-import '@fontsource/literata/400.css'
-import '@fontsource/literata/400-italic.css'
-import '@fontsource/literata/700.css'
 import 'lxgw-wenkai-webfont/lxgwwenkai-regular.css'
 import 'lxgw-wenkai-webfont/lxgwwenkai-bold.css'
 import Button from '@annatarhe/lake-ui/button'

@@ -410,6 +410,8 @@ The UI is built on **`@annatarhe/lake-ui`** (the maintainer's component library)
   `type-quote`, `type-quote-lg`, `type-meta`, `type-eyebrow`. Don't combine a role with `text-*`
   size classes.
 - `font-reading` (Literata + LXGW WenKai) for quotes, titles and book names; `font-sans` for UI.
+  Literata loads through `next/font` (`src/app/fonts.ts`, upright variable file preloaded, italic
+  400 on demand); LXGW WenKai is a CSS import split by unicode-range.
 
 ### Motion and interaction
 

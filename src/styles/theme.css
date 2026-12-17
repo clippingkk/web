@@ -106,8 +106,9 @@
   --color-marker-solid: var(--app-marker-solid);
 
   --font-sans: var(--app-font-latin), var(--app-font-cjk), sans-serif;
+  /* --font-literata comes from next/font (src/app/fonts.ts) on <html>. */
   --font-reading:
-    'Literata', 'LXGW WenKai', ui-serif, Georgia, 'Songti SC', serif;
+    var(--font-literata), 'LXGW WenKai', ui-serif, Georgia, 'Songti SC', serif;
   --font-lxgw: 'LXGW WenKai', var(--app-font-cjk), serif;
   /* legacy alias: `font-lato` has always meant the system UI stack */
   --font-lato: var(--app-font-latin), var(--app-font-cjk), sans-serif;
