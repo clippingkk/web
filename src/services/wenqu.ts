@@ -1,8 +1,6 @@
 import { WENQU_API_HOST, WENQU_SIMPLE_TOKEN } from '../constants/config'
 import { getQueryGcTime } from './query-client'
 
-// import * as Sentry from '@sentry/react'
-
 export const duration3Days = 1000 * 60 * 60 * 24 * 3
 
 export function isValidDoubanId(id: string): boolean {
@@ -24,9 +22,6 @@ export async function wenquRequest<T = any>(
   }
   options.credentials = 'include'
   options.mode = 'cors'
-  options.next = {
-    revalidate: 60 * 60, // 1 hour
-  }
 
   try {
     const response: (T & { error: any }) | WenquErrorResponse = await fetch(
@@ -38,7 +33,6 @@ export async function wenquRequest<T = any>(
     }
     return response
   } catch (e) {
-    // Sentry.captureException(e)
     return Promise.reject(e)
   }
 }
@@ -80,20 +74,6 @@ export interface WenquBook {
 export interface WenquSearchResponse {
   count: number
   books: WenquBook[]
-}
-
-export async function getWenquBookByDbId(
-  dbId: string
-): Promise<WenquBook | null> {
-  if (!dbId || dbId.length <= 3) {
-    return null
-  }
-
-  const response = await wenquRequest<WenquSearchResponse>(
-    `/books/search?dbId=${dbId}`
-  )
-
-  return response.books.length === 1 ? response.books[0] : null
 }
 
 /**
