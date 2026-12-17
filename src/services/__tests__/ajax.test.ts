@@ -6,7 +6,6 @@ import {
   request,
   requestJson,
   resolveApiBase,
-  updateToken,
 } from '@/services/ajax'
 
 vi.mock('react-hot-toast', () => ({
@@ -24,7 +23,6 @@ function response(body: unknown, status = 200) {
 
 describe('HTTP client helpers', () => {
   beforeEach(() => {
-    updateToken('')
     vi.mocked(toast.error).mockClear()
   })
 
@@ -55,7 +53,6 @@ describe('HTTP client helpers', () => {
   })
 
   it('serializes JSON bodies and preserves caller headers', async () => {
-    updateToken('local-token')
     const fetchMock = vi.fn().mockResolvedValue(
       response({
         status: 200,
