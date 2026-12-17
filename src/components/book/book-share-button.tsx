@@ -14,6 +14,7 @@ type BookShareButtonProps = {
   /** Sizes the random sample of highlights shown on the poster. */
   clippingsCount: number
   label: string
+  variant?: 'primary' | 'secondary'
 }
 
 function BookShareButton({
@@ -21,12 +22,13 @@ function BookShareButton({
   uid,
   clippingsCount,
   label,
+  variant = 'primary',
 }: BookShareButtonProps) {
   const [open, setOpen] = useState(false)
   return (
     <>
       <Button
-        variant="primary"
+        variant={variant}
         size="sm"
         leadingIcon={<Share2 className="size-4" />}
         onClick={() => setOpen(true)}

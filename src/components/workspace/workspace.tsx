@@ -35,10 +35,12 @@ import {
   useSyncExternalStore,
 } from 'react'
 
+import { useChatAttach } from '@/components/ai-chat/chat-bridge'
 import { useConversations } from '@/components/ai-chat/chat-client'
 import type { ShellViewer } from '@/components/shell/types'
 import GlobalUpload from '@/components/uploads/global'
 import { useTranslation } from '@/i18n/client'
+import { isEditableTarget } from '@/lib/dom'
 import { cn } from '@/lib/utils'
 import {
   MENU_WIDTH,
@@ -147,7 +149,7 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
       if (event.key.toLowerCase() === 'b') {
         event.preventDefault()
         toggleRail()
-      } else if (event.key === '.') {
+      } else if (event.key === '.' && !isEditableTarget(event.target)) {
         event.preventDefault()
         togglePanel()
       }
@@ -155,6 +157,14 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [toggleRail, togglePanel])
+
+  // On a phone the panel covers the chat: a page asking the chat for
+  // something ("Ask in chat" on a book) brings the chat back into view.
+  useChatAttach(() => {
+    if (panelOpen && !window.matchMedia('(min-width: 64rem)').matches) {
+      router.push((active.fresh ? '/' : `/?c=${active.id}`) as Route)
+    }
+  })
 
   // A page opened from the drawer shows, and the drawer gets out of the way;
   // a panel that closes comes back at its own width next time.

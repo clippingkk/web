@@ -55,7 +55,9 @@
     "tabs": {
       "label": "책 구성",
       "highlights": "하이라이트",
-      "discussion": "대화"
+      "discussion": "대화",
+      "about": "소개",
+      "ai": "AI 요약"
     },
     "commentsCount_other": "댓글 {{count}}개",
     "order": {
@@ -72,7 +74,36 @@
       "title": "이 책에는 볼 수 있는 하이라이트가 없어요",
       "description": "비공개이거나 이 서재에 없는 책일 수 있어요.",
       "action": "서재로 돌아가기"
-    }
+    },
+    "askInChat": "채팅에서 묻기",
+    "rating": "더우반 평점 {{rating}}/10",
+    "metrics": {
+      "label": "한눈에 보는 독서",
+      "highlights": "하이라이트",
+      "inYourCopy": "내 책에서",
+      "inTheirCopy": "{{name}}님의 책에서",
+      "readingTime": "읽은 기간",
+      "days_other": "일",
+      "readers": "독자",
+      "readersOn": "ClippingKK에서",
+      "byMonth": "월별 하이라이트",
+      "byMonthLabel": "{{year}}년 월별 하이라이트",
+      "monthsRead": "{{year}}년 하이라이트가 있는 달",
+      "monthCount_other": "{{month}}: 하이라이트 {{count}}개"
+    },
+    "details": {
+      "summary": "줄거리",
+      "author": "저자 소개",
+      "facts": "도서 정보",
+      "originTitle": "원제",
+      "authorName": "저자",
+      "publisher": "출판사",
+      "published": "출간",
+      "pages": "쪽수",
+      "isbn": "ISBN",
+      "empty": "더우반에 아직 이 책의 정보가 없습니다."
+    },
+    "ask": "묻기"
   },
   "square": {
     "meta": {

@@ -47,7 +47,16 @@
   },
   "clipping": {
     "private": "나만 보기",
-    "public": "공개"
+    "public": "공개",
+    "note": "내 Kindle 메모",
+    "onlyMe": "나만 보기",
+    "source": {
+      "kindle": "Kindle",
+      "weread": "WeRead"
+    },
+    "reactions": "반응",
+    "reactionCount_other": "{{symbol}}: 독자 {{count}}명",
+    "comments_other": "댓글 {{count}}개"
   },
   "book": {
     "highlights_other": "하이라이트 {{count}}개"

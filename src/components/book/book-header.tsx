@@ -1,22 +1,24 @@
 import { buttonStyles } from '@annatarhe/lake-ui/button'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, Star } from 'lucide-react'
 import type React from 'react'
 
 import UserChip from '@/components/user/user-chip'
 import { getTranslation } from '@/i18n'
+import { blurhashColor } from '@/lib/blurhash-color'
+import { cn } from '@/lib/utils'
 import type { WenquBook } from '@/services/wenqu'
-import { formatDate } from '@/utils/format-date'
 import { dashHref } from '@/utils/profile.utils'
 
+import AskInChatButton from './ask-in-chat-button'
 import BookCover from './book-cover'
 import { publishedYear } from './book-meta'
 import BookShareButton from './book-share-button'
-import BookSummary from './book-summary'
 
 type BookHeaderProps = {
   book: WenquBook | null
   /** The raw Kindle title, used when Wenqu has no record. */
   fallbackTitle: string
+  doubanId: string
   owner: {
     id: number
     name: string
@@ -25,98 +27,180 @@ type BookHeaderProps = {
   }
   isOwner: boolean
   clippingsCount: number
-  startReadingAt?: string | null
-  lastReadingAt?: string | null
-  /** More facts for the meta line, e.g. a link to the discussion. */
-  extraMeta?: React.ReactNode
+  /** Signed in: the chat beside the page can take the book. */
+  canAsk: boolean
 }
 
+const TAGS_SHOWN = 6
+
+/** Five stars for Douban's ten-point rating, halves rounded up. */
+function Stars({ rating, label }: { rating: number; label: string }) {
+  const filled = Math.round(rating / 2)
+  return (
+    <span className="inline-flex gap-0.5">
+      <span className="sr-only">{label}</span>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <Star
+          key={i}
+          aria-hidden="true"
+          className={cn(
+            'size-3.5 stroke-[1.5]',
+            i < filled
+              ? 'fill-marker-solid text-marker-solid'
+              : 'text-marker-solid fill-transparent'
+          )}
+        />
+      ))}
+    </span>
+  )
+}
+
+/**
+ * The top of a book page, tinted with the cover's own colour: the cover, the
+ * title as Douban knows it, its rating and tags, and what to do with it.
+ */
 async function BookHeader(props: BookHeaderProps) {
   const {
     book,
     fallbackTitle,
+    doubanId,
     owner,
     isOwner,
     clippingsCount,
-    startReadingAt,
-    lastReadingAt,
-    extraMeta,
+    canAsk,
   } = props
-  const [{ t, i18n }, { t: tc }] = await Promise.all([
-    getTranslation(undefined, 'library'),
-    getTranslation(undefined, 'common'),
-  ])
-  const lng = i18n.language
+  const { t } = await getTranslation(undefined, 'library')
   const title = book?.title || fallbackTitle
   const byline = [book?.author, book?.press, publishedYear(book?.pubdate)]
     .map((v) => v?.trim())
     .filter(Boolean)
-  const from = formatDate(startReadingAt, lng)
-  const to = formatDate(lastReadingAt, lng)
+  const tint = blurhashColor(book?.edges?.imageInfo?.blurHashValue)
+  const rating = book?.rating ? Number(book.rating) : 0
+  const tags = (book?.tags ?? []).filter(Boolean).slice(0, TAGS_SHOWN)
 
   return (
-    <header className="border-lake-line @page-sm:grid-cols-[10rem_1fr] @page-md:grid-cols-[13rem_1fr] @page-md:gap-12 grid gap-8 border-b pb-10">
-      <BookCover
-        book={book}
-        title={title}
-        author={book?.author}
-        className="@page-sm:w-full w-36"
-      />
-      <div className="flex min-w-0 flex-col gap-5">
-        <div className="flex flex-col gap-3">
+    <header
+      className="rounded-lake-panel border-lake-line bg-lake-surface @page-md:p-8 relative overflow-hidden border p-5"
+      style={
+        tint
+          ? {
+              backgroundColor: `color-mix(in srgb, ${tint} 24%, var(--lake-surface))`,
+            }
+          : undefined
+      }
+    >
+      <div className="@page-sm:flex-row @page-sm:items-end @page-md:gap-8 flex flex-col gap-5">
+        <BookCover
+          book={book}
+          title={title}
+          author={book?.author}
+          className="motion-pop @page-md:w-36 w-28 shrink-0"
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           {isOwner ? null : (
-            <UserChip
-              href={dashHref(owner, 'home')}
-              name={owner.name}
-              avatar={owner.avatar}
-              detail={t('book.fromLibrary', { name: owner.name })}
-            />
+            <div
+              className="motion-rise mb-1"
+              style={{ '--i': 0 } as React.CSSProperties}
+            >
+              <UserChip
+                href={dashHref(owner, 'home')}
+                name={owner.name}
+                avatar={owner.avatar}
+                detail={t('book.fromLibrary', { name: owner.name })}
+              />
+            </div>
           )}
-          <h1 className="type-display text-lake-fg">{title}</h1>
+          <h1
+            className="type-display text-lake-fg motion-rise text-balance"
+            style={{ '--i': 1 } as React.CSSProperties}
+          >
+            {title}
+          </h1>
           {book?.originTitle && book.originTitle !== title ? (
-            <p className="font-reading text-lake-fg-muted text-lg italic">
+            <p
+              className="font-reading text-lake-fg-muted motion-rise italic"
+              style={{ '--i': 2 } as React.CSSProperties}
+            >
               {book.originTitle}
             </p>
           ) : null}
           {byline.length ? (
-            <p className="text-lake-fg-muted">{byline.join(' · ')}</p>
-          ) : null}
-          <p className="type-meta flex flex-wrap gap-x-3 gap-y-1">
-            <span>{tc('book.highlights', { count: clippingsCount })}</span>
-            {from && to ? (
-              <span>{t('book.readSpan', { from, to })}</span>
-            ) : null}
-            {extraMeta ? <span>{extraMeta}</span> : null}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {book ? (
-            <BookShareButton
-              book={book}
-              uid={owner.id}
-              clippingsCount={clippingsCount}
-              label={t('book.share')}
-            />
-          ) : null}
-          {book?.url ? (
-            <a
-              href={book.url}
-              target="_blank"
-              rel="noreferrer"
-              className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+            <p
+              className="text-lake-fg motion-rise"
+              style={{ '--i': 3 } as React.CSSProperties}
             >
-              {t('book.douban')}
-              <ExternalLink className="size-3.5" aria-hidden="true" />
-            </a>
+              {byline.join(' · ')}
+            </p>
+          ) : null}
+          {rating > 0 ? (
+            <p
+              className="motion-rise mt-1 flex items-center gap-2 text-sm"
+              style={{ '--i': 4 } as React.CSSProperties}
+            >
+              <Stars
+                rating={rating}
+                label={t('book.rating', { rating: rating.toFixed(1) })}
+              />
+              <span
+                aria-hidden="true"
+                className="text-lake-fg font-semibold tabular-nums"
+              >
+                {rating.toFixed(1)}
+              </span>
+              <span aria-hidden="true" className="text-lake-fg-muted text-xs">
+                {t('book.douban')}
+              </span>
+            </p>
           ) : null}
         </div>
-        {book?.summary ? (
-          <BookSummary
-            summary={book.summary}
-            title={t('book.about')}
-            showMoreLabel={t('book.showMore')}
-            showLessLabel={t('book.showLess')}
+      </div>
+
+      {tags.length ? (
+        <ul
+          className="motion-rise mt-5 flex flex-wrap gap-1.5"
+          style={{ '--i': 5 } as React.CSSProperties}
+        >
+          {tags.map((tag) => (
+            <li
+              key={tag}
+              className="border-lake-line-strong text-lake-fg inline-flex h-6 items-center rounded-full border bg-black/10 px-2.5 text-xs"
+            >
+              {tag}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <div
+        className="motion-rise mt-5 flex flex-wrap items-center gap-2"
+        style={{ '--i': 6 } as React.CSSProperties}
+      >
+        {canAsk ? (
+          <AskInChatButton
+            doubanId={doubanId}
+            title={title}
+            label={t('book.askInChat')}
           />
+        ) : null}
+        {book ? (
+          <BookShareButton
+            book={book}
+            uid={owner.id}
+            clippingsCount={clippingsCount}
+            label={t('book.share')}
+            variant={canAsk ? 'secondary' : 'primary'}
+          />
+        ) : null}
+        {book?.url ? (
+          <a
+            href={book.url}
+            target="_blank"
+            rel="noreferrer"
+            className={buttonStyles({ variant: 'ghost', size: 'sm' })}
+          >
+            {t('book.douban')}
+            <ExternalLink className="size-3.5" aria-hidden="true" />
+          </a>
         ) : null}
       </div>
     </header>
