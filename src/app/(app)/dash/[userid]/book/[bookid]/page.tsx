@@ -3,9 +3,11 @@ import type { Metadata } from 'next'
 import BookHeader from '@/components/book/book-header'
 import BookMetrics from '@/components/book/book-metrics'
 import Page from '@/components/layout/page'
+import JsonLd from '@/components/seo/json-ld'
 import { BookCommentsDocument, BookShelfDocument } from '@/gql/graphql'
 import { getTranslation } from '@/i18n'
 import { pageMetadata } from '@/lib/metadata'
+import { bookPageJsonLd } from '@/lib/structured-data'
 import { cachedBookSummary } from '@/server/ai/book-summary'
 import { bookInsights } from '@/server/books/insights'
 import { clippingExtras } from '@/server/clippings/extras'
@@ -13,7 +15,8 @@ import { resolvePathUser } from '@/server/data/path-user'
 import { serverQuery } from '@/server/data/query'
 import { getViewer } from '@/server/data/viewer'
 import { wenquBook } from '@/server/data/wenqu'
-import { bookHref, getUserSlug } from '@/utils/profile.utils'
+import { ogShelfBook } from '@/server/og/data'
+import { bookHref, dashHref, getUserSlug } from '@/utils/profile.utils'
 
 import BookAbout from './book-about'
 import BookAiSummary from './book-ai-summary'
@@ -38,15 +41,29 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     wenquBook(bookid),
     getTranslation(undefined, 'library'),
   ])
-  const title = book?.title ?? ''
+  // What a crawler may see: the public highlights, and Kindle's title when
+  // Wenqu has none.
+  const shelf = await ogShelfBook(user.id, bookid).catch(() => null)
+  const title = book?.title || shelf?.kindleTitle || ''
   return pageMetadata({
     title: title
       ? t('book.meta.title', { title, name: user.name })
       : t('home.meta.title', { name: user.name }),
-    description: book?.summary?.slice(0, 180) || undefined,
+    description:
+      book?.summary ||
+      (title && shelf?.highlights
+        ? t('book.meta.shelf', { title, name: user.name })
+        : undefined),
     path: bookHref(user, bookid),
-    image: book?.image,
+    // The card (cover, title, a passage) is this segment's opengraph-image.
+    image: 'file',
     type: 'book',
+    book: {
+      isbn: book?.isbn,
+      authors: book?.author ? [book.author] : undefined,
+      releaseDate: book?.pubdate,
+      tags: book?.tags?.slice(0, 6),
+    },
   })
 }
 
@@ -88,6 +105,24 @@ async function BookPage(props: PageProps) {
 
   return (
     <Page width="wide" className="gap-6">
+      <JsonLd
+        data={bookPageJsonLd({
+          url: bookHref(pathUser, bookid),
+          book: {
+            title: bookTitle,
+            author: book?.author,
+            isbn: book?.isbn,
+            cover: book?.image,
+            publisher: book?.press,
+            pubdate: book?.pubdate,
+            pages: book?.totalPages,
+            doubanUrl: book?.url,
+            description: book?.summary,
+          },
+          reader: { name: pathUser.name, url: dashHref(pathUser, 'profile') },
+          highlights: shelf.clippingsCount,
+        })}
+      />
       <BookHeader
         book={book}
         fallbackTitle={fallbackTitle}

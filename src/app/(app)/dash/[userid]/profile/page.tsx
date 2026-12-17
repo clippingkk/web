@@ -9,6 +9,7 @@ import type React from 'react'
 import Page from '@/components/layout/page'
 import Section from '@/components/layout/section'
 import PersonalActivity from '@/components/profile/activity'
+import JsonLd from '@/components/seo/json-ld'
 import { checkIsPremium } from '@/compute/user'
 import { API_HOST } from '@/constants/config'
 import {
@@ -18,6 +19,7 @@ import {
 } from '@/gql/graphql'
 import { getTranslation } from '@/i18n'
 import { pageMetadata } from '@/lib/metadata'
+import { profilePageJsonLd } from '@/lib/structured-data'
 import { resolvePathUser } from '@/server/data/path-user'
 import { serverQuery } from '@/server/data/query'
 import { getViewer } from '@/server/data/viewer'
@@ -53,8 +55,14 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       user.bio ||
       t('meta.description', { name: user.name, count: user.clippingsCount }),
     path: dashHref(user, 'profile'),
-    image: user.avatar ? resolveMediaUrl(user.avatar) : null,
+    // The reader's card is this segment's opengraph-image.
+    image: 'file',
     type: 'profile',
+    profile: { username: getUserSlug(user) },
+    feed: {
+      path: `/api/rss/user/${user.id}/clippings`,
+      title: t('meta.title', { name: user.name }),
+    },
   })
 }
 
@@ -139,6 +147,17 @@ async function ProfilePage(props: PageProps) {
 
   return (
     <Page width="default">
+      <JsonLd
+        data={profilePageJsonLd({
+          url: dashHref(user, 'profile'),
+          name: user.name,
+          slug: getUserSlug(user),
+          image: user.avatar ? resolveMediaUrl(user.avatar) : null,
+          bio: user.bio,
+          createdAt: user.createdAt,
+          highlights: user.clippingsCount,
+        })}
+      />
       <header className="border-lake-line @page-sm:flex-row @page-sm:items-center flex flex-col gap-6 border-b pb-8">
         {isOwner ? (
           <OwnerAvatar

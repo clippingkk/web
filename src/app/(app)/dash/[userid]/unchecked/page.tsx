@@ -26,7 +26,7 @@ type Clipping = BookShelfQuery['book']['clippings'][number]
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslation(undefined, 'library')
-  return pageMetadata({ title: t('unchecked.meta.title') })
+  return pageMetadata({ title: t('unchecked.meta.title'), noindex: true })
 }
 
 async function loadUnchecked(uid: number): Promise<Clipping[]> {

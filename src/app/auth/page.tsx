@@ -15,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t('meta.title'),
     description: t('meta.description'),
     path: '/auth',
+    noindex: true,
   })
 }
 

@@ -26,7 +26,7 @@ import { dashHref } from '@/utils/profile.utils'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslation(undefined, 'payment')
-  return pageMetadata({ title: t('canceled.meta.title') })
+  return pageMetadata({ title: t('canceled.meta.title'), noindex: true })
 }
 
 const rise = (index: number) => ({ '--i': index }) as React.CSSProperties

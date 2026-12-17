@@ -42,7 +42,8 @@
   "book": {
     "meta": {
       "title": "{{title}} · {{name}} 的书摘",
-      "description": "《{{title}}》的 {{count}} 条书摘。"
+      "description": "《{{title}}》的 {{count}} 条书摘。",
+      "shelf": "{{name}} 在 ClippingKK 上摘录的《{{title}}》。"
     },
     "fromLibrary": "来自 {{name}} 的书房",
     "readSpan": "{{from}} – {{to}} 阅读",

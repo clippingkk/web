@@ -9,8 +9,9 @@ import MarketingShell from '@/components/shell/marketing-shell'
 import { getTranslation } from '@/i18n'
 
 export const metadata: Metadata = {
-  title: 'Page not found · ClippingKK',
+  title: 'Page not found',
   description: 'The page you are looking for does not exist.',
+  robots: { index: false, follow: true },
 }
 
 async function NotFound() {

@@ -16,6 +16,7 @@ import {
   type PublicData,
 } from '@/components/marketing/landing-data'
 import ReaderStrip from '@/components/marketing/reader-strip'
+import JsonLd from '@/components/seo/json-ld'
 import MarketingShell from '@/components/shell/marketing-shell'
 import {
   FetchClippingsByUidDocument,
@@ -25,6 +26,8 @@ import {
 import { getTranslation } from '@/i18n'
 import { authHref } from '@/lib/auth-href'
 import { pageMetadata } from '@/lib/metadata'
+import { websiteJsonLd } from '@/lib/structured-data'
+import { toHtmlLang } from '@/lib/theme'
 import { serverQuery } from '@/server/data/query'
 import { getViewer, type Viewer } from '@/server/data/viewer'
 import { prefetchWenquBooks } from '@/server/data/wenqu'
@@ -129,8 +132,13 @@ async function LandingPage() {
   // in their library, not back on the landing page.
   const startHref = viewer ? dashHref(viewer.slug, 'home') : authHref()
 
+  const { t, i18n } = await getTranslation(undefined, 'marketing')
+
   return (
     <MarketingShell>
+      <JsonLd
+        data={websiteJsonLd(t('meta.description'), toHtmlLang(i18n.language))}
+      />
       <Page width="wide" className="gap-20 md:gap-28 md:py-20">
         <Hero
           startHref={startHref}

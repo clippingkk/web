@@ -74,5 +74,17 @@
     "description": "The link may be broken, or the reader or highlight is no longer here.",
     "home": "Go home",
     "support": "Contact support"
+  },
+  "og": {
+    "tagline": "Keep the passages that stayed with you.",
+    "lead": "Your Kindle and WeRead highlights, kept as a quiet library to revisit, ask and share.",
+    "highlightedBy": "Highlighted by {{name}}",
+    "fromShelf": "From {{name}}’s shelf",
+    "highlights_one": "highlight",
+    "highlights_other": "highlights",
+    "books_one": "book",
+    "books_other": "books",
+    "readingSince": "Reading since {{year}}",
+    "untitledBook": "Untitled book"
   }
 }

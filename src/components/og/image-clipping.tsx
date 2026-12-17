@@ -1,98 +1,98 @@
-type ClippingOpenGraphImageProps = {
+import {
+  fitText,
+  OG,
+  OgAvatar,
+  OgBrand,
+  OgCover,
+  OgFrame,
+  type OgLanguage,
+  ogStrings,
+} from './og-kit'
+
+export type OgClippingProps = {
   content: string
-  b: { title: string; author?: string | null }
-  logoSrc: string
+  book: { title: string; author?: string | null; cover: string | null }
+  reader: { name: string; avatar: string | null }
+  language: OgLanguage
 }
 
-const logoSize = 80
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const _maxLines = 7
-
-function OGImageClipping(props: ClippingOpenGraphImageProps) {
-  const { content, b, logoSrc } = props
-  let renderContent = content
-
-  let contentFontSize = '3rem'
-
-  // TODO: 23 chars every line
-  if (renderContent.length > 23 * 7) {
-    contentFontSize = '2.5rem'
-  }
-  if (renderContent.length > 23 * 8) {
-    contentFontSize = '2.2rem'
-  }
-  if (renderContent.length > 23 * 9) {
-    contentFontSize = '2rem'
-  }
-  if (renderContent.length > 23 * 10) {
-    contentFontSize = '1.8rem'
-  }
-
-  if (content.length > 23 * 17) {
-    renderContent = `${content.slice(0, 23 * 15)}...`
-  }
-
+/** A shared highlight: the passage first, then its book and who kept it. */
+function OGImageClipping({ content, book, reader, language }: OgClippingProps) {
+  const { t } = ogStrings(language)
+  const quote = fitText(
+    content,
+    { width: 1000, height: 290, lineHeight: 1.55 },
+    [54, 48, 42, 38, 34, 30]
+  )
   return (
-    <div
-      style={{
-        background: 'linear-gradient(65deg, #0072CF, rgba(5, 79, 144, .4))',
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        padding: '2rem',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          width: '100%',
-          flexDirection: 'column',
-          alignItems: 'flex-start',
-          justifyContent: 'flex-start',
-          marginBottom: '1rem',
-          marginTop: '1rem',
-        }}
-      >
-        <img
-          src={logoSrc}
-          width={logoSize}
-          height={logoSize}
-          alt="ClippingKK"
-        />
+    <OgFrame>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <OgAvatar src={reader.avatar} name={reader.name} size={48} />
+        <div style={{ fontSize: 26, color: OG.inkMuted }}>
+          {t('highlightedBy', { name: reader.name })}
+        </div>
       </div>
       <div
         style={{
           display: 'flex',
-          width: '100%',
+          flex: 1,
           flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'flex-end',
+          justifyContent: 'center',
         }}
       >
-        <h2 style={{ fontSize: contentFontSize, lineHeight: '1.5' }}>
-          {renderContent}
-        </h2>
-
         <div
           style={{
             display: 'flex',
-            flexDirection: 'row',
-            width: '100%',
-            alignItems: 'flex-end',
-            justifyContent: 'space-between',
+            height: 52,
+            fontSize: 120,
+            lineHeight: 1,
+            color: OG.accent,
           }}
         >
-          <h4 style={{ fontSize: '2rem' }}>{b?.title}</h4>
-          <h5 style={{ fontSize: '1.5rem', textAlign: 'right' }}>
-            {b?.author}
-          </h5>
+          “
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            fontSize: quote.size,
+            lineHeight: 1.55,
+            color: OG.ink,
+          }}
+        >
+          {quote.text}
         </div>
       </div>
-    </div>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderTop: `1px solid ${OG.line}`,
+          paddingTop: 22,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+          <OgCover src={book.cover} title={book.title} width={52} height={74} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ display: 'flex', fontSize: 30, color: OG.ink }}>
+              {book.title.length > 34
+                ? `${book.title.slice(0, 33)}…`
+                : book.title}
+            </div>
+            {book.author ? (
+              <div
+                style={{ display: 'flex', fontSize: 22, color: OG.inkSubtle }}
+              >
+                {book.author.length > 48
+                  ? `${book.author.slice(0, 47)}…`
+                  : book.author}
+              </div>
+            ) : null}
+          </div>
+        </div>
+        <OgBrand size={40} />
+      </div>
+    </OgFrame>
   )
 }
 

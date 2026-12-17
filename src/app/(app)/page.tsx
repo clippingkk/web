@@ -8,10 +8,13 @@ import {
   type ShowcaseItem,
 } from '@/components/ai-chat/showcase-data'
 import Page from '@/components/layout/page'
+import JsonLd from '@/components/seo/json-ld'
 import MarketingShell from '@/components/shell/marketing-shell'
 import { PublicDataDocument } from '@/gql/graphql'
 import { getTranslation } from '@/i18n'
 import { pageMetadata } from '@/lib/metadata'
+import { websiteJsonLd } from '@/lib/structured-data'
+import { toHtmlLang } from '@/lib/theme'
 import { serverQuery } from '@/server/data/query'
 import { getViewer } from '@/server/data/viewer'
 import { prefetchWenquBooks } from '@/server/data/wenqu'
@@ -57,9 +60,15 @@ async function loadShowcase(): Promise<ShowcaseItem[][]> {
 async function HomePage() {
   if (await getViewer()) return null
 
-  const stacks = await loadShowcase()
+  const [stacks, { t, i18n }] = await Promise.all([
+    loadShowcase(),
+    getTranslation(undefined, 'chat'),
+  ])
   return (
     <MarketingShell>
+      <JsonLd
+        data={websiteJsonLd(t('meta.description'), toHtmlLang(i18n.language))}
+      />
       <Page width="wide" className="md:py-16">
         <GuestHome stacks={stacks} />
       </Page>

@@ -1,71 +1,39 @@
-import { ImageResponse } from 'next/og'
-
-import Logo from '@/assets/bootsplash_logo@3x.png'
 import OGImageClipping from '@/components/og/image-clipping'
-import { APP_URL_ORIGIN } from '@/constants/config'
-import { FetchClippingDocument } from '@/gql/graphql'
-import { serverQuery } from '@/server/data/query'
+import { contentLanguage, OG_IMAGE_SIZE } from '@/lib/seo'
 import { wenquBook } from '@/server/data/wenqu'
+import { remoteImage } from '@/server/og/assets'
+import { ogClipping } from '@/server/og/data'
+import { renderOgImage, renderSiteCard } from '@/server/og/render'
+import { resolveMediaUrl } from '@/utils/image'
 import { parseRouteId } from '@/utils/route-id'
 
 export const alt = 'A highlight shared on ClippingKK'
-export const size = {
-  width: 1200,
-  height: 630,
-}
+export const size = OG_IMAGE_SIZE
 export const contentType = 'image/png'
 
 type ImageProps = {
   params: Promise<{ userid: string; clippingid: string }>
 }
 
-function absolute(src: string | URL) {
-  const url = new URL(src, APP_URL_ORIGIN)
-  return url.href
-}
-
-async function loadClipping(clippingid: string) {
-  const id = parseRouteId(clippingid)
-  // Private or missing clippings get the brand card instead of an error.
-  const data = id
-    ? await serverQuery(
-        FetchClippingDocument,
-        { id },
-        { notFound: 'null', unauthorized: 'null' }
-      ).catch(() => null)
-    : null
-  const clipping = data?.clipping
-  const book = clipping ? await wenquBook(clipping.bookID) : null
-  return { clipping, book }
-}
-
-async function loadFont() {
-  const fontUrl = absolute(new URL('LXGWWenKai-Regular.ttf', import.meta.url))
-  return fetch(fontUrl).then((res) => res.arrayBuffer())
-}
-
+/** The highlight as a card; a private or missing one gets the site's card. */
 export default async function Image(props: ImageProps) {
   const { clippingid } = await props.params
-  // the font needs nothing from the clipping, so it downloads alongside
-  const [{ clipping, book }, font] = await Promise.all([
-    loadClipping(clippingid),
-    loadFont(),
-  ])
+  const id = parseRouteId(clippingid)
+  const clipping = id ? await ogClipping(id).catch(() => null) : null
+  if (!clipping) return renderSiteCard()
 
-  return new ImageResponse(
+  const book = await wenquBook(clipping.bookId)
+  const [cover, avatar] = await Promise.all([
+    remoteImage(book?.image),
+    remoteImage(resolveMediaUrl(clipping.reader.avatar)),
+  ])
+  const title = book?.title || clipping.title
+  return renderOgImage(
     <OGImageClipping
-      content={
-        clipping?.content ?? 'ClippingKK — the passages that stayed with you.'
-      }
-      b={{
-        title: book?.title ?? clipping?.title ?? 'ClippingKK',
-        author: book?.author ?? '',
-      }}
-      logoSrc={absolute(Logo.src)}
-    />,
-    {
-      ...size,
-      fonts: [{ name: 'LXGWWenKai', data: font, style: 'normal', weight: 400 }],
-    }
+      content={clipping.content}
+      book={{ title, author: book?.author, cover }}
+      reader={{ name: clipping.reader.name, avatar }}
+      language={contentLanguage(clipping.content, title)}
+    />
   )
 }

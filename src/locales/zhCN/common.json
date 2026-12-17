@@ -71,5 +71,15 @@
     "description": "链接可能有误，或者这位读者、这条书摘已经不在了。",
     "home": "回到首页",
     "support": "联系支持"
+  },
+  "og": {
+    "tagline": "留住那些打动过你的句子。",
+    "lead": "你的 Kindle 与微信读书划线，整理成一座安静的书房：随时重温、提问与分享。",
+    "highlightedBy": "{{name}} 的划线",
+    "fromShelf": "来自 {{name}} 的书架",
+    "highlights_other": "条书摘",
+    "books_other": "本书",
+    "readingSince": "{{year}} 年开始在这里读书",
+    "untitledBook": "未命名的书"
   }
 }

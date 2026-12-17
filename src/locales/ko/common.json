@@ -71,5 +71,15 @@
     "description": "링크가 잘못됐거나 독자나 하이라이트가 더 이상 없어요.",
     "home": "홈으로",
     "support": "지원팀에 문의"
+  },
+  "og": {
+    "tagline": "마음에 남은 문장을 간직하세요.",
+    "lead": "Kindle과 WeRead 하이라이트를 조용한 서재로. 다시 읽고, 묻고, 나눠 보세요.",
+    "highlightedBy": "{{name}}님의 하이라이트",
+    "fromShelf": "{{name}}님의 서재에서",
+    "highlights_other": "하이라이트",
+    "books_other": "권",
+    "readingSince": "{{year}}년부터 읽는 중",
+    "untitledBook": "제목 없는 책"
   }
 }
