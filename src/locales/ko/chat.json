@@ -265,6 +265,7 @@
     "allBooks": "모든 책",
     "booksEmpty": "가져온 책이 여기에 표시됩니다.",
     "booksFailed": "책을 불러오지 못했습니다.",
+    "bookLoading": "책 불러오는 중…",
     "bookUntitled": "제목 없는 책",
     "creditsOf_other": "/ {{count}} 크레딧",
     "creditsUsed": "이번 기간 사용량",

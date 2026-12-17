@@ -67,7 +67,9 @@ export function useMultipleBook(
     })),
   })
 
-  const isLoading = useMemo(() => bbs.every((bs) => bs.isLoading), [bbs.every])
+  // Loading while any chunk is still on its first fetch. A disabled query
+  // (no ids, or `skip`) is never loading, and a failed one has stopped.
+  const isLoading = bbs.some((bs) => bs.isLoading)
   // reorder
   const bsList = bbs
     .filter((x) => x.data?.books)

@@ -265,6 +265,7 @@
     "allBooks": "全部书籍",
     "booksEmpty": "导入的书会出现在这里。",
     "booksFailed": "书籍加载失败。",
+    "bookLoading": "正在加载书籍…",
     "bookUntitled": "未命名的书",
     "creditsOf_other": "/ {{count}} 点",
     "creditsUsed": "本期已用",
