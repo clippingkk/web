@@ -6,9 +6,8 @@ import Spinner from '@annatarhe/lake-ui/spinner'
 import { useQuery } from '@apollo/client/react'
 import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
-import { Streamdown } from 'streamdown'
 
-import { MarkdownComponents } from '@/components/RichTextEditor/markdown-components'
+import Markdown from '@/components/markdown/markdown'
 import { FetchUserPersonalityDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
 
@@ -53,9 +52,10 @@ function PersonalityView({ uid }: PersonalityViewProps) {
               {error.message || t('personality.failed')}
             </p>
           ) : text ? (
-            <div className="text-lake-fg text-[0.9375rem] leading-relaxed">
-              <Streamdown components={MarkdownComponents}>{text}</Streamdown>
-            </div>
+            <Markdown
+              className="text-lake-fg text-[0.9375rem] leading-relaxed"
+              text={text}
+            />
           ) : null}
         </div>
       </Modal>

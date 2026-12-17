@@ -13,6 +13,7 @@ import {
 import type React from 'react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
+import { preloadMarkdown } from '@/components/markdown/markdown'
 import { useTranslation } from '@/i18n/client'
 import {
   type ChatModelChoice,
@@ -155,6 +156,7 @@ function ChatComposer({
         value={value}
         onChange={(event) => onValueChange(event.target.value)}
         onKeyDown={onKeyDown}
+        onFocus={preloadMarkdown}
         placeholder={placeholder}
         aria-invalid={tooLong || undefined}
         aria-describedby={tooLong ? `${id}-error` : undefined}
