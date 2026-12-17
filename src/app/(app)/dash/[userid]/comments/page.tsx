@@ -1,6 +1,7 @@
+import { HydrationBoundary } from '@tanstack/react-query'
 import type { Metadata } from 'next'
 
-import CommentList from '@/components/comment/comment-list'
+import CommentBookGroups from '@/components/comment/comment-book-groups'
 import Page from '@/components/layout/page'
 import PageHeader from '@/components/layout/page-header'
 import { GetCommentListDocument } from '@/gql/graphql'
@@ -9,9 +10,11 @@ import { pageMetadata } from '@/lib/metadata'
 import { resolvePathUser } from '@/server/data/path-user'
 import { serverQuery } from '@/server/data/query'
 import { getViewer } from '@/server/data/viewer'
+import { prefetchWenquBooks } from '@/server/data/wenqu'
 import { dashHref } from '@/utils/profile.utils'
 
-const PAGE_SIZE = 20
+/** Large enough that most readers see every book's comments at once. */
+const PAGE_SIZE = 50
 
 type Props = {
   params: Promise<{ userid: string }>
@@ -41,6 +44,11 @@ export default async function CommentsPage({ params }: Props) {
     pagination: { limit: PAGE_SIZE },
   })
   const isOwner = viewer?.id === user.id
+  const prefetched = await prefetchWenquBooks(
+    data.getCommentList.items.flatMap((c) =>
+      c.belongsTo ? [c.belongsTo.bookID] : []
+    )
+  )
 
   return (
     <Page width="reading">
@@ -61,15 +69,17 @@ export default async function CommentsPage({ params }: Props) {
           </span>
         }
       />
-      <CommentList
-        uid={user.id}
-        initialItems={data.getCommentList.items}
-        initialCount={data.getCommentList.count}
-        pageSize={PAGE_SIZE}
-        viewerId={viewer?.id}
-        emptyTitle={t('commentsPage.emptyTitle')}
-        emptyDescription={t('commentsPage.emptyDescription')}
-      />
+      <HydrationBoundary state={prefetched.state}>
+        <CommentBookGroups
+          user={{ id: user.id, domain: user.domain }}
+          initialItems={data.getCommentList.items}
+          initialCount={data.getCommentList.count}
+          pageSize={PAGE_SIZE}
+          viewerId={viewer?.id}
+          emptyTitle={t('commentsPage.emptyTitle')}
+          emptyDescription={t('commentsPage.emptyDescription')}
+        />
+      </HydrationBoundary>
     </Page>
   )
 }

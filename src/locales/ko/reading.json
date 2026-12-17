@@ -98,9 +98,10 @@
     "metaTitle": "{{name}}의 댓글",
     "ownerTitle": "내 댓글",
     "visitorTitle": "{{name}}의 댓글",
-    "description": "하이라이트에 남긴 생각을 최신순으로 보여 줍니다.",
+    "description": "하이라이트에 남긴 생각을 책별로 모아 보여 줍니다.",
     "emptyTitle": "아직 댓글이 없어요",
     "emptyDescription": "하이라이트에 남긴 댓글이 여기에 표시돼요.",
+    "untitledBook": "제목 없는 책",
     "back": "프로필로 돌아가기"
   },
   "commentPage": {

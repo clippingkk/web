@@ -101,9 +101,10 @@
     "metaTitle": "{{name}}'s comments",
     "ownerTitle": "Your comments",
     "visitorTitle": "{{name}}'s comments",
-    "description": "Thoughts left on highlights, newest first.",
+    "description": "Thoughts left on highlights, gathered by book.",
     "emptyTitle": "No comments yet",
     "emptyDescription": "Comments on highlights will show up here.",
+    "untitledBook": "Untitled book",
     "back": "Back to profile"
   },
   "commentPage": {

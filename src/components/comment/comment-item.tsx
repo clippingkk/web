@@ -12,6 +12,7 @@ import CKBaseEditor from '@/components/RichTextEditor'
 import UserChip from '@/components/user/user-chip'
 import { DeleteBookCommentDocument, DeleteCommentDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
+import { cn } from '@/lib/utils'
 import { formatDate } from '@/utils/format-date'
 import { bookHref, clippingHref, dashHref } from '@/utils/profile.utils'
 
@@ -27,7 +28,12 @@ export type CommentItemData = {
     avatar?: string | null
     domain?: string | null
   }
-  belongsTo?: { id: number; title: string; content: string } | null
+  belongsTo?: {
+    id: number
+    title: string
+    content: string
+    bookID?: string
+  } | null
   /** Book comments only: the author's highlights in the book you may see. */
   creatorClippingsCount?: number
 }
@@ -35,8 +41,11 @@ export type CommentItemData = {
 type CommentItemProps = {
   comment: CommentItemData
   viewerId?: number | null
-  /** `with-context` quotes the highlight the comment belongs to. */
-  variant?: 'thread' | 'with-context'
+  /**
+   * `with-context` quotes the highlight the comment belongs to; `in-book`
+   * does too, under a heading that already names the book and its reader.
+   */
+  variant?: 'thread' | 'with-context' | 'in-book'
   /** Set for a comment on a whole book (its Douban id). */
   doubanId?: string
   /** Administrators may remove anyone's book comment. */
@@ -64,6 +73,12 @@ function CommentItem(props: CommentItemProps) {
   const excerpt = comment.belongsTo
     ? (splitClippingLines(comment.belongsTo.content, 1)[0] ?? '')
     : ''
+  const quotesHighlight = variant !== 'thread' && !!comment.belongsTo
+  const date = (
+    <time dateTime={comment.createdAt}>
+      {formatDate(comment.createdAt, i18n.language)}
+    </time>
+  )
 
   const onDelete = async () => {
     try {
@@ -78,19 +93,29 @@ function CommentItem(props: CommentItemProps) {
   }
 
   return (
-    <article className="border-lake-line flex flex-col gap-3 border-b py-6 last:border-b-0">
-      <header className="flex items-start justify-between gap-3">
+    <article
+      className={cn(
+        'border-lake-line flex flex-col gap-3 border-b last:border-b-0',
+        variant === 'in-book' ? 'py-5' : 'py-6'
+      )}
+    >
+      <header
+        className={cn(
+          'flex justify-between gap-3',
+          variant === 'in-book' ? 'items-center' : 'items-start'
+        )}
+      >
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-          <UserChip
-            href={dashHref(comment.creator, 'profile')}
-            name={comment.creator.name}
-            avatar={comment.creator.avatar}
-            detail={
-              <time dateTime={comment.createdAt}>
-                {formatDate(comment.createdAt, i18n.language)}
-              </time>
-            }
-          />
+          {variant === 'in-book' ? (
+            <p className="type-meta">{date}</p>
+          ) : (
+            <UserChip
+              href={dashHref(comment.creator, 'profile')}
+              name={comment.creator.name}
+              avatar={comment.creator.avatar}
+              detail={date}
+            />
+          )}
           {doubanId && highlights > 0 ? (
             <Link
               href={bookHref(comment.creator, doubanId)}
@@ -116,13 +141,20 @@ function CommentItem(props: CommentItemProps) {
         ) : null}
       </header>
 
-      {variant === 'with-context' && comment.belongsTo ? (
+      {quotesHighlight && comment.belongsTo ? (
         <Link
           href={clippingHref(comment.creator, comment.belongsTo.id)}
           className="group rounded-lake-control border-lake-line hover:bg-lake-surface-muted/60 focus-visible:ring-lake-ring block border-l-2 py-1 pl-4 transition-colors duration-150 outline-none focus-visible:ring-2"
         >
-          <p className="type-eyebrow truncate">{comment.belongsTo.title}</p>
-          <p className="type-quote text-lake-fg-muted mt-1 line-clamp-3">
+          {variant === 'with-context' ? (
+            <p className="type-eyebrow truncate">{comment.belongsTo.title}</p>
+          ) : null}
+          <p
+            className={cn(
+              'type-quote text-lake-fg-muted line-clamp-3',
+              variant === 'with-context' && 'mt-1'
+            )}
+          >
             {excerpt}
           </p>
         </Link>
