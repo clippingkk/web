@@ -1,10 +1,6 @@
 'use client'
 class MyProfile {
   private uidValue = -1
-  get token() {
-    return ''
-  }
-  set token(_value: string) {}
   get uid() {
     return this.uidValue
   }
