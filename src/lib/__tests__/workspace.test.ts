@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import {
   afterClose,
+  chatHref,
+  chatIdFromPath,
   DEFAULT_LAYOUT,
+  isChatPath,
   MAX_TABS,
   MENU_WIDTH,
   type PanelTab,
@@ -59,9 +62,39 @@ describe('panelMax', () => {
   })
 })
 
+describe('chat URLs', () => {
+  const id = '0f8fad5b-d9cb-469f-a165-70867728950e'
+
+  it('gives each conversation its own path, and a new one `/`', () => {
+    expect(chatHref(id)).toBe(`/chat/${id}`)
+    expect(chatHref(null)).toBe('/')
+  })
+
+  it('reads the id back from the path', () => {
+    expect(chatIdFromPath(`/chat/${id}`)).toBe(id)
+    expect(chatIdFromPath(`/chat/${id}/`)).toBe(id)
+    expect(chatIdFromPath(`/chat/${id.toUpperCase()}`)).toBe(id)
+  })
+
+  it('names no conversation for anything else', () => {
+    expect(chatIdFromPath('/')).toBeNull()
+    expect(chatIdFromPath('/chat/not-a-uuid')).toBeNull()
+    expect(chatIdFromPath(`/chat/${id}/more`)).toBeNull()
+    expect(chatIdFromPath(`/dash/leo/chat/${id}`)).toBeNull()
+  })
+
+  it('knows which paths are the chat alone', () => {
+    expect(isChatPath('/')).toBe(true)
+    expect(isChatPath(`/chat/${id}`)).toBe(true)
+    expect(isChatPath('/chats')).toBe(false)
+    expect(isChatPath('/dash/leo/home')).toBe(false)
+  })
+})
+
 describe('panelTarget', () => {
   it('is null for the chat alone', () => {
     expect(panelTarget('/')).toBeNull()
+    expect(panelTarget('/chat/0f8fad5b-d9cb-469f-a165-70867728950e')).toBeNull()
   })
 
   it('names the kind of page', () => {
