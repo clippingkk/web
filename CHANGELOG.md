@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.19.15](https://github.com/clippingkk/web/compare/v5.19.14...v5.19.15) (2026-12-17)
+
+
+### Features
+
+* **seo:** rich metadata, social cards, sitemap, robots and JSON-LD ([#295](https://github.com/clippingkk/web/issues/295)) ([18e2bea](https://github.com/clippingkk/web/commit/18e2bea2ca6d63bc04987237ab7d3597b3738761))
+
+
+### Bug Fixes
+
+* **workspace:** show a loading row for menu books while Wenqu answers ([f4b981e](https://github.com/clippingkk/web/commit/f4b981ea42fab8ab46e3352771553c7bc91c85b8))
+* **workspace:** show a loading row for menu books while Wenqu answers ([f0360a0](https://github.com/clippingkk/web/commit/f0360a02ca54d2ec6a7c249a26f40685337e5995))
+
 ## [5.19.14](https://github.com/clippingkk/web/compare/v5.19.13...v5.19.14) (2026-12-17)
 
 
