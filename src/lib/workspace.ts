@@ -5,6 +5,8 @@
  * cookie, and how a page in the panel becomes a tab.
  */
 
+import type { Route } from 'next'
+
 export const WORKSPACE_COOKIE = 'ck-workspace'
 
 /** The menu: dragged between min and max, or folded to an icon rail. */
@@ -104,14 +106,43 @@ export type PanelTarget = {
   kind: PanelKind
 }
 
+const CHAT_ID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** A conversation's id: a lowercase UUID the browser made for it. */
+export function isChatId(value: string | null | undefined): value is string {
+  return !!value && CHAT_ID.test(value)
+}
+
+/** A conversation's own URL, or `/` for a new one. */
+export function chatHref(id: string | null): Route {
+  return (id ? `/chat/${id}` : '/') as Route
+}
+
 /**
- * What a URL shows in the panel, or null for `/` (the chat alone). Every
+ * The conversation a chat URL names: `/chat/<id>`. `/` and anything that
+ * isn't a chat URL name none.
+ */
+export function chatIdFromPath(pathname: string): string | null {
+  const match = /^\/chat\/([^/]+)\/?$/.exec(pathname)
+  return match && isChatId(match[1]) ? match[1].toLowerCase() : null
+}
+
+/** `/` and `/chat/<id>` show the chat alone; every other page opens beside it. */
+export function isChatPath(pathname: string) {
+  const path = pathname.replace(/\/+$/, '')
+  return path === '' || path === '/chat' || path.startsWith('/chat/')
+}
+
+/**
+ * What a URL shows in the panel, or null for `/` and `/chat/<id>` (the chat
+ * alone). Every
  * settings page shares one tab, so stepping through them doesn't fill the
  * strip; any other page is a tab of its own.
  */
 export function panelTarget(pathname: string): PanelTarget | null {
+  if (isChatPath(pathname)) return null
   const path = pathname.replace(/\/+$/, '')
-  if (path === '') return null
   const parts = path.split('/').filter(Boolean)
   if (parts[0] !== 'dash' || parts.length < 2) {
     return { key: path, kind: 'page' }
