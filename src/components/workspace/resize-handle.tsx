@@ -48,6 +48,7 @@ function ResizeHandle({
       aria-valuenow={Math.round(value)}
       aria-valuemin={min}
       aria-valuemax={max}
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a separator with a value is a focusable widget (WAI-ARIA window splitter)
       tabIndex={0}
       onPointerDown={(event) => {
         if (event.button !== 0) return

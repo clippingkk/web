@@ -15,14 +15,15 @@ export type AuthPageProps = {
 
 export default async function AuthContent({ searchParams }: AuthPageProps) {
   const params = await searchParams
-  let authError = params.error
-  const session = await currentSession().catch((error) => {
-    if (error instanceof ApiError && [401, 403].includes(error.status)) {
-      authError ??= error.code
-      return null
+  const { session, error: sessionError } = await currentSession().then(
+    (session) => ({ session, error: undefined }),
+    (error) => {
+      if (error instanceof ApiError && [401, 403].includes(error.status))
+        return { session: null, error: error.code }
+      throw error
     }
-    throw error
-  })
+  )
+  const authError = params.error ?? sessionError
   // Already signed in: go where the link wanted to take them, which is how a
   // page that bounced a signed-out reader here gets them back after sign-in in
   // another tab. safeNext() refuses foreign origins and /auth itself.
