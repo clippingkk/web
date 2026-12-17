@@ -1,7 +1,3 @@
-import '@fontsource/literata/400.css'
-import '@fontsource/literata/400-italic.css'
-import '@fontsource/literata/600.css'
-import '@fontsource/literata/700.css'
 import 'lxgw-wenkai-webfont/lxgwwenkai-regular.css'
 import 'lxgw-wenkai-webfont/lxgwwenkai-bold.css'
 import '../styles/global.css'
@@ -14,8 +10,10 @@ import { Suspense } from 'react'
 import AppToaster from '@/components/app-toaster'
 import I18nRoot from '@/i18n/root'
 import { bootScript, SERVER_THEME, THEME_COLORS } from '@/lib/theme'
+import { cn } from '@/lib/utils'
 
 import { metadata as indexPageMetadata } from '../components/og/og-with-index'
+import { literata, literataItalic } from './fonts'
 import Loading from './loading'
 import ClientOnlyProviders from './providers'
 
@@ -41,7 +39,11 @@ function Layout(props: LayoutProps) {
   return (
     <html
       lang="en"
-      className={SERVER_THEME === 'dark' ? 'dark' : undefined}
+      className={cn(
+        literata.variable,
+        literataItalic.variable,
+        SERVER_THEME === 'dark' && 'dark'
+      )}
       data-theme={SERVER_THEME}
       suppressHydrationWarning
     >
