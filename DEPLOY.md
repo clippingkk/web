@@ -17,7 +17,7 @@ production configuration.
 - Redis 7.2 or a compatible managed service, with persistence enabled
 - A hostname and TLS-capable reverse proxy
 - A checkout matching the deployed release for migrations and preflight checks
-- Node.js 26 and pnpm 10.25 on the migration host
+- Node.js 26.15.0 or later (`.node-version`) and pnpm 12 on the migration host
 
 ## Configure the environment
 
