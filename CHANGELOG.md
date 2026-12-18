@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.19.16](https://github.com/clippingkk/web/compare/v5.19.15...v5.19.16) (2026-12-18)
+
+
+### Build System
+
+* **node:** pin Node.js 26.15.1 for the December 2026 security release ([bf15f77](https://github.com/clippingkk/web/commit/bf15f77ada49c336a22716352752a96c331057fc))
+* **node:** pin Node.js 26.15.1 for the December 2026 security release ([3ddada8](https://github.com/clippingkk/web/commit/3ddada869ed1c1d4acc56940fcdfd016868c35dd))
+
 ## [5.19.15](https://github.com/clippingkk/web/compare/v5.19.14...v5.19.15) (2026-12-17)
 
 

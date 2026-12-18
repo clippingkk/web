@@ -1,6 +1,6 @@
 {
   "name": "kindle-viewer-website",
-  "version": "5.19.15",
+  "version": "5.19.16",
   "description": "kindle-viewer-website",
   "main": "index.js",
   "scripts": {
