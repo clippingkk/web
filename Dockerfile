@@ -1,4 +1,6 @@
-FROM node:26-alpine AS base
+# Pinned to an exact Node.js release so every image carries known security fixes.
+# Keep in step with .node-version (CI reads that file).
+FROM node:26.15.1-alpine AS base
 
 # Install dependencies only when needed
 FROM base AS deps
