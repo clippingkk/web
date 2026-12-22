@@ -18,9 +18,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # A release takes about 6 minutes. Without a limit a hung step holds the job for 6 hours.
+    timeout-minutes: 30
     outputs:
-      release_created: ${{ steps.release.outputs.release_created }}
-      tag_name: ${{ steps.release.outputs.tag_name }}
+      release_tag: ${{ steps.target.outputs.tag }}
 
     # The production database image, so src/server/db/__tests__/pgroonga.test.ts
     # runs against real PGroonga instead of skipping. The image is public.
@@ -48,6 +49,22 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+      # The tag to build and deploy, empty when this push isn't a release. release-please
+      # reports a release only on the run that creates it, so a re-run looks the tag up;
+      # only the latest release counts, or re-running an old run would roll production back.
+      - name: Find the release to ship
+        id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag_name }}
+        run: |
+          if [ -z "$TAG" ] && [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+            sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$latest" --jq .sha)
+            if [ "$sha" = "$GITHUB_SHA" ]; then TAG=$latest; fi
+          fi
+          echo "Release to ship: ${TAG:-none}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7.0.1
       - uses: actions/cache@v6.1.0
         with:
@@ -82,20 +99,22 @@ jobs:
       - name: Docker meta
         id: meta
         uses: docker/metadata-action@v6.2.0
-        if: ${{ steps.release.outputs.release_created }}
+        if: ${{ steps.target.outputs.tag }}
         with:
           images: registry.cn-shanghai.aliyuncs.com/annatarhe/clippingkk-web
-          tags: ${{ steps.release.outputs.tag_name }}
+          tags: ${{ steps.target.outputs.tag }}
       - name: Login to Docker Hub
         uses: docker/login-action@v4.6.0
-        if: ${{ steps.release.outputs.release_created }}
+        if: ${{ steps.target.outputs.tag }}
         with:
           registry: registry.cn-shanghai.aliyuncs.com
           username: ${{ secrets.ALIYUN_USERNAME }}
           password: ${{ secrets.ALIYUN_PWD }}
+      # About 90 seconds. If it stalls, fail early: "Re-run failed jobs" ships the release.
       - name: Build and push
         uses: docker/build-push-action@v7.3.0
-        if: ${{ steps.release.outputs.release_created }}
+        if: ${{ steps.target.outputs.tag }}
+        timeout-minutes: 10
         env:
           GIT_COMMIT: ${{ github.sha }}
         with:
@@ -110,8 +129,8 @@ jobs:
   # Once a release's image is pushed, put it on qcloud-gz (see docker.yml).
   deploy:
     needs: build
-    if: ${{ needs.build.outputs.release_created == 'true' }}
+    if: ${{ needs.build.outputs.release_tag }}
     uses: ./.github/workflows/docker.yml
     with:
-      version: ${{ needs.build.outputs.tag_name }}
+      version: ${{ needs.build.outputs.release_tag }}
     secrets: inherit
