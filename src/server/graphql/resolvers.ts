@@ -4,7 +4,6 @@ import {
   and,
   asc,
   count,
-  countDistinct,
   desc,
   eq,
   getTableColumns,
@@ -615,7 +614,10 @@ export const resolvers: Record<string, Record<string, any>> = {
             lt(clippings.createdAt, until)
           )
         )
-        .groupBy(clippings.bookId)
+        .groupBy(
+          clippings.bookId,
+          sql`case when ${clippings.bookId} in ('', '0') then ${clippings.title} else '' end`
+        )
       return { user, books: rows.map((row) => ({ ...row, uid: user.id })) }
     },
     search: async (_: unknown, args: Args, context: GraphQLContext) => {
@@ -1486,18 +1488,18 @@ export const resolvers: Record<string, Record<string, any>> = {
       return row.value
     },
     booksCount: async (user: User) => {
+      // Matched books by Douban id, plus each unmatched Kindle title, so the
+      // library header agrees with Wrapped (which already counts unmatched titles).
       const [row] = await db()
-        .select({ value: countDistinct(clippings.bookId) })
+        .select({
+          value: sql<number>`(
+            count(distinct case when ${clippings.bookId} not in ('', '0') then ${clippings.bookId} end)
+            + count(distinct case when ${clippings.bookId} in ('', '0') then ${clippings.title} end)
+          )`,
+        })
         .from(clippings)
-        .where(
-          and(
-            eq(clippings.createdBy, user.id),
-            activeClipping,
-            sql`${clippings.bookId} <> ''`,
-            sql`${clippings.bookId} <> '0'`
-          )
-        )
-      return row.value
+        .where(and(eq(clippings.createdBy, user.id), activeClipping))
+      return Number(row.value)
     },
     recent3mReadings: async (user: User) => {
       const rows = await db()

@@ -2,7 +2,6 @@ import {
   and,
   asc,
   count,
-  countDistinct,
   desc,
   eq,
   gt,
@@ -167,9 +166,10 @@ export async function profile(userId: number) {
   const [stats] = await db()
     .select({
       clippingsCount: count(clippings.id),
-      booksCount: countDistinct(
-        sql`case when ${matchedBook} then ${clippings.bookId} end`
-      ),
+      booksCount: sql<number>`(
+        count(distinct case when ${matchedBook} then ${clippings.bookId} end)
+        + count(distinct case when not (${matchedBook}) then ${clippings.title} end)
+      )`,
       firstClippingAt: sql<Date | null>`min(${clippings.createdAt})`,
       lastClippingAt: sql<Date | null>`max(${clippings.createdAt})`,
     })
