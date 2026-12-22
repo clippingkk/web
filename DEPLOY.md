@@ -187,6 +187,10 @@ running version keeps serving. Back up `ck2` (`pg_dump -Fc`), run
 `pnpm db:migrate` from the release's checkout over an SSH tunnel to the
 server's PostgreSQL, then re-run the failed job.
 
+When the image build fails or stalls (it is stopped after 10 minutes), use "Re-run
+failed jobs" on the release's Node.js CI run: it finds the release tag of its
+commit again, then builds and deploys it. This works only for the latest release.
+
 CI connects with its own key, marked `restrict` in `authorized_keys`, through
 the `DEPLOY_SSH_KEY`, `DEPLOY_SSH_HOST` and `DEPLOY_SSH_KNOWN_HOSTS` secrets.
 The repository is public, and so are its Actions logs, so the script never
