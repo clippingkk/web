@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.19.16](https://github.com/clippingkk/web/compare/v5.19.15...v5.19.16) (2026-12-22)
+
+
+### Bug Fixes
+
+* **ai-chat:** start days at local midnight when clocks change ([5ac7932](https://github.com/clippingkk/web/commit/5ac7932b878ca40b2d6374f2297d54bd07e93878))
+* **ai-chat:** start days at local midnight when clocks change ([63c0509](https://github.com/clippingkk/web/commit/63c0509f051ba476e051f161548cef81f9394899))
+* **library:** count unmatched titles in book totals ([0ed17f9](https://github.com/clippingkk/web/commit/0ed17f9bddc40fde8da263b9a265a6e392479057))
+* **library:** count unmatched titles in book totals ([40bda5e](https://github.com/clippingkk/web/commit/40bda5ec54af86ca7deea468d49df0da54fed92c))
+
+
+### Build System
+
+* **node:** pin Node.js 26.15.1 for the December 2026 security release ([bf15f77](https://github.com/clippingkk/web/commit/bf15f77ada49c336a22716352752a96c331057fc))
+* **node:** pin Node.js 26.15.1 for the December 2026 security release ([3ddada8](https://github.com/clippingkk/web/commit/3ddada869ed1c1d4acc56940fcdfd016868c35dd))
+
 ## [5.19.15](https://github.com/clippingkk/web/compare/v5.19.14...v5.19.15) (2026-12-17)
 
 
