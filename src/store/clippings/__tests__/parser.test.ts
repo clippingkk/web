@@ -68,6 +68,26 @@ test('parser: ric', () => {
   // c.Content == "" || c.BookID == "" || c.PageAt == ""
 })
 
+test('parser: 韩文文件解析', () => {
+  const file = `
+어린 왕자 (생텍쥐페리)
+- 하이라이트 위치 812-813 | 추가됨 2024년 1월 1일 월요일 오전 10:30:45
+
+사막이 아름다운 것은 어딘가에 샘을 숨기고 있기 때문이야.
+==========
+`
+  const parser = new ClippingTextParser(file)
+  expect(parser.execute()).toEqual([
+    {
+      bookId: '0',
+      content: '사막이 아름다운 것은 어딘가에 샘을 숨기고 있기 때문이야.',
+      createdAt: '2024-01-01T10:30:45.000Z',
+      pageAt: '#812-813',
+      title: '어린 왕자',
+    },
+  ])
+})
+
 test('parser: xumeng', () => {
   const file = readFile('../__fixtures__/clippings_xm.txt')
   const parser = new ClippingTextParser(file)

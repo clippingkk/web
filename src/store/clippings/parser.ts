@@ -9,6 +9,7 @@ export type TClippingItem = {
 enum FileLanuages {
   Chinese,
   English,
+  Korean,
 }
 
 class ClippingTextParser {
@@ -44,6 +45,9 @@ class ClippingTextParser {
     } else if (file.includes('您在')) {
       this.locationRegexp = /#?\d+(-?\d+)?/g
       this.language = FileLanuages.Chinese
+    } else if (file.includes('하이라이트') || file.includes('추가됨')) {
+      this.locationRegexp = /#?\d+(-?\d+)?/g
+      this.language = FileLanuages.Korean
     } else {
       throw new Error('哎呀呀，暂不支持非中英文的内容呢~')
     }
@@ -103,6 +107,21 @@ class ClippingTextParser {
       }
       if (dateStr.includes('下午')) {
         dateStr = `${dateStr.replace(/下午/g, '')} PM`
+      }
+    }
+
+    if (this.language === FileLanuages.Korean) {
+      dateStr = dateStr
+        .replace('추가됨 ', '')
+        .replace(/년/, '/')
+        .replace(/월/, '/')
+        .replace(/일/, '/')
+        .replace(/[월화수목금토일]요일/, '')
+      if (dateStr.includes('오전')) {
+        dateStr = `${dateStr.replace(/오전/g, '')} AM`
+      }
+      if (dateStr.includes('오후')) {
+        dateStr = `${dateStr.replace(/오후/g, '')} PM`
       }
     }
 

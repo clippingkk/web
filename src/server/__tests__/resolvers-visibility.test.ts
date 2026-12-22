@@ -178,6 +178,79 @@ describe('reportYearly', () => {
   it('counts everything for the creator', async () => {
     expect(await report(OWNER)).toEqual({ 'book-1': 3, 'book-2': 1 })
   })
+
+  it('keeps unmatched Kindle titles as separate books', async () => {
+    await db.insert(schema.clippings).values([
+      {
+        title: 'Meditations',
+        content: 'unmatched one',
+        bookId: '0',
+        dataId: 'unmatched-a',
+        createdBy: OWNER,
+        visible: true,
+        createdAt: new Date(Date.UTC(2025, 5, 1)),
+      },
+      {
+        title: '어린 왕자',
+        content: 'unmatched two',
+        bookId: '0',
+        dataId: 'unmatched-b',
+        createdBy: OWNER,
+        visible: true,
+        createdAt: new Date(Date.UTC(2025, 5, 2)),
+      },
+    ])
+    const result = await resolvers.Query.reportYearly(
+      {},
+      { uid: OWNER, year: 2025 },
+      as(OWNER)
+    )
+    const unmatched = result.books.filter(
+      (book: { doubanId: string }) => book.doubanId === '0'
+    )
+    expect(unmatched).toHaveLength(2)
+    expect(
+      unmatched.map((book: { clippingsCount: number }) => book.clippingsCount)
+    ).toEqual([1, 1])
+  })
+})
+
+describe('booksCount', () => {
+  it('counts matched books and unmatched Kindle titles', async () => {
+    await db.insert(schema.clippings).values([
+      {
+        title: 'Meditations',
+        content: 'unmatched one',
+        bookId: '0',
+        dataId: 'count-a',
+        createdBy: OWNER,
+        visible: true,
+        createdAt: new Date(Date.UTC(2025, 5, 1)),
+      },
+      {
+        title: 'Meditations',
+        content: 'unmatched same title',
+        bookId: '0',
+        dataId: 'count-a2',
+        createdBy: OWNER,
+        visible: true,
+        createdAt: new Date(Date.UTC(2025, 5, 2)),
+      },
+      {
+        title: '어린 왕자',
+        content: 'unmatched two',
+        bookId: '0',
+        dataId: 'count-b',
+        createdBy: OWNER,
+        visible: true,
+        createdAt: new Date(Date.UTC(2025, 5, 3)),
+      },
+    ])
+    const owner = await db.query.users.findFirst({
+      where: (table, { eq }) => eq(table.id, OWNER),
+    })
+    expect(await resolvers.User.booksCount(owner, {}, as(OWNER))).toBe(4)
+  })
 })
 
 describe('comments', () => {

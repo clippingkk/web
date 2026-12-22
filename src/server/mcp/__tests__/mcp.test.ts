@@ -450,7 +450,8 @@ describe('the other tools', () => {
       name: 'Owner',
       premium: true,
       clippingsCount: 3,
-      booksCount: 1,
+      // One matched book plus the unmatched Kindle title.
+      booksCount: 2,
       firstClippingAt: '2024-06-01T00:00:00.000Z',
       profileUrl: `${ORIGIN}/dash/owner/profile`,
     })
