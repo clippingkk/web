@@ -108,28 +108,8 @@ export async function presentClippings(
 
 /** The UTC instant a day starts in `timeZone`, for a `YYYY-MM-DD` the reader named. */
 export function dayStart(day: string, timeZone: string) {
-  const guess = new Date(`${day}T00:00:00Z`)
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    hourCycle: 'h23',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  }).formatToParts(guess)
-  const get = (type: string) =>
-    Number(parts.find((part) => part.type === type)?.value)
-  const local = Date.UTC(
-    get('year'),
-    get('month') - 1,
-    get('day'),
-    get('hour'),
-    get('minute'),
-    get('second')
-  )
-  return new Date(guess.getTime() - (local - guess.getTime()))
+  const start = Temporal.PlainDate.from(day).toZonedDateTime(timeZone)
+  return new Date(start.epochMilliseconds)
 }
 
 export interface ClippingSearch {
