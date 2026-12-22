@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.19.17](https://github.com/clippingkk/web/compare/v5.19.16...v5.19.17) (2026-12-22)
+
+
+### Continuous Integration
+
+* **release:** stop a stalled image build and let a re-run ship the release ([fc07c56](https://github.com/clippingkk/web/commit/fc07c56268d85132411c8ea5644cae2f9edd9fe4))
+* **release:** stop a stalled image build and let a re-run ship the release ([7f08fd6](https://github.com/clippingkk/web/commit/7f08fd649158e5bb1a0e60bb1519fe536ceff5a0))
+
 ## [5.19.16](https://github.com/clippingkk/web/compare/v5.19.15...v5.19.16) (2026-12-22)
 
 
