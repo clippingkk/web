@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.19.18](https://github.com/clippingkk/web/compare/v5.19.17...v5.19.18) (2026-12-24)
+
+
+### Bug Fixes
+
+* **auth:** let new readers finish signing up ([d93cf73](https://github.com/clippingkk/web/commit/d93cf7335df717311eb8c4225a4f79ad52c72f25))
+* **auth:** let new readers finish signing up ([9dafe8d](https://github.com/clippingkk/web/commit/9dafe8d2d1aa17f7c5bfe2677e221eb676748fe5))
+
 ## [5.19.17](https://github.com/clippingkk/web/compare/v5.19.16...v5.19.17) (2026-12-22)
 
 
