@@ -54,6 +54,7 @@ export function AuthCardLoading({ t }: { t: AuthTranslate }) {
  */
 const ERROR_CODES = new Set([
   'EMAIL_VERIFICATION_REQUIRED',
+  'SIGN_IN_CANCELLED',
   'FORBIDDEN',
   'ACCOUNT_RECOVERY_REQUIRED',
   // The attempt was stale or replayed: the state entry had expired or was
@@ -84,6 +85,12 @@ export default function AuthCard({
   const message = error
     ? t(ERROR_CODES.has(error) ? `errors.${error}` : 'errors.generic')
     : null
+  const loginHref = (signup: boolean) => {
+    const query = new URLSearchParams()
+    if (signup) query.set('mode', 'signup')
+    if (next) query.set('next', next)
+    return `/api/auth/login${query.size > 0 ? `?${query}` : ''}`
+  }
   return (
     <AuthCardFrame t={t}>
       {message ? (
@@ -103,10 +110,19 @@ export default function AuthCard({
           buttonStyles({ variant: 'primary', size: 'lg' }),
           'mt-8 w-full'
         )}
-        href={`/api/auth/login${next ? `?next=${encodeURIComponent(next)}` : ''}`}
+        href={loginHref(false)}
       >
         {t('card.continue')}
         <ArrowRight aria-hidden="true" className="size-4" />
+      </a>
+      <a
+        className={cn(
+          buttonStyles({ variant: 'secondary', size: 'lg' }),
+          'mt-3 w-full'
+        )}
+        href={loginHref(true)}
+      >
+        {t('card.create')}
       </a>
       <a
         className={cn(

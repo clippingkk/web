@@ -8,6 +8,8 @@ Apply Gate's additive migration using its documented serialized migration proces
 
 Configure `RESEND_API_KEY` and `MAIL_FROM` in Gate. Use a sender verified in Resend. Gate's `/account/recovery` sends email verification/password reset links. Verification expires after an hour; reset links expire after an hour, and password reset revokes Gate browser sessions. Password changes and social-account management happen in Gate. No ClippingKK passwords are imported.
 
+ClippingKK refuses an unverified email, so every authorization request carries `email_verification=required`: Gate holds a new reader on its "Check your email" page and continues the same request once the link is opened, on any device. A started sign-in therefore lives as long as the link (`LOGIN_TTL`, an hour). "Create an account" on `/auth` adds `screen_hint=signup`. A Gate release without these parameters ignores them, and the reader comes back to `/auth?error=EMAIL_VERIFICATION_REQUIRED`.
+
 Configure GitHub, Google, and Apple in Gate's organization/project settings. Use the callback URLs shown there. Phone, WeChat, and wallet login remain legacy API features only. Existing users with unmatched phone/relay/provider emails need assisted recovery.
 
 ## Register ClippingKK
