@@ -84,3 +84,40 @@ it('refuses expired login attempts before contacting Gate', async () => {
   await GET(request())
   expect(mocks.exchange).not.toHaveBeenCalled()
 })
+const failed = (query: string) =>
+  new Request(
+    `https://clippingkk.example/api/auth/callback?state=${'a'.repeat(43)}&${query}`,
+    { headers: { cookie: 'ck-oidc=browser' } }
+  )
+it.each([
+  ['error=access_denied', 'SIGN_IN_CANCELLED'],
+  ['error=invalid_scope', 'LOGIN_FAILED'],
+])(
+  'answers %s with %s and keeps where the reader was going',
+  async (query, code) => {
+    const location = new URL(
+      (await GET(failed(query))).headers.get('location')!
+    )
+    expect(location.pathname).toBe('/auth')
+    expect(location.searchParams.get('error')).toBe(code)
+    expect(location.searchParams.get('next')).toBe('/dash/42/home')
+    expect(mocks.exchange).not.toHaveBeenCalled()
+  }
+)
+it('keeps the destination when the account is refused, and drops a foreign one', async () => {
+  const { ApiError } = await import('@/server/errors')
+  const refusal = new ApiError('Verify', 403, 'EMAIL_VERIFICATION_REQUIRED')
+  mocks.user.mockRejectedValue(refusal)
+  expect((await GET(request())).headers.get('location')).toBe(
+    'https://clippingkk.example/auth?error=EMAIL_VERIFICATION_REQUIRED&next=%2Fdash%2F42%2Fhome'
+  )
+  mocks.attempt = {
+    verifier: 'v',
+    nonce: 'n',
+    browser: 'browser',
+    next: '//evil.test',
+  }
+  expect((await GET(request())).headers.get('location')).toBe(
+    'https://clippingkk.example/auth?error=EMAIL_VERIFICATION_REQUIRED'
+  )
+})

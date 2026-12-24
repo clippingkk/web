@@ -11,6 +11,7 @@ import { gateConfig } from './config'
 import {
   buildNativeAuthorizationUrl,
   exchangeNativeCode,
+  LOGIN_TTL,
   randomToken,
   revokeToken,
 } from './oidc'
@@ -26,7 +27,6 @@ import { verifyIdToken } from './verify'
  */
 export const NATIVE_PREFIX = 'ck_ios_'
 const NATIVE_TOKEN = /^ck_ios_[A-Za-z0-9_-]{43}$/
-const TRANSACTION_TTL = 600
 
 const sha256 = (value: string) =>
   createHash('sha256').update(value).digest('base64url')
@@ -76,7 +76,7 @@ export async function startNative(challenge: string) {
   await (
     await getRedis()
   ).set(transactionKey(transactionId), JSON.stringify(tx), {
-    EX: TRANSACTION_TTL,
+    EX: LOGIN_TTL,
   })
   return {
     transactionId,

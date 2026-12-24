@@ -24,10 +24,28 @@ export function createPkcePair(): { verifier: string; challenge: string } {
   return { verifier, challenge }
 }
 
+/**
+ * How long a started sign-in stays good. A new reader leaves it to open the
+ * verification email, whose link works for an hour.
+ */
+export const LOGIN_TTL = 3600
+
+/**
+ * ClippingKK refuses an unverified email (see ensureLocalUser), so Gate is
+ * asked to have it verified before it sends the reader back. A Gate that does
+ * not know these parameters ignores them.
+ */
+function setAccountHints(url: URL, signup = false) {
+  url.searchParams.set('email_verification', 'required')
+  if (signup) url.searchParams.set('screen_hint', 'signup')
+}
+
 export function buildAuthorizationUrl(p: {
   state: string
   nonce: string
   challenge: string
+  /** Open Gate on "Create account" rather than "Sign in". */
+  signup?: boolean
 }): string {
   // An unset GATE_CLIENT_ID defaults to '' (see config.ts) so a missing value fails
   // the request rather than the boot. Gate answers the empty client_id with a redirect
@@ -49,6 +67,7 @@ export function buildAuthorizationUrl(p: {
   url.searchParams.set('nonce', p.nonce)
   url.searchParams.set('code_challenge', p.challenge)
   url.searchParams.set('code_challenge_method', 'S256')
+  setAccountHints(url, p.signup)
   return url.toString()
 }
 
@@ -72,6 +91,7 @@ export function buildNativeAuthorizationUrl(p: {
   url.searchParams.set('code_challenge', p.challenge)
   url.searchParams.set('code_challenge_method', 'S256')
   url.searchParams.set('resource', gateConfig().resource)
+  setAccountHints(url)
   return url.toString()
 }
 

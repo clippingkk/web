@@ -62,6 +62,9 @@ it('renders signed-out actions and preserves encoded next forwarding', async () 
       .getAttribute('href')
   ).toBe(`/api/auth/login?next=${encodeURIComponent(next)}`)
   expect(
+    screen.getByRole('link', { name: 'Create an account' }).getAttribute('href')
+  ).toBe(`/api/auth/login?mode=signup&next=${encodeURIComponent(next)}`)
+  expect(
     screen
       .getByRole('link', { name: 'Manage your Gate account' })
       .getAttribute('href')
@@ -113,7 +116,14 @@ it.each([
 })
 
 it.each([
-  ['EMAIL_VERIFICATION_REQUIRED', 'Verify your email in Gate, then try again.'],
+  [
+    'EMAIL_VERIFICATION_REQUIRED',
+    'Your email is not verified yet. Open the link Evonia emailed you, then continue. You can get a new link from “Manage your Gate account”.',
+  ],
+  [
+    'SIGN_IN_CANCELLED',
+    'Sign-in was cancelled. Continue whenever you are ready.',
+  ],
   [
     'FORBIDDEN',
     'Your ClippingKK access has been removed. Contact support to restore access.',
@@ -158,7 +168,7 @@ it('preserves the query error over the session error', async () => {
       searchParams: Promise.resolve({ error: 'EMAIL_VERIFICATION_REQUIRED' }),
     })
   )
-  expect(screen.getByRole('alert').textContent).toContain('Verify your email')
+  expect(screen.getByRole('alert').textContent).toContain('not verified yet')
 })
 
 it.each([new Error('offline'), new ApiError('unavailable', 503)])(

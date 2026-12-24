@@ -29,6 +29,7 @@ export const GET = route(async (request) => {
   const params = new URL(request.url).searchParams
   const state = params.get('state') ?? ''
   let response: NextResponse
+  let next: string | null = null
   try {
     if (!/^[\w-]{43}$/.test(state))
       throw new ApiError('Login expired. Please try again.', 400)
@@ -48,8 +49,16 @@ export const GET = route(async (request) => {
       nonce: string
       next: string | null
     }
+    next = safeNext(attempt.next)
+    if (params.get('error') === 'access_denied')
+      throw new ApiError('Sign-in was cancelled.', 400, 'SIGN_IN_CANCELLED')
+    // Any other refusal is about the request ClippingKK sent, not the reader.
     if (params.has('error') || !params.get('code'))
-      throw new ApiError('Sign-in was cancelled. Please try again.', 400)
+      throw new ApiError(
+        `Gate refused the sign-in: ${params.get('error') ?? 'no code'}`,
+        502,
+        'LOGIN_FAILED'
+      )
     const tokens = await exchangeCode({
       code: params.get('code')!,
       verifier: attempt.verifier,
@@ -66,10 +75,7 @@ export const GET = route(async (request) => {
     const previous = cookieValue(request)
     if (previous) await destroySession(previous)
     response = NextResponse.redirect(
-      new URL(
-        safeNext(attempt.next) ?? `/dash/${user.id}/home`,
-        gateConfig().appOrigin
-      )
+      new URL(next ?? `/dash/${user.id}/home`, gateConfig().appOrigin)
     )
     response.headers.append(
       'Set-Cookie',
@@ -111,9 +117,11 @@ export const GET = route(async (request) => {
     // logs completely silent, which is how a misconfigured Gate audience stayed
     // invisible while every sign-in failed.
     console.error('Gate sign-in callback failed', { code, message, ...gate })
-    response = NextResponse.redirect(
-      new URL(`/auth?error=${encodeURIComponent(code)}`, gateConfig().appOrigin)
-    )
+    const auth = new URL('/auth', gateConfig().appOrigin)
+    auth.searchParams.set('error', code)
+    // Trying again must still end where the reader was going.
+    if (next) auth.searchParams.set('next', next)
+    response = NextResponse.redirect(auth)
   }
   response.headers.append('Set-Cookie', cookie('ck-oidc', '', 0))
   for (const name of ['ck-token', 'ck-uid'])
