@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.19.19](https://github.com/clippingkk/web/compare/v5.19.18...v5.19.19) (2026-12-28)
+
+
+### Documentation
+
+* **privacy:** say that AI features send data to Anthropic ([4c6d5c1](https://github.com/clippingkk/web/commit/4c6d5c16f1eed09cc82cd19feac80bd7583feb6f))
+* **privacy:** say that AI features send data to Anthropic ([317ec51](https://github.com/clippingkk/web/commit/317ec51be73b8e8e8ce47251142f456d08f14693))
+
 ## [5.19.18](https://github.com/clippingkk/web/compare/v5.19.17...v5.19.18) (2026-12-24)
 
 
