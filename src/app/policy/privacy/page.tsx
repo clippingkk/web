@@ -9,7 +9,7 @@ import { getTranslation } from '@/i18n'
 import { pageMetadata } from '@/lib/metadata'
 import { formatDate } from '@/utils/format-date'
 
-const EFFECTIVE_DATE = '2018-10-07'
+const EFFECTIVE_DATE = '2026-12-28'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslation(undefined, 'policy')
@@ -229,6 +229,33 @@ async function PrivacyPolicy() {
           These third parties have access to your Personal Data only to perform
           these tasks on our behalf and are obligated not to disclose or use it
           for any other purpose.
+        </p>
+
+        <h2>AI Features</h2>
+        <p>
+          The Service has optional AI features, such as the AI chat, book
+          summaries, reading notes, recommendations, the reading portrait and
+          writing help for comments. Their answers are written by Claude, an AI
+          model from Anthropic, PBC ("Anthropic"), a third party.
+        </p>
+        <p>
+          When you use an AI feature, our server sends Anthropic what is needed
+          to answer. Depending on the feature, this may include:
+        </p>
+        <ul>
+          <li>The questions you ask and the comments you want help with</li>
+          <li>
+            Highlights and book titles from your library, including highlights
+            marked "Only me"
+          </li>
+          <li>Your display name and statistics about your reading</li>
+        </ul>
+        <p>
+          We do not send this information to Anthropic when you do not use an AI
+          feature. The ClippingKK mobile application asks for your permission
+          first, and you can withdraw it in the application's settings at any
+          time. Anthropic handles the information under its own terms and{' '}
+          <a href="https://www.anthropic.com/legal/privacy">privacy policy</a>.
         </p>
 
         <h2>Links To Other Sites</h2>
