@@ -1,0 +1,76 @@
+# Copies a release's image from Aliyun to ghcr.io/clippingkk/web, for servers outside China.
+#
+# Node.js CI calls this once a release's image is pushed. Run it by hand (Actions →
+# Publish to GHCR → Run workflow) to copy a release that is already out. On a pull
+# request that changes this file it only checks that the latest release can be copied.
+
+name: Publish to GHCR
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Release tag to copy, such as v5.19.19
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release tag to copy, such as v5.19.19
+        required: true
+        type: string
+  pull_request:
+    paths: [.github/workflows/ghcr.yml]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Dependabot and fork pull requests get no registry secrets.
+    if: ${{ inputs.version || github.event.pull_request.head.repo.full_name == github.repository }}
+    env:
+      SOURCE: registry.cn-shanghai.aliyuncs.com/annatarhe/clippingkk-web
+      TARGET: ghcr.io/clippingkk/web
+    steps:
+      - name: Pick the release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ -z "$VERSION" ]; then
+            VERSION=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          fi
+          [[ $VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Not a release tag"; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - name: Log in to Aliyun
+        uses: docker/login-action@v4.6.0
+        with:
+          registry: registry.cn-shanghai.aliyuncs.com
+          username: ${{ secrets.ALIYUN_USERNAME }}
+          password: ${{ secrets.ALIYUN_PWD }}
+      - name: Log in to GHCR
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: docker/login-action@v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Check the copy
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          docker buildx imagetools inspect "$SOURCE:$VERSION"
+          docker buildx imagetools create --dry-run --tag "$TARGET:$VERSION" "$SOURCE:$VERSION"
+      - name: Copy the image
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          docker buildx imagetools create --tag "$TARGET:$VERSION" "$SOURCE:$VERSION"
+          docker buildx imagetools inspect "$TARGET:$VERSION"
