@@ -2,6 +2,24 @@ import type { NextConfig } from 'next'
 
 const deploymentId = process.env.GIT_COMMIT?.trim() || undefined
 
+// Production only: `next dev` needs eval, which this policy refuses.
+const securityHeaders =
+  process.env.NODE_ENV === 'production'
+    ? [
+        {
+          key: 'Content-Security-Policy',
+          value:
+            "default-src 'self' http: https: ws: wss: data: blob: 'unsafe-inline'; frame-ancestors 'self';",
+        },
+        {
+          key: 'Strict-Transport-Security',
+          value: 'max-age=31536000; includeSubDomains',
+        },
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Referrer-Policy', value: 'no-referrer-when-downgrade' },
+      ]
+    : []
+
 const config: NextConfig = {
   // Apple's library verifies JWS with jsrsasign and node:crypto; keep it out of the bundle.
   serverExternalPackages: [
@@ -84,6 +102,7 @@ const config: NextConfig = {
             key: 'X-Accel-Buffering',
             value: 'no',
           },
+          ...securityHeaders,
         ],
       },
     ]

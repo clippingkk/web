@@ -223,11 +223,14 @@ real image when `TEST_DATABASE_URL` is set. See `docs/database.md`.
 
 ## Deployment
 
-A release deploys itself to `qcloud-gz` (podman): Node.js CI pushes the image, then calls
-`.github/workflows/docker.yml`, which runs `scripts/deploy.sh <tag>` over SSH (`--dry-run` to check
-by hand). It runs the server's `,run-ck-web` fish alias with the new tag and rolls back when `/probe`
-is not `204`. It never migrates: a release with a migration `ck2` lacks stops before the swap (exit 3)
-until `pnpm db:migrate` is run by hand. See `DEPLOY.md`.
+A release deploys itself to Berth (the maintainer's own platform): Node.js CI builds the image, copies
+it to `ghcr.io/clippingkk/web`, then calls `.github/workflows/docker.yml`, which deploys it with
+Berth's action (`evumi/berth-deploy`). There is no deploy secret: Berth trusts `main` and the
+`production` environment through GitHub's identity token. The old version serves until the new one
+answers `/probe`, and stays when it doesn't. It never migrates: a release with new drizzle migrations
+stops before changing anything until they are applied by hand and the workflow is run with "migrated"
+ticked. The action prints the container's start-up output to public Actions logs, so never log
+anything about a reader at boot. See `DEPLOY.md`.
 
 ## Billing and Premium
 

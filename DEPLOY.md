@@ -164,34 +164,41 @@ the older application cannot use the migrated schema.
 
 ## ClippingKK's own server
 
-clippingkk.annatarhe.com runs on `qcloud-gz` under podman. Each release deploys
-itself: once Node.js CI has pushed the release's image, it calls the Docker
-Deployment workflow (`.github/workflows/docker.yml`), which runs
-`scripts/deploy.sh <tag>` over SSH. By hand, from a checkout with the tag:
+clippingkk.annatarhe.com runs on [Berth](https://berth.asynctalk.com), the maintainer's own
+platform, as the service `clippingkk-web`. Its database and Redis are services of the same Berth
+project, shared with other apps, so ClippingKK has its own database, login and Redis database
+numbers there. Settings live in the service's variables in Berth.
 
-```bash
-scripts/deploy.sh --dry-run v5.19.12 # checks and plan only
-scripts/deploy.sh v5.19.12
-```
+Each release deploys itself: once Node.js CI has built the image and copied it to
+`ghcr.io/clippingkk/web`, it calls the Docker Deployment workflow
+(`.github/workflows/docker.yml`), which deploys that image by its digest with
+[Berth's action](https://berth.asynctalk.com/docs/cli/action) and waits. Berth moves readers to the
+new copy only once `/probe` answers, so when a release does not start, the old one keeps serving. Run
+the workflow from the Actions tab to redeploy, or to roll back to an older tag that is on ghcr.io
+(v5.19.19 is the oldest; Publish to GHCR copies others).
 
-The script runs the release through the `,run-ck-web` alias in the server's
-`config.fish`, which holds the run flags and their secrets; it swaps only the
-image tag, then moves the alias to the new version once `/probe` answers `204`.
-It pulls first, stops the old container (it keeps it, stopped) and, when the new
-one is not healthy, starts the old one again. Redeploy an older tag the same
-way to roll back, or run the workflow from the Actions tab.
+The image set on the service in Berth is only where the first deployment came from, and releases may
+not change it. To ship a version, use the workflow rather than Berth's Deploy button, which may start
+that older image; to apply changed variables, use Berth's Redeploy.
 
-Migrations stay manual. When the release brings a migration that `ck2` has not
-applied, the script exits `3` before pulling or stopping anything, and the
-running version keeps serving. Back up `ck2` (`pg_dump -Fc`), run
-`pnpm db:migrate` from the release's checkout over an SSH tunnel to the
-server's PostgreSQL, then re-run the failed job.
+Migrations stay manual. When a release brings migrations that the release before it did not have,
+the workflow stops and changes nothing. Take a `pg_dump` of ClippingKK's database (Berth's daily
+backup holds only the server's default database, not this one), apply the release's new files from
+`drizzle/`, then run the Docker Deployment workflow for that tag with "migrated" ticked. "Re-run
+failed jobs" would only stop again. A later release does not ask again, but the app refuses to start
+while a table or column is missing, so the old version stays.
 
 When the image build fails or stalls (it is stopped after 10 minutes), use "Re-run
 failed jobs" on the release's Node.js CI run: it finds the release tag of its
 commit again, then builds and deploys it. This works only for the latest release.
 
-CI connects with its own key, marked `restrict` in `authorized_keys`, through
-the `DEPLOY_SSH_KEY`, `DEPLOY_SSH_HOST` and `DEPLOY_SSH_KNOWN_HOSTS` secrets.
-The repository is public, and so are its Actions logs, so the script never
-prints container logs there; read them on the server with `podman logs`.
+The workflow stores no secret. The service has a deploy trust in Berth for this repository's `main`
+branch and `production` environment: Berth checks the job's GitHub identity token and answers with a
+15-minute token that can only deploy this service. So the workflow works from `main` alone, and
+renaming the `production` environment breaks it until the trust is made again
+(`berth service deploy-trust-create`). The `BERTH_PANEL`, `BERTH_ORG`, `BERTH_SERVICE` and
+`BERTH_ENVIRONMENT` variables say what to deploy.
+
+The repository is public, and so are its Actions logs. The action prints the container's start-up
+output there, with the service's private variables redacted, so the app must not log anything about a
+reader at boot.
