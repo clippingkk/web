@@ -32,6 +32,8 @@ import { prefetchWenquBooks } from '@/server/data/wenqu'
 import { resolveMediaUrl } from '@/utils/image'
 import { bookHref, dashHref } from '@/utils/profile.utils'
 
+export const dynamic = 'force-dynamic'
+
 /** Books that get a full section with quotes; the rest are a shelf. */
 const FEATURED_BOOKS = 10
 const MAX_INT = 2 ** 31 - 1
