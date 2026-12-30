@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.19.21](https://github.com/clippingkk/web/compare/v5.19.20...v5.19.21) (2026-12-30)
+
+
+### Features
+
+* custom icons and a logo that shows what is going on ([4fb2b09](https://github.com/clippingkk/web/commit/4fb2b09d7d55f14cc177e2d94777b0c547427434))
+* custom icons and a logo that shows what is going on ([d5f973c](https://github.com/clippingkk/web/commit/d5f973ce5fdd7323561f6891fc6b73637293778c))
+
 ## [5.19.20](https://github.com/clippingkk/web/compare/v5.19.19...v5.19.20) (2026-12-30)
 
 
