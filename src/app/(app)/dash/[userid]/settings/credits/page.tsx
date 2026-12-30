@@ -1,10 +1,10 @@
 import Badge from '@annatarhe/lake-ui/badge'
 import { buttonStyles } from '@annatarhe/lake-ui/button'
 import Progress from '@annatarhe/lake-ui/progress'
-import { Sparkles } from 'lucide-react'
 import type { Metadata, Route } from 'next'
 import Link from 'next/link'
 
+import { AskIcon } from '@/components/icons'
 import {
   SettingsCard,
   SettingsSection,
@@ -59,7 +59,7 @@ export default async function CreditsSettingsPage() {
             href={'/' as Route}
             className={buttonStyles({ variant: 'secondary', size: 'sm' })}
           >
-            <Sparkles className="size-4" aria-hidden />
+            <AskIcon className="size-4" aria-hidden />
             {t('credits.ask')}
           </Link>
         }

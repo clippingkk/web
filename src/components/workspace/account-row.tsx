@@ -6,10 +6,8 @@ import {
   LogOut,
   Monitor,
   Moon,
-  Settings,
   ShieldCheck,
   Sun,
-  UserRound,
   UserRoundCog,
 } from 'lucide-react'
 import type { Route } from 'next'
@@ -23,6 +21,7 @@ import {
   useCredits,
 } from '@/components/ai-chat/chat-client'
 import { CreditsRing, isLow } from '@/components/ai-chat/credits-meter'
+import { MeIcon, SettingsIcon } from '@/components/icons'
 import type { ShellViewer } from '@/components/shell/types'
 import { useTheme } from '@/components/theme/use-theme'
 import { useTranslation } from '@/i18n/client'
@@ -149,7 +148,7 @@ export function AccountButton({
               onClick={close}
               className={item}
             >
-              <UserRound
+              <MeIcon
                 className="text-lake-fg-muted size-4"
                 aria-hidden="true"
               />
@@ -163,7 +162,7 @@ export function AccountButton({
               }}
               className={item}
             >
-              <Settings
+              <SettingsIcon
                 className="text-lake-fg-muted size-4"
                 aria-hidden="true"
               />

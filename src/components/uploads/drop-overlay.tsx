@@ -1,4 +1,4 @@
-import { FileDown } from 'lucide-react'
+import { ImportIcon } from '@/components/icons'
 
 type DropOverlayProps = {
   label: string
@@ -15,7 +15,7 @@ function DropOverlay({ label, onClose }: DropOverlayProps) {
       }}
     >
       <div className="rounded-lake-panel border-lake-accent bg-lake-surface-raised shadow-lake-overlay pointer-events-none flex flex-col items-center gap-3 border-2 border-dashed px-12 py-14 text-center">
-        <FileDown
+        <ImportIcon
           className="text-lake-accent-text size-10"
           aria-hidden="true"
         />

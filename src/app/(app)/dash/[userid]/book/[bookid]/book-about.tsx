@@ -1,6 +1,5 @@
-import { BookOpen } from 'lucide-react'
-
 import BookSummary from '@/components/book/book-summary'
+import { LibraryIcon } from '@/components/icons'
 import { getTranslation } from '@/i18n'
 import type { WenquBook } from '@/services/wenqu'
 
@@ -21,7 +20,7 @@ async function BookAbout({ book }: BookAboutProps) {
   if (!book) {
     return (
       <p className="text-lake-fg-muted flex items-center gap-2 py-6">
-        <BookOpen className="size-4" aria-hidden="true" />
+        <LibraryIcon className="size-4" aria-hidden="true" />
         {t('book.details.empty')}
       </p>
     )

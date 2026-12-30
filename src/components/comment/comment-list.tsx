@@ -1,8 +1,8 @@
 'use client'
 
 import EmptyState from '@annatarhe/lake-ui/empty-state'
-import { MessageSquare } from 'lucide-react'
 
+import { CommentIcon } from '@/components/icons'
 import LoadMoreFooter from '@/components/list/load-more-footer'
 
 import CommentItem, { type CommentItemData } from './comment-item'
@@ -39,7 +39,7 @@ function CommentList(props: CommentListProps) {
   if (items.length === 0 && !hasMore) {
     return (
       <EmptyState
-        icon={<MessageSquare className="size-6" />}
+        icon={<CommentIcon className="size-6" />}
         title={emptyTitle}
         description={emptyDescription}
       />

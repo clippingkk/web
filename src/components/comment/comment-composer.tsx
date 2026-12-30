@@ -2,12 +2,12 @@
 
 import Avatar from '@annatarhe/lake-ui/avatar'
 import Button from '@annatarhe/lake-ui/button'
-import { Globe, Send } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useId, useRef, useState } from 'react'
 import { toast } from 'react-hot-toast'
 
 import AICommentEnhancer from '@/components/ai/enhance-comment'
+import { LockIcon, SendIcon } from '@/components/icons'
 import { CreateBookCommentDocument, CreateCommentDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
 import { cn } from '@/lib/utils'
@@ -115,7 +115,8 @@ function CommentComposer(props: CommentComposerProps) {
         </div>
         {isBook ? (
           <p className="rounded-lake-control bg-lake-surface-muted text-lake-fg-muted flex items-start gap-2 px-3 py-2 text-[0.8125rem] leading-snug">
-            <Globe
+            <LockIcon
+              open
               className="text-lake-fg-subtle mt-0.5 size-3.5 shrink-0"
               aria-hidden="true"
             />
@@ -159,7 +160,7 @@ function CommentComposer(props: CommentComposerProps) {
               size="sm"
               loading={loading}
               disabled={!ready || loading}
-              trailingIcon={<Send className="size-4" />}
+              trailingIcon={<SendIcon className="size-4" />}
               onClick={onSubmit}
             >
               {t('comments.submit')}

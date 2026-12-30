@@ -1,8 +1,8 @@
 'use client'
 
 import SegmentedControl from '@annatarhe/lake-ui/segmented-control'
-import { Globe, Lock } from 'lucide-react'
 
+import { LockIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 
 export type ImportVisibility = 'public' | 'private'
@@ -30,12 +30,12 @@ function VisibilityChoice({ value, onChange }: VisibilityChoiceProps) {
           {
             value: 'public',
             label: t('visibility.public'),
-            icon: <Globe className="size-4" />,
+            icon: <LockIcon open className="size-4" />,
           },
           {
             value: 'private',
             label: t('visibility.private'),
-            icon: <Lock className="size-4" />,
+            icon: <LockIcon className="size-4" />,
           },
         ]}
       />

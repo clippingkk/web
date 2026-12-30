@@ -1,10 +1,10 @@
 'use client'
 
 import IconButton from '@annatarhe/lake-ui/icon-button'
-import { Check, Copy } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
 
+import { CopyIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 
 type CopyBlockProps = {
@@ -38,13 +38,7 @@ function CopyBlock({ value, label }: CopyBlockProps) {
           variant="ghost"
           size="sm"
           label={copied ? t('copy.copied') : t('copy.copy')}
-          icon={
-            copied ? (
-              <Check className="size-4" aria-hidden="true" />
-            ) : (
-              <Copy className="size-4" aria-hidden="true" />
-            )
-          }
+          icon={<CopyIcon done={copied} className="size-4" />}
           onClick={copy}
         />
       </div>

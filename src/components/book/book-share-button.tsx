@@ -1,9 +1,9 @@
 'use client'
 
 import Button from '@annatarhe/lake-ui/button'
-import { Share2 } from 'lucide-react'
 import { useState } from 'react'
 
+import { ShareIcon } from '@/components/icons'
 import BookSharePreview from '@/components/preview/preview-book'
 import type { WenquBook } from '@/services/wenqu'
 
@@ -30,7 +30,7 @@ function BookShareButton({
       <Button
         variant={variant}
         size="sm"
-        leadingIcon={<Share2 className="size-4" />}
+        leadingIcon={<ShareIcon className="size-4" />}
         onClick={() => setOpen(true)}
       >
         {label}

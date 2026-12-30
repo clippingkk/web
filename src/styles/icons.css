@@ -1,0 +1,467 @@
+/*
+ * The icons (src/components/icons) and the logo's band. Both are ink with one
+ * highlighter band: it sweeps in from the left under an icon that is hovered,
+ * focused, pressed or current, and lifts off to the right, while one part of
+ * the icon moves. Nothing here needs a class or a prop on the control.
+ *
+ * `.ck-a`, `.ck-b` and `.ck-c` are an icon's moving parts. The iOS app draws the
+ * same icons with the same timings (DesignSystem/Icons in clippingkk/ios-n1).
+ */
+:root {
+  /* the marker under an icon, solid; dark enough in the dark theme for the ink on it */
+  --app-icon-band: #f2d675;
+  --ck-pen: cubic-bezier(0.5, 0.05, 0.15, 1);
+  --ck-spring: cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.dark {
+  --app-icon-band: #75622d;
+}
+
+.ck-icon {
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ck-icon * {
+  transform-box: view-box;
+  transition:
+    transform 320ms var(--ck-ease-out),
+    opacity 180ms var(--ck-ease-soft);
+}
+
+.ck-icon .ck-fill {
+  fill: currentColor;
+}
+
+.ck-icon .ck-band {
+  fill: var(--app-icon-band);
+  stroke: none;
+  transform: scaleX(0);
+  transform-origin: 22.4px 16px;
+  transition: transform 300ms var(--ck-ease-soft);
+}
+
+/* On the solid accent the marker would fight the button: the icon only moves. */
+.bg-lake-accent .ck-band {
+  display: none;
+}
+
+/* Selected: the band stays. */
+:is(
+    [aria-current]:not([aria-current='false']),
+    [aria-selected='true'],
+    [aria-pressed='true']
+  )
+  .ck-band,
+/* Pressed, for touch, where there is no hover. */
+:is(a, button, [role^='menuitem'], [role='option']):not(:disabled):active
+  .ck-band {
+  transform: none;
+  transform-origin: 2px 16px;
+  transition: transform 420ms var(--ck-pen);
+}
+
+/* Every pressed icon gives a little. */
+:is(a, button, [role^='menuitem']) .ck-icon {
+  transition: scale 180ms var(--ck-ease-out);
+}
+
+:is(a, button, [role^='menuitem']):not(:disabled):active .ck-icon {
+  scale: 0.9;
+}
+
+/* Where the moving parts turn, and the four icons with a second state. */
+[data-icon='ask'] .ck-b {
+  transform-origin: 17.6px 9.15px;
+}
+[data-icon='library'] .ck-a {
+  transform-origin: 18.2px 20px;
+}
+[data-icon='discover'] .ck-a {
+  transform-origin: 12px 12px;
+}
+[data-icon='search'] .ck-b {
+  opacity: 0;
+}
+[data-icon='new'] .ck-a {
+  transform-origin: 9.4px 14.6px;
+}
+[data-icon='copy'] .ck-c {
+  opacity: 0;
+}
+[data-icon='copy'][data-on] .ck-c {
+  opacity: 1;
+  animation: ck-icon-draw 340ms var(--ck-pen);
+}
+[data-icon='lock'] .ck-a {
+  transform-origin: 8px 10.5px;
+  transition: transform 360ms var(--ck-spring);
+}
+[data-icon='lock'][data-on] .ck-a {
+  transform: rotate(-26deg);
+}
+[data-icon='delete'] .ck-a {
+  transform-origin: 3.5px 6.8px;
+}
+[data-icon='send'] .ck-b {
+  opacity: 0;
+  transform: scale(0.4);
+  transform-origin: 12px 12px;
+}
+[data-icon='send'][data-on] .ck-b {
+  opacity: 1;
+  transform: none;
+}
+[data-icon='send'][data-on] .ck-a {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+[data-icon='needs'] .ck-a {
+  transform-origin: 12px 13px;
+}
+[data-icon='stats'] * {
+  transform-origin: 12px 20px;
+}
+[data-icon='credits'] .ck-a {
+  transform-origin: 12px 14.6px;
+}
+[data-icon='menu'] .ck-b {
+  transform-origin: 15.15px 12px;
+}
+[data-icon='menu'][data-on] .ck-a {
+  transform: translateX(-2.5px);
+}
+[data-icon='menu'][data-on] .ck-b {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) {
+  :is(
+      a,
+      button,
+      [role^='menuitem'],
+      [role='option'],
+      [role='tab'],
+      [data-icon-trigger]
+    ):is(:hover, :focus-visible):not(:disabled) {
+    & .ck-band {
+      transform: none;
+      transform-origin: 2px 16px;
+      transition: transform 420ms var(--ck-pen);
+    }
+
+    & [data-icon='ask'] .ck-a {
+      animation: ck-icon-blink 900ms steps(1) 2;
+    }
+    & [data-icon='ask'] .ck-b {
+      transform: rotate(90deg) scale(1.08);
+      transition-duration: 500ms;
+    }
+    & [data-icon='library'] .ck-a {
+      transform: rotate(12deg);
+    }
+    & [data-icon='highlights'] .ck-a {
+      animation: ck-icon-pen 560ms var(--ck-pen);
+    }
+    & [data-icon='highlights'] .ck-b {
+      animation: ck-icon-draw 500ms var(--ck-pen);
+    }
+    & [data-icon='discover'] .ck-a {
+      transform: rotate(180deg);
+      transition: transform 700ms var(--ck-spring);
+    }
+    & [data-icon='import'] .ck-a {
+      animation: ck-icon-drop 600ms var(--ck-ease-out);
+    }
+    & [data-icon='search'] .ck-a {
+      animation: ck-icon-look 700ms var(--ck-ease-soft);
+    }
+    & [data-icon='search'] .ck-b {
+      animation: ck-icon-seek 700ms 100ms var(--ck-ease-soft);
+    }
+    & [data-icon='new'] .ck-a {
+      animation: ck-icon-scribble 600ms var(--ck-ease-soft);
+    }
+    & [data-icon='me'] .ck-a {
+      animation: ck-icon-nod 500ms var(--ck-ease-soft);
+    }
+    & [data-icon='copy']:not([data-on]) .ck-a {
+      transform: translate(-0.9px, -0.9px);
+    }
+    & [data-icon='copy']:not([data-on]) .ck-b {
+      transform: translate(0.9px, 0.9px);
+    }
+    & [data-icon='share'] .ck-a {
+      transform: translateY(-1.8px);
+      transition-timing-function: var(--ck-spring);
+    }
+    & [data-icon='lock']:not([data-on]) .ck-a {
+      transform: rotate(-7deg);
+    }
+    & :is([data-icon='comment'], [data-icon='note']) .ck-a {
+      animation: ck-icon-draw 340ms var(--ck-pen) both;
+    }
+    & :is([data-icon='comment'], [data-icon='note']) .ck-b {
+      animation: ck-icon-draw 260ms 200ms var(--ck-pen) both;
+    }
+    & [data-icon='link'] .ck-a {
+      transform: translate(0.9px, -0.9px);
+    }
+    & [data-icon='link'] .ck-b {
+      transform: translate(-0.9px, 0.9px);
+    }
+    & [data-icon='delete'] .ck-a {
+      transform: translateY(-0.6px) rotate(-9deg);
+      transition-timing-function: var(--ck-spring);
+    }
+    & [data-icon='send']:not([data-on]) .ck-a {
+      animation: ck-icon-fly 500ms var(--ck-ease-soft);
+    }
+    & [data-icon='needs'] .ck-a {
+      animation: ck-icon-tilt 700ms var(--ck-ease-soft);
+    }
+    & [data-icon='year'] .ck-a {
+      animation: ck-icon-nod 400ms var(--ck-ease-soft);
+    }
+    & [data-icon='year'] .ck-b {
+      animation: ck-icon-draw 400ms 100ms var(--ck-pen) both;
+    }
+    & [data-icon='stats'] .ck-a {
+      animation: ck-icon-grow 450ms var(--ck-ease-out) both;
+    }
+    & [data-icon='stats'] .ck-b {
+      animation: ck-icon-grow 450ms 70ms var(--ck-ease-out) both;
+    }
+    & [data-icon='stats'] .ck-c {
+      animation: ck-icon-grow 450ms 140ms var(--ck-ease-out) both;
+    }
+    & [data-icon='credits'] .ck-a {
+      animation: ck-icon-rock 900ms var(--ck-ease-soft);
+    }
+    & [data-icon='export'] .ck-a {
+      transform: translateX(1.4px);
+      transition-timing-function: var(--ck-spring);
+    }
+    & [data-icon='settings'] .ck-a {
+      transform: translateX(-7px);
+      transition-duration: 420ms;
+    }
+    & [data-icon='settings'] .ck-b {
+      transform: translateX(7px);
+      transition-duration: 420ms;
+    }
+    & [data-icon='premium'] .ck-a {
+      transform: translateY(-1.6px);
+      transition-timing-function: var(--ck-spring);
+    }
+    & [data-icon='menu']:not([data-on]) .ck-b {
+      transform: translateX(-1px);
+    }
+  }
+}
+
+/* A stroke with pathLength="1" writing itself. */
+@keyframes ck-icon-draw {
+  from {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ck-icon-seek {
+  0% {
+    opacity: 1;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+  }
+  50% {
+    opacity: 1;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 0;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ck-icon-blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+@keyframes ck-icon-pen {
+  0% {
+    transform: translate(-4px, 0.5px);
+  }
+}
+@keyframes ck-icon-drop {
+  0% {
+    opacity: 0.2;
+    transform: translateY(-3px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(1.4px);
+  }
+}
+@keyframes ck-icon-look {
+  35% {
+    transform: translate(-1.6px, 0.6px);
+  }
+  70% {
+    transform: translate(1px, -1px);
+  }
+}
+@keyframes ck-icon-scribble {
+  25% {
+    transform: translate(-1px, 0.6px) rotate(-5deg);
+  }
+  50% {
+    transform: translate(1.2px, -0.3px) rotate(4deg);
+  }
+  75% {
+    transform: translate(-0.4px, 0.4px) rotate(-3deg);
+  }
+}
+@keyframes ck-icon-nod {
+  45% {
+    transform: translateY(1.3px);
+  }
+}
+@keyframes ck-icon-fly {
+  45% {
+    opacity: 0;
+    transform: translateY(-9px);
+  }
+  46% {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@keyframes ck-icon-tilt {
+  30% {
+    transform: rotate(-14deg);
+  }
+  65% {
+    transform: rotate(11deg);
+  }
+}
+@keyframes ck-icon-grow {
+  from {
+    transform: scaleY(0.25);
+  }
+}
+@keyframes ck-icon-rock {
+  25% {
+    transform: rotate(-13deg);
+  }
+  55% {
+    transform: rotate(10deg);
+  }
+  80% {
+    transform: rotate(-5deg);
+  }
+}
+
+/*
+ * The logo (components/shell/logo-mark.tsx). The K never moves; its band is the
+ * part that works. It is drawn again when the link around it is hovered, runs
+ * while something is on its way, fills up as an import goes, and is drawn once
+ * when it is done.
+ */
+.ck-logo-band {
+  transform-box: fill-box;
+  transform-origin: 0% 0;
+}
+
+.ck-logo[data-state='progress'] .ck-logo-band {
+  transform: scaleX(var(--ck-logo-progress, 0));
+  transition: transform 320ms var(--ck-ease-soft);
+}
+
+.ck-logo[data-state='working'] .ck-logo-band {
+  animation: ck-logo-work 1.5s infinite both;
+}
+
+.ck-logo[data-state='done'] .ck-logo-band {
+  animation: ck-logo-stroke 500ms var(--ck-pen) both;
+}
+
+@media (hover: hover) {
+  :is(a, button):is(:hover, :focus-visible)
+    .ck-logo[data-state='rest']
+    .ck-logo-band {
+    animation: ck-logo-redraw 740ms both;
+  }
+}
+
+@keyframes ck-logo-stroke {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes ck-logo-redraw {
+  0% {
+    transform: none;
+    transform-origin: 100% 0;
+    animation-timing-function: var(--ck-ease-soft);
+  }
+  32% {
+    transform: scaleX(0);
+    transform-origin: 100% 0;
+  }
+  33% {
+    transform: scaleX(0);
+    transform-origin: 0% 0;
+    animation-timing-function: var(--ck-pen);
+  }
+  100% {
+    transform: none;
+    transform-origin: 0% 0;
+  }
+}
+@keyframes ck-logo-work {
+  0% {
+    transform: scaleX(0);
+    transform-origin: 0% 0;
+    animation-timing-function: var(--ck-pen);
+  }
+  46%,
+  56% {
+    transform: none;
+    transform-origin: 0% 0;
+  }
+  57% {
+    transform: none;
+    transform-origin: 100% 0;
+    animation-timing-function: var(--ck-ease-soft);
+  }
+  94%,
+  100% {
+    transform: scaleX(0);
+    transform-origin: 100% 0;
+  }
+}
+
+/* The states still show; nothing moves on the way to them. */
+@media (prefers-reduced-motion: reduce) {
+  .ck-icon,
+  .ck-icon *,
+  .ck-logo .ck-logo-band {
+    animation: none !important;
+    transition: none !important;
+  }
+}

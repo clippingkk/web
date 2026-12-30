@@ -5,11 +5,11 @@ import Button from '@annatarhe/lake-ui/button'
 import ConfirmDialog from '@annatarhe/lake-ui/confirm-dialog'
 import IconButton from '@annatarhe/lake-ui/icon-button'
 import Table from '@annatarhe/lake-ui/table'
-import { Trash2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
 
+import { DeleteIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 import type { EmailBindingSummary } from '@/server/email-import/bindings'
 import { formatDate } from '@/utils/format-date'
@@ -97,7 +97,7 @@ function EmailBindingList({ bindings, max }: EmailBindingListProps) {
                   variant="ghost"
                   size="sm"
                   label={t('email.bindings.remove')}
-                  icon={<Trash2 className="size-4" />}
+                  icon={<DeleteIcon className="size-4" />}
                   onClick={() => setRemoving(row)}
                 />
               </div>

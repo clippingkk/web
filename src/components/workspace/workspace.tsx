@@ -4,25 +4,15 @@ import IconButton from '@annatarhe/lake-ui/icon-button'
 import Sheet from '@annatarhe/lake-ui/sheet'
 import Spinner from '@annatarhe/lake-ui/spinner'
 import {
-  BookOpen,
-  CircleUserRound,
-  Compass,
   FileText,
-  Highlighter,
-  Library,
-  type LucideIcon,
   Maximize2,
   Menu as MenuIcon,
-  MessageSquare,
   MessagesSquare,
   Minimize2,
   PanelRight,
   PanelRightClose,
   Quote,
-  Settings,
   ShieldCheck,
-  SquarePen,
-  Upload,
   X,
 } from 'lucide-react'
 import type { Route } from 'next'
@@ -39,6 +29,18 @@ import {
 
 import { useChatAttach } from '@/components/ai-chat/chat-bridge'
 import { useConversations } from '@/components/ai-chat/chat-client'
+import {
+  CommentIcon,
+  DiscoverIcon,
+  HighlightsIcon,
+  type IconComponent,
+  ImportIcon,
+  LibraryIcon,
+  MeIcon,
+  NeedsBookIcon,
+  NewChatIcon,
+  SettingsIcon,
+} from '@/components/icons'
 import type { ShellViewer } from '@/components/shell/types'
 import GlobalUpload from '@/components/uploads/global'
 import { useTranslation } from '@/i18n/client'
@@ -62,17 +64,17 @@ import ResizeHandle from './resize-handle'
 import { useChatSession } from './use-chat-session'
 import { usePanelTabs } from './use-panel-tabs'
 
-const KIND_ICONS: Record<PanelKind, LucideIcon> = {
-  book: BookOpen,
+const KIND_ICONS: Record<PanelKind, IconComponent> = {
+  book: LibraryIcon,
   clipping: Quote,
-  library: Library,
-  settings: Settings,
-  square: Compass,
-  upload: Upload,
-  unchecked: Highlighter,
-  comments: MessageSquare,
-  profile: CircleUserRound,
-  highlights: Highlighter,
+  library: LibraryIcon,
+  settings: SettingsIcon,
+  square: DiscoverIcon,
+  upload: ImportIcon,
+  unchecked: NeedsBookIcon,
+  comments: CommentIcon,
+  profile: MeIcon,
+  highlights: HighlightsIcon,
   admin: ShieldCheck,
   page: FileText,
 }
@@ -375,7 +377,7 @@ function Workspace({ viewer, initialLayout, children }: WorkspaceProps) {
             className="lg:hidden"
             variant="ghost"
             label={t('sidebar.newChat')}
-            icon={<SquarePen className="size-5" />}
+            icon={<NewChatIcon className="size-5" />}
             onClick={newChat}
           />
           <button

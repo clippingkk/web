@@ -1,10 +1,10 @@
 'use client'
 
 import Button from '@annatarhe/lake-ui/button'
-import { MessageSquareText } from 'lucide-react'
 
 import { bookRef } from '@/components/ai-chat/chat-actions'
 import { attachToChat } from '@/components/ai-chat/chat-bridge'
+import { AskIcon } from '@/components/icons'
 
 type AskInChatButtonProps = {
   doubanId: string
@@ -18,7 +18,7 @@ function AskInChatButton({ doubanId, title, label }: AskInChatButtonProps) {
     <Button
       variant="primary"
       size="sm"
-      leadingIcon={<MessageSquareText className="size-4" aria-hidden="true" />}
+      leadingIcon={<AskIcon className="size-4" aria-hidden="true" />}
       onClick={() => attachToChat(bookRef({ doubanId, title }))}
     >
       {label}

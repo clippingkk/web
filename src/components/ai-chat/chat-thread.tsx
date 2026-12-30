@@ -19,6 +19,7 @@ import ChatComposer, { type ComposerRef } from './chat-composer'
 import { AssistantMessage, UserMessage } from './chat-message'
 import ClippingDetail from './clipping-detail'
 import { LowCredits, OutOfCredits } from './credits-meter'
+import Thinking from './thinking'
 import { useRotatingPlaceholder } from './use-rotating-placeholder'
 
 export type ChatThreadProps = {
@@ -362,8 +363,8 @@ function ChatThread({
                 )
               )}
               {status === 'submitted' && last?.role === 'user' ? (
-                <li className="text-lake-fg-muted motion-shimmer text-sm">
-                  {t('thread.thinking')}
+                <li>
+                  <Thinking />
                 </li>
               ) : null}
               {streamError ? (

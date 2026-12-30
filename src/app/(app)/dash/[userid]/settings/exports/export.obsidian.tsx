@@ -3,12 +3,12 @@ import Button from '@annatarhe/lake-ui/button'
 import InputField from '@annatarhe/lake-ui/form-input-field'
 import Modal from '@annatarhe/lake-ui/modal'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Library } from 'lucide-react'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'react-hot-toast'
 import { z } from 'zod/v4'
 
+import { LibraryIcon } from '@/components/icons'
 import { ExportDataToDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
 import { ExportDestination } from '@/schema/generated'
@@ -58,7 +58,7 @@ function ExportToObsidian({ email }: { email: string }) {
     <>
       <ExportTriggerButton
         onClick={open}
-        icon={<Library className="text-lake-accent-text" />}
+        icon={<LibraryIcon className="text-lake-accent-text" />}
         title={t('exports.obsidian')}
         description={t('exports.obsidianDescription')}
       />

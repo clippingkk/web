@@ -3,9 +3,9 @@
 import Button from '@annatarhe/lake-ui/button'
 import EmptyState from '@annatarhe/lake-ui/empty-state'
 import Table from '@annatarhe/lake-ui/table'
-import { Coins } from 'lucide-react'
 import { useState } from 'react'
 
+import { CreditsIcon } from '@/components/icons'
 import type { ApiSuccessResponse } from '@/contracts/http'
 import { useTranslation } from '@/i18n/client'
 import type { UsageItem } from '@/server/ai/credits'
@@ -53,7 +53,7 @@ export default function CreditUsageList({
   if (!items.length) {
     return (
       <EmptyState
-        icon={<Coins className="size-6" />}
+        icon={<CreditsIcon className="size-6" />}
         title={t('credits.usage.title')}
         description={t('credits.usage.empty')}
       />

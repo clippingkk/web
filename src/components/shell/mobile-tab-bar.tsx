@@ -34,7 +34,7 @@ function MobileTabBar({ viewer }: MobileTabBarProps) {
                 className={cn(
                   'flex flex-col items-center gap-1 py-2 text-[0.6875rem] font-medium transition-colors duration-150 outline-none focus-visible:bg-lake-surface-muted',
                   active
-                    ? 'text-lake-accent-text'
+                    ? 'text-lake-fg'
                     : 'text-lake-fg-subtle hover:text-lake-fg'
                 )}
               >

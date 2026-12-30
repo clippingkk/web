@@ -7,13 +7,8 @@ import { useQuery } from '@tanstack/react-query'
 import {
   ArrowLeft,
   ArrowUpRight,
-  BookOpen,
-  Copy,
   Download,
   ImageIcon,
-  Link2,
-  Search,
-  Sparkles,
   Users,
 } from 'lucide-react'
 import type { Route } from 'next'
@@ -22,6 +17,13 @@ import { useId, useState } from 'react'
 import { toast } from 'react-hot-toast'
 
 import HighlightCard from '@/components/clipping/highlight-card'
+import {
+  AskIcon,
+  CopyIcon,
+  LibraryIcon,
+  LinkIcon,
+  SearchIcon,
+} from '@/components/icons'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { useTranslation } from '@/i18n/client'
 import type { ChatClipping, ShareCardStyle } from '@/lib/ai/chat-tools'
@@ -119,7 +121,7 @@ function BookLine({
           aria-hidden="true"
           className="rounded-lake-control border-lake-line bg-lake-surface-muted text-lake-fg-subtle inline-flex h-16 w-11 shrink-0 items-center justify-center border"
         >
-          <BookOpen className="size-4" />
+          <LibraryIcon className="size-4" />
         </span>
       )}
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -210,7 +212,7 @@ function DetailBody({
           }
           className={actionButton}
         >
-          <Link2 className="size-4" aria-hidden="true" />
+          <LinkIcon className="size-4" aria-hidden="true" />
           {t('detail.copyLink')}
         </button>
         <button
@@ -223,7 +225,7 @@ function DetailBody({
           }
           className={actionButton}
         >
-          <Copy className="size-4" aria-hidden="true" />
+          <CopyIcon className="size-4" aria-hidden="true" />
           {t('detail.copyText')}
         </button>
         <button
@@ -238,7 +240,7 @@ function DetailBody({
           }
           className={actionButton}
         >
-          <Search className="size-4" aria-hidden="true" />
+          <SearchIcon className="size-4" aria-hidden="true" />
           {t('detail.findSimilar')}
         </button>
         {clipping.book.doubanId ? (
@@ -262,7 +264,7 @@ function DetailBody({
 
       <section className="border-lake-line flex flex-col gap-3 border-t pt-5">
         <h3 className="text-lake-fg flex items-center gap-2 text-sm font-medium">
-          <Sparkles
+          <AskIcon
             className="text-lake-accent-text size-4"
             aria-hidden="true"
           />
@@ -393,7 +395,7 @@ function ShareEditor({
           <Button
             variant="secondary"
             size="sm"
-            leadingIcon={<Copy className="size-4" aria-hidden="true" />}
+            leadingIcon={<CopyIcon className="size-4" aria-hidden="true" />}
             onClick={async () => {
               const copied = await copyShareCard(src)
               if (copied) toast.success(t('share.imageCopied'))

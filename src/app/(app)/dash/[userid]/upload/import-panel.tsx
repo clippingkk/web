@@ -1,12 +1,13 @@
 'use client'
 
 import Button from '@annatarhe/lake-ui/button'
-import { FileText, Upload } from 'lucide-react'
+import { FileText } from 'lucide-react'
 import type { Route } from 'next'
 import type React from 'react'
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
 
+import { ImportIcon } from '@/components/icons'
 import ImportProgress from '@/components/import/import-progress'
 import VisibilityChoice, {
   type ImportVisibility,
@@ -132,7 +133,7 @@ function ImportPanel({ libraryHref }: ImportPanelProps) {
         size="lg"
         className="self-start"
         disabled={!file}
-        leadingIcon={<Upload className="size-4" />}
+        leadingIcon={<ImportIcon className="size-4" />}
         onClick={async () => {
           if (!file) return
           const started = await start(file, {

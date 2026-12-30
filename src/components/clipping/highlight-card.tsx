@@ -1,11 +1,11 @@
 'use client'
 
 import Badge from '@annatarhe/lake-ui/badge'
-import { Globe, Lock, MessageSquare, PenLine } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import type React from 'react'
 
+import { CommentIcon, LockIcon, NoteIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 import type { ClippingExtras } from '@/lib/clipping-extras'
 import { cn } from '@/lib/utils'
@@ -104,7 +104,7 @@ function HighlightCard(props: HighlightCardProps) {
 
   const commentCount = (
     <>
-      <MessageSquare className="size-3.5" aria-hidden="true" />
+      <CommentIcon className="size-3.5" aria-hidden="true" />
       <span className="sr-only">
         {t('clipping.comments', { count: comments })}
       </span>
@@ -137,7 +137,7 @@ function HighlightCard(props: HighlightCardProps) {
 
       {extras?.note ? (
         <p className="bg-lake-surface-muted text-lake-fg rounded-lake-control flex gap-2 px-3 py-2 text-[0.8125rem] leading-relaxed">
-          <PenLine
+          <NoteIcon
             className="text-lake-fg-subtle mt-0.5 size-3.5 shrink-0"
             aria-hidden="true"
           />
@@ -168,9 +168,9 @@ function HighlightCard(props: HighlightCardProps) {
             size="sm"
             icon={
               isPublic ? (
-                <Globe className="size-3" aria-hidden="true" />
+                <LockIcon open className="size-3" aria-hidden="true" />
               ) : (
-                <Lock className="size-3" aria-hidden="true" />
+                <LockIcon className="size-3" aria-hidden="true" />
               )
             }
           >

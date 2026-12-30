@@ -1,12 +1,12 @@
 'use client'
 
 import EmptyState from '@annatarhe/lake-ui/empty-state'
-import { MessageSquare } from 'lucide-react'
 import Link from 'next/link'
 import type React from 'react'
 import { useMemo } from 'react'
 
 import BookCover from '@/components/book/book-cover'
+import { CommentIcon } from '@/components/icons'
 import LoadMoreFooter from '@/components/list/load-more-footer'
 import { useMultipleBook } from '@/hooks/book'
 import { useTranslation } from '@/i18n/client'
@@ -62,7 +62,7 @@ function CommentBookGroups(props: CommentBookGroupsProps) {
   if (items.length === 0 && !hasMore) {
     return (
       <EmptyState
-        icon={<MessageSquare className="size-6" />}
+        icon={<CommentIcon className="size-6" />}
         title={emptyTitle}
         description={emptyDescription}
       />

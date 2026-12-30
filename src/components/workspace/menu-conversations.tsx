@@ -5,7 +5,7 @@ import ConfirmDialog from '@annatarhe/lake-ui/confirm-dialog'
 import InputField from '@annatarhe/lake-ui/form-input-field'
 import Menu from '@annatarhe/lake-ui/menu'
 import Modal from '@annatarhe/lake-ui/modal'
-import { Ellipsis, PencilLine, Trash2 } from 'lucide-react'
+import { Ellipsis, PencilLine } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'react-hot-toast'
 
@@ -15,6 +15,7 @@ import {
   useDropConversation,
   useTouchConversation,
 } from '@/components/ai-chat/chat-client'
+import { DeleteIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 import { type ConversationSummary, MAX_TITLE_LENGTH } from '@/lib/ai/chat'
 import { cn } from '@/lib/utils'
@@ -188,7 +189,7 @@ function MenuConversations({
                               key: 'delete',
                               label: t('sidebar.delete'),
                               tone: 'danger',
-                              icon: <Trash2 className="size-4" />,
+                              icon: <DeleteIcon className="size-4" />,
                               onSelect: () => setDeleting(item),
                             },
                           ]}

@@ -1,13 +1,14 @@
 'use client'
 
 import SegmentedControl from '@annatarhe/lake-ui/segmented-control'
-import { LayoutGrid, MessageSquareText, Rows3 } from 'lucide-react'
+import { LayoutGrid, Rows3 } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
 import { clippingRef } from '@/components/ai-chat/chat-actions'
 import { attachToChat } from '@/components/ai-chat/chat-bridge'
 import { chatFetch } from '@/components/ai-chat/chat-client'
 import HighlightCard from '@/components/clipping/highlight-card'
+import { AskIcon } from '@/components/icons'
 import LoadMoreFooter from '@/components/list/load-more-footer'
 import MasonryGrid from '@/components/list/masonry-grid'
 import { BookShelfDocument, type BookShelfQuery } from '@/gql/graphql'
@@ -179,7 +180,7 @@ function BookClippings(props: BookClippingsProps) {
             }
             className="text-lake-fg-muted hover:bg-lake-surface-muted hover:text-lake-fg focus-visible:ring-lake-ring rounded-lake-control inline-flex h-7 items-center gap-1.5 px-2 transition-colors duration-150 outline-none focus-visible:ring-2"
           >
-            <MessageSquareText className="size-3.5" aria-hidden="true" />
+            <AskIcon className="size-3.5" aria-hidden="true" />
             {t('book.ask')}
           </button>
         ) : null

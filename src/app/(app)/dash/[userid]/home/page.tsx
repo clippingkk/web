@@ -1,11 +1,11 @@
 import Button from '@annatarhe/lake-ui/button'
 import EmptyState from '@annatarhe/lake-ui/empty-state'
 import { HydrationBoundary } from '@tanstack/react-query'
-import { BookMarked, BookOpenText, Upload } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import AIBookRecommendationButton from '@/components/book-recommendation/ai-book-recommendation-button'
+import { ImportIcon, LibraryIcon, NeedsBookIcon } from '@/components/icons'
 import Callout from '@/components/layout/callout'
 import Page from '@/components/layout/page'
 import PageHeader from '@/components/layout/page-header'
@@ -122,7 +122,7 @@ async function LibraryPage(props: PageProps) {
               <Button
                 variant="primary"
                 size="sm"
-                leadingIcon={<Upload className="size-4" />}
+                leadingIcon={<ImportIcon className="size-4" />}
                 render={<Link href={dashHref(pathUser, 'upload')} />}
               >
                 {t('home.import')}
@@ -145,7 +145,7 @@ async function LibraryPage(props: PageProps) {
           {uncheckedCount > 0 ? (
             <Callout
               tone="warning"
-              icon={<BookMarked />}
+              icon={<NeedsBookIcon />}
               title={t('home.unchecked.title', { count: uncheckedCount })}
               description={t('home.unchecked.description')}
               action={
@@ -195,7 +195,7 @@ async function LibraryPage(props: PageProps) {
             />
           ) : (
             <EmptyState
-              icon={<BookOpenText className="size-6" />}
+              icon={<LibraryIcon className="size-6" />}
               title={
                 isOwner
                   ? t('home.empty.ownerTitle')

@@ -1,10 +1,11 @@
 import Badge from '@annatarhe/lake-ui/badge'
 import Button from '@annatarhe/lake-ui/button'
-import { ArrowDown, Sparkles } from 'lucide-react'
+import { ArrowDown } from 'lucide-react'
 import Link from 'next/link'
 import type React from 'react'
 
 import AIExamples from '@/components/ai/ai-example'
+import { AskIcon } from '@/components/icons'
 import Page from '@/components/layout/page'
 import { PageTransition } from '@/components/motion/view-transition'
 import AppStoreLink from '@/components/pricing/app-store-link'
@@ -95,7 +96,7 @@ async function PricingContent({
 
   const aiCallout = (
     <div className="bg-lake-accent-soft rounded-lake-control flex gap-3 p-4">
-      <Sparkles
+      <AskIcon
         aria-hidden="true"
         className="text-lake-accent-text mt-0.5 size-4 shrink-0"
       />
@@ -119,7 +120,7 @@ async function PricingContent({
             style={{ '--i': 0 } as React.CSSProperties}
             className="motion-rise border-lake-line bg-lake-surface text-lake-fg-muted hover:text-lake-fg hover:border-lake-line-strong focus-visible:ring-lake-ring inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm transition-colors duration-150 outline-none focus-visible:ring-2"
           >
-            <Sparkles
+            <AskIcon
               aria-hidden="true"
               className="text-lake-accent-text size-3.5"
             />

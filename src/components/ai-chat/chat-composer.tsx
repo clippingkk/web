@@ -1,18 +1,11 @@
 'use client'
 
 import Menu from '@annatarhe/lake-ui/menu'
-import {
-  ArrowUp,
-  BookOpen,
-  ChevronDown,
-  Quote,
-  Sparkles,
-  Square,
-  X,
-} from 'lucide-react'
+import { ChevronDown, Quote, X } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
+import { AskIcon, LibraryIcon, SendIcon } from '@/components/icons'
 import { preloadMarkdown } from '@/components/markdown/markdown'
 import { useTranslation } from '@/i18n/client'
 import {
@@ -83,6 +76,7 @@ function ChatComposer({
   const ref = textareaRef ?? ownRef
   const [menuOpen, setMenuOpen] = useState(false)
   const tooLong = value.length > MAX_TEXT_LENGTH
+  const stoppable = busy && !!onStop
   const canSend = !busy && !disabled && !tooLong && value.trim().length > 0
 
   // Grows with the text up to MAX_HEIGHT, then scrolls.
@@ -123,7 +117,7 @@ function ChatComposer({
       {refs.length > 0 ? (
         <ul className="flex flex-wrap gap-2">
           {refs.map((r) => {
-            const Icon = r.kind === 'book' ? BookOpen : Quote
+            const Icon = r.kind === 'book' ? LibraryIcon : Quote
             return (
               <li
                 key={r.key}
@@ -189,7 +183,7 @@ function ChatComposer({
                 })}
                 className="border-lake-line-strong bg-lake-surface-muted text-lake-fg hover:bg-lake-surface focus-visible:ring-lake-ring inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[0.8125rem] transition-colors duration-150 outline-none focus-visible:ring-2"
               >
-                <Sparkles
+                <AskIcon
                   className="text-lake-accent-text size-3.5"
                   aria-hidden="true"
                 />
@@ -233,25 +227,18 @@ function ChatComposer({
         </div>
         <div className="flex items-center gap-3">
           {status}
-          {busy && onStop ? (
-            <button
-              type="button"
-              onClick={onStop}
-              aria-label={t('composer.stop')}
-              className="bg-lake-fg text-lake-canvas focus-visible:ring-lake-ring grid size-9 place-items-center rounded-full transition-opacity duration-150 outline-none hover:opacity-85 focus-visible:ring-2"
-            >
-              <Square className="size-3.5 fill-current" aria-hidden="true" />
-            </button>
-          ) : (
-            <button
-              type="submit"
-              disabled={!canSend}
-              aria-label={t('composer.send')}
-              className="bg-lake-accent text-lake-accent-fg focus-visible:ring-lake-ring disabled:bg-lake-surface-muted disabled:text-lake-fg-subtle hover:bg-lake-accent-hover grid size-9 place-items-center rounded-full transition-colors duration-150 outline-none focus-visible:ring-2 disabled:cursor-not-allowed"
-            >
-              <ArrowUp className="size-4" aria-hidden="true" />
-            </button>
-          )}
+          {/* One button, so the arrow can leave and the square come in. Never a
+              submit button: a click on Stop would turn it into one in time to
+              send the next question. */}
+          <button
+            type="button"
+            onClick={stoppable ? onStop : onSubmit}
+            disabled={!stoppable && !canSend}
+            aria-label={stoppable ? t('composer.stop') : t('composer.send')}
+            className="bg-lake-accent text-lake-accent-fg focus-visible:ring-lake-ring disabled:bg-lake-surface-muted disabled:text-lake-fg-subtle hover:bg-lake-accent-hover grid size-9 place-items-center rounded-full transition-colors duration-150 outline-none focus-visible:ring-2 disabled:cursor-not-allowed"
+          >
+            <SendIcon busy={stoppable} className="size-4" />
+          </button>
         </div>
       </div>
     </form>

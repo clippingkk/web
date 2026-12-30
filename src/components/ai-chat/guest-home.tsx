@@ -1,11 +1,12 @@
 'use client'
 
 import Button from '@annatarhe/lake-ui/button'
-import { ArrowRight, BookmarkCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, BookmarkCheck } from 'lucide-react'
 import Link from 'next/link'
 import type React from 'react'
 import { useRef, useState, useSyncExternalStore } from 'react'
 
+import { AskIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 import type { ChatModelChoice } from '@/lib/ai/chat'
 import { authHref } from '@/lib/auth-href'
@@ -86,7 +87,7 @@ function GuestHome({ stacks }: GuestHomeProps) {
           className="motion-rise text-lake-fg-muted border-lake-line inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs"
           style={{ '--i': 0 } as React.CSSProperties}
         >
-          <Sparkles
+          <AskIcon
             className="text-lake-accent-text size-3.5"
             aria-hidden="true"
           />
