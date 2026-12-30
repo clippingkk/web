@@ -126,8 +126,7 @@ jobs:
           tags: registry.cn-shanghai.aliyuncs.com/annatarhe/clippingkk-web:latest,${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
-  # The same image on ghcr.io, for servers that can't pull from Aliyun (see ghcr.yml).
-  # Apart from deploy, so a failed copy never holds back production.
+  # The same image on ghcr.io, where Berth pulls it from (see ghcr.yml).
   ghcr:
     needs: build
     if: ${{ needs.build.outputs.release_tag }}
@@ -136,9 +135,9 @@ jobs:
       version: ${{ needs.build.outputs.release_tag }}
     secrets: inherit
 
-  # Once a release's image is pushed, put it on qcloud-gz (see docker.yml).
+  # Once a release's image is on ghcr.io, put it on Berth (see docker.yml).
   deploy:
-    needs: build
+    needs: [build, ghcr]
     if: ${{ needs.build.outputs.release_tag }}
     uses: ./.github/workflows/docker.yml
     with:
