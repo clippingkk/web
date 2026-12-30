@@ -1,8 +1,8 @@
-# Deploys a released image to Berth, through scripts/deploy-berth.mjs.
+# Deploys a released image to Berth with its own action, evumi/berth-deploy.
 #
 # Node.js CI calls this once release-please has cut a release and its image is on ghcr.io.
 # Run it by hand (Actions → Docker Deployment → Run workflow, or
-# `gh workflow run docker.yml -f version=v5.19.11`) to redeploy or roll back.
+# `gh workflow run docker.yml -f version=v5.19.20`) to redeploy or roll back.
 #
 # A release that brings drizzle migrations stops here, changing nothing: apply them by
 # hand (DEPLOY.md), then run this workflow for it with "migrated" ticked.
@@ -16,7 +16,7 @@ on:
   workflow_call:
     inputs:
       version:
-        description: Release tag to deploy, such as v5.19.12
+        description: Release tag to deploy, such as v5.19.20
         required: true
         type: string
       migrated:
@@ -25,15 +25,11 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Release tag to deploy, such as v5.19.12
+        description: Release tag to deploy, such as v5.19.20
         required: true
         type: string
       migrated:
         description: I have applied the migrations this release brings
-        type: boolean
-        default: false
-      dry_run:
-        description: Only check, and deploy nothing
         type: boolean
         default: false
 
@@ -55,21 +51,45 @@ jobs:
       cancel-in-progress: false
 
     steps:
-      # Every tag: the script compares the release's migrations with the running version's.
       - uses: actions/checkout@v7.0.1
         with:
+          ref: ${{ inputs.version }}
           fetch-depth: 0
-      - uses: actions/setup-node@v7.0.0
-        with:
-          node-version-file: .node-version
-      - name: Deploy ${{ inputs.version }}
-        run: node scripts/deploy-berth.mjs ${DRY_RUN:+--dry-run} ${MIGRATED:+--migrated} "$VERSION"
+      # An app whose tables or columns are missing refuses to start, so Berth would keep the
+      # old version anyway. This says why at once, and also catches a new index.
+      - name: Stop for new migrations
+        if: ${{ !inputs.migrated }}
         env:
           VERSION: ${{ inputs.version }}
-          MIGRATED: ${{ inputs.migrated && '1' || '' }}
-          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
-          GITHUB_TOKEN: ${{ github.token }}
-          BERTH_PANEL: ${{ vars.BERTH_PANEL }}
-          BERTH_ORG: ${{ vars.BERTH_ORG }}
-          BERTH_SERVICE: ${{ vars.BERTH_SERVICE }}
-          BERTH_ENVIRONMENT: ${{ vars.BERTH_ENVIRONMENT }}
+        run: |
+          previous=$(git describe --tags --abbrev=0 --match 'v*' "$VERSION^")
+          new=$(git diff --name-only --diff-filter=A "$previous" "$VERSION" -- 'drizzle/*.sql')
+          if [ -n "$new" ]; then
+            echo "::error::$VERSION brings migrations that $previous didn't have:" $new". Nothing was changed. Apply them by hand (DEPLOY.md), then run this workflow with \"migrated\" ticked."
+            exit 1
+          fi
+      - uses: docker/login-action@v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Find the image
+        id: image
+        env:
+          IMAGE: ghcr.io/clippingkk/web
+          VERSION: ${{ inputs.version }}
+        run: |
+          digest=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{.Manifest.Digest}}')
+          echo "name=$IMAGE@$digest" >> "$GITHUB_OUTPUT"
+      - name: Deploy ${{ inputs.version }}
+        uses: evumi/berth-deploy@v1
+        with:
+          panel: ${{ vars.BERTH_PANEL }}
+          org: ${{ vars.BERTH_ORG }}
+          service: ${{ vars.BERTH_SERVICE }}
+          environment: ${{ vars.BERTH_ENVIRONMENT }}
+          image: ${{ steps.image.outputs.name }}
+          # The action compares the image with this run's commit, which is the release's
+          # commit only on the push that made the release.
+          verify-revision: ${{ github.event_name == 'push' }}
+          timeout-minutes: 10
