@@ -3,11 +3,11 @@
 import ConfirmDialog from '@annatarhe/lake-ui/confirm-dialog'
 import IconButton from '@annatarhe/lake-ui/icon-button'
 import Table from '@annatarhe/lake-ui/table'
-import { Trash2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
 
+import { DeleteIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 import type { McpTokenSummary } from '@/server/mcp/tokens'
 import { formatDate } from '@/utils/format-date'
@@ -78,7 +78,7 @@ function McpTokenList({ tokens }: McpTokenListProps) {
                 variant="ghost"
                 size="sm"
                 label={t('mcp.tokens.revoke')}
-                icon={<Trash2 className="size-4" />}
+                icon={<DeleteIcon className="size-4" />}
                 onClick={() => setPending(row)}
               />
             ),

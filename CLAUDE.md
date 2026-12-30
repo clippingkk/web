@@ -435,6 +435,16 @@ The UI is built on **`@annatarhe/lake-ui`** (the maintainer's component library)
   Literata loads through `next/font` (`src/app/fonts.ts`, upright variable file preloaded, italic
   400 on demand); LXGW WenKai is a CSS import split by unicode-range.
 
+### Icons and the logo
+
+- ClippingKK's own icons are in `src/components/icons/`; use one where it exists and Lucide for plain
+  signs (arrows, chevrons, close, check). Type icon props as `IconComponent`. Their highlighter band
+  and movement come from `src/styles/icons.css`, set off by the link, button or tab around them, so
+  never add hover handlers for them. For a state, change the prop (`CopyIcon done`, `LockIcon open`,
+  `SendIcon busy`, `MenuFoldIcon shut`).
+- `LogoMark` takes `state` (`working`, `done`) and `progress`. Use it instead of a spinner for AI
+  work and imports. See `docs/icons.md`.
+
 ### Motion and interaction
 
 - Tokens and utilities live in `src/styles/motion.css`: colour and opacity changes stay 150–250ms on

@@ -2,11 +2,11 @@
 
 import ConfirmDialog from '@annatarhe/lake-ui/confirm-dialog'
 import IconButton from '@annatarhe/lake-ui/icon-button'
-import { BookOpen, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
 
+import { DeleteIcon, LibraryIcon } from '@/components/icons'
 import Markdown from '@/components/markdown/markdown'
 import UserChip from '@/components/user/user-chip'
 import { DeleteBookCommentDocument, DeleteCommentDocument } from '@/gql/graphql'
@@ -131,7 +131,7 @@ function CommentItem(props: CommentItemProps) {
               })}
               className="bg-marker text-lake-fg-muted hover:text-lake-fg focus-visible:ring-lake-ring inline-flex items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-2 text-xs font-medium transition-colors duration-150 outline-none focus-visible:ring-2"
             >
-              <BookOpen className="size-3.5" aria-hidden="true" />
+              <LibraryIcon className="size-3.5" aria-hidden="true" />
               {t('bookComments.readerBadge', { count: highlights })}
             </Link>
           ) : null}
@@ -141,7 +141,7 @@ function CommentItem(props: CommentItemProps) {
             variant="ghost"
             size="sm"
             label={t('comments.delete')}
-            icon={<Trash2 className="size-4" />}
+            icon={<DeleteIcon className="size-4" />}
             onClick={() => setConfirmOpen(true)}
           />
         ) : null}

@@ -2,8 +2,7 @@
 
 import Button from '@annatarhe/lake-ui/button'
 import Sheet from '@annatarhe/lake-ui/sheet'
-import Spinner from '@annatarhe/lake-ui/spinner'
-import { CircleAlert, CircleCheck, FileText } from 'lucide-react'
+import { CircleAlert, FileText } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -14,6 +13,7 @@ import VisibilityChoice, {
   type ImportVisibility,
   toVisibleFlag,
 } from '@/components/import/visibility-choice'
+import LogoMark from '@/components/shell/logo-mark'
 import { useClippingsImport } from '@/hooks/use-clippings-import'
 import { useTranslation } from '@/i18n/client'
 import { isTextFile, isUploadRoute, UploadStep } from '@/services/uploader'
@@ -121,7 +121,11 @@ function GlobalUpload({ libraryHref }: GlobalUploadProps) {
         <output className="rounded-lake-panel border-lake-line bg-lake-surface-raised shadow-lake-overlay animate-in fade-in slide-in-from-bottom-4 fixed right-4 bottom-20 z-40 flex items-center gap-3 border px-4 py-3 text-sm md:bottom-6">
           {running ? (
             <>
-              <Spinner size="sm" />
+              <LogoMark
+                className="h-6"
+                state="working"
+                progress={count > 0 ? at / count : undefined}
+              />
               <span className="text-lake-fg">
                 {t('global.running')}
                 {count > 0 ? ` ${at}/${count}` : ''}
@@ -129,10 +133,7 @@ function GlobalUpload({ libraryHref }: GlobalUploadProps) {
             </>
           ) : step === UploadStep.Done ? (
             <>
-              <CircleCheck
-                className="text-lake-success size-4"
-                aria-hidden="true"
-              />
+              <LogoMark className="h-6" state="done" />
               <span className="text-lake-fg">
                 {result && result.imported > 0
                   ? t('done.title', { count: result.imported })

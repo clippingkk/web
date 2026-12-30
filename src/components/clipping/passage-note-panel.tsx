@@ -2,11 +2,11 @@
 
 import Button from '@annatarhe/lake-ui/button'
 import Skeleton from '@annatarhe/lake-ui/skeleton'
-import { Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import AIErrorNotice from '@/components/ai/ai-error-notice'
 import AIResultActions from '@/components/ai/ai-result-actions'
+import { AskIcon } from '@/components/icons'
 import { useAIObject, type AIResult } from '@/hooks/use-ai-object'
 import { useTranslation } from '@/i18n/client'
 import { getLanguage } from '@/i18n/language'
@@ -65,7 +65,7 @@ function NoteBody({
           variant="secondary"
           size="sm"
           className="w-fit"
-          leadingIcon={<Sparkles className="size-4" />}
+          leadingIcon={<AskIcon className="size-4" />}
           onClick={() => generate(false)}
         >
           {t('passageNote.generate')}
@@ -157,7 +157,7 @@ function PassageNotePanel({ signedIn, ...note }: PassageNotePanelProps) {
         id="ai-note-title"
         className="type-eyebrow inline-flex items-center gap-2"
       >
-        <Sparkles className="text-lake-accent-text size-4" aria-hidden="true" />
+        <AskIcon className="text-lake-accent-text size-4" aria-hidden="true" />
         {t('passageNote.title')}
       </h2>
       <NoteBody {...note} />

@@ -1,12 +1,12 @@
 import Button from '@annatarhe/lake-ui/button'
 import { HydrationBoundary } from '@tanstack/react-query'
-import { Upload } from 'lucide-react'
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import Link from 'next/link'
 import type React from 'react'
 
 import HighlightsBrowser from '@/components/highlights/highlights-browser'
+import { ImportIcon } from '@/components/icons'
 import Page from '@/components/layout/page'
 import PageHeader from '@/components/layout/page-header'
 import { STORAGE_TZ_KEY } from '@/constants/storage'
@@ -174,7 +174,7 @@ async function HighlightsPage(props: PageProps) {
             <Button
               variant="primary"
               size="sm"
-              leadingIcon={<Upload className="size-4" />}
+              leadingIcon={<ImportIcon className="size-4" />}
               render={<Link href={dashHref(pathUser, 'upload')} />}
             >
               {t('highlights.import')}

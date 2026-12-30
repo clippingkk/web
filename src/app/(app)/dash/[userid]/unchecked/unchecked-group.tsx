@@ -1,11 +1,11 @@
 'use client'
 
 import Button from '@annatarhe/lake-ui/button'
-import { Search } from 'lucide-react'
 import { useState } from 'react'
 
 import BookMatchSheet from '@/components/book/book-match-sheet'
 import { splitClippingLines } from '@/components/clipping/clipping-text'
+import { SearchIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 
 export type UncheckedGroupData = {
@@ -39,7 +39,7 @@ function UncheckedGroup({ group }: { group: UncheckedGroupData }) {
         variant="secondary"
         size="sm"
         className="w-fit shrink-0"
-        leadingIcon={<Search className="size-4" />}
+        leadingIcon={<SearchIcon className="size-4" />}
         onClick={() => setOpen(true)}
       >
         {t('unchecked.findBook')}

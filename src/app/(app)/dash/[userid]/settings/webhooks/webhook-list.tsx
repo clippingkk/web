@@ -4,13 +4,13 @@ import Button from '@annatarhe/lake-ui/button'
 import ConfirmDialog from '@annatarhe/lake-ui/confirm-dialog'
 import IconButton from '@annatarhe/lake-ui/icon-button'
 import Table from '@annatarhe/lake-ui/table'
-import { Trash2 } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
 
+import { DeleteIcon } from '@/components/icons'
 import {
   DeleteAWebHookDocument,
   type FetchMyWebHooksQuery,
@@ -88,7 +88,7 @@ function WebhookList({ webhooks, basePath }: WebhookListProps) {
                   variant="ghost"
                   size="sm"
                   label={t('webhooks.delete')}
-                  icon={<Trash2 className="size-4" />}
+                  icon={<DeleteIcon className="size-4" />}
                   onClick={() => setPending(row)}
                 />
               </span>

@@ -1,9 +1,10 @@
 'use client'
 
-import { Download, Lock, PencilLine } from 'lucide-react'
+import { Download, PencilLine } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
 
+import { LockIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 import type { ChatClipping, ChatToolOutput } from '@/lib/ai/chat-tools'
 import { cn } from '@/lib/utils'
@@ -42,7 +43,10 @@ export function ClippingCard({
       <span className="text-lake-fg-subtle flex items-center justify-between gap-3 text-xs">
         <span className="flex min-w-0 items-center gap-1.5">
           {!clipping.visible ? (
-            <Lock className="size-3 shrink-0" aria-label={t('tools.private')} />
+            <LockIcon
+              className="size-3 shrink-0"
+              aria-label={t('tools.private')}
+            />
           ) : null}
           <span className="truncate">
             {clipping.book.title}

@@ -2,10 +2,10 @@
 
 import Avatar from '@annatarhe/lake-ui/avatar'
 import Badge from '@annatarhe/lake-ui/badge'
-import { Lock } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
 
+import { LockIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 import { cn } from '@/lib/utils'
 import { formatDate } from '@/utils/format-date'
@@ -92,7 +92,7 @@ function ClippingCard(props: ClippingCardProps) {
       tone="neutral"
       variant="outline"
       size="sm"
-      icon={<Lock className="size-3" aria-hidden="true" />}
+      icon={<LockIcon className="size-3" aria-hidden="true" />}
     >
       {t('clipping.private')}
     </Badge>

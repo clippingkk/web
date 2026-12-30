@@ -6,6 +6,7 @@ import type { Route } from 'next'
 import Link from 'next/link'
 import type React from 'react'
 
+import { StatsIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 import type { ChatReader, ChatToolOutput } from '@/lib/ai/chat-tools'
 import { resolveMediaUrl } from '@/utils/image'
@@ -66,7 +67,10 @@ export function StatsCard({
   return (
     <figure className="motion-rise rounded-lake-panel border-lake-line bg-lake-surface flex flex-col gap-4 border p-4">
       <figcaption className="flex items-baseline justify-between gap-3">
-        <span className="text-lake-fg text-sm font-medium">{title}</span>
+        <span className="text-lake-fg inline-flex items-center gap-2 text-sm font-medium">
+          <StatsIcon className="size-4 self-center" />
+          {title}
+        </span>
         <span className="text-lake-fg-subtle text-xs">
           {t('cards.statsTotal', { count: output.total })}
         </span>

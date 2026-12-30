@@ -1,21 +1,18 @@
 'use client'
 
 import NavTabs from '@annatarhe/lake-ui/nav-tabs'
-import {
-  Coins,
-  CreditCard,
-  FileDown,
-  type LucideIcon,
-  Mail,
-  NotebookPen,
-  PlugZap,
-  SlidersHorizontal,
-  UserRound,
-  Webhook,
-} from 'lucide-react'
+import { CreditCard, Mail, PlugZap, Webhook } from 'lucide-react'
 import Link from 'next/link'
 import { useSelectedLayoutSegment } from 'next/navigation'
 
+import {
+  CreditsIcon,
+  ExportIcon,
+  type IconComponent,
+  MeIcon,
+  NoteIcon,
+  SettingsIcon,
+} from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 import { dashHref } from '@/utils/profile.utils'
 
@@ -33,17 +30,17 @@ export type SettingsSectionKey =
 /** Settings → each page, in the order the menus list them. */
 export const SETTINGS_SECTIONS: {
   key: SettingsSectionKey
-  icon: LucideIcon
+  icon: IconComponent
 }[] = [
-  { key: 'web', icon: SlidersHorizontal },
+  { key: 'web', icon: SettingsIcon },
   { key: 'orders', icon: CreditCard },
   { key: 'webhooks', icon: Webhook },
   { key: 'mcp', icon: PlugZap },
-  { key: 'credits', icon: Coins },
+  { key: 'credits', icon: CreditsIcon },
   { key: 'email', icon: Mail },
-  { key: 'notes', icon: NotebookPen },
-  { key: 'exports', icon: FileDown },
-  { key: 'account', icon: UserRound },
+  { key: 'notes', icon: NoteIcon },
+  { key: 'exports', icon: ExportIcon },
+  { key: 'account', icon: MeIcon },
 ]
 
 type SettingsNavProps = {

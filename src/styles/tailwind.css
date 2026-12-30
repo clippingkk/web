@@ -1,6 +1,7 @@
 @import '@annatarhe/lake-ui/theme.css';
 @import './theme.css';
 @import './motion.css';
+@import './icons.css';
 @import './wrapped.css';
 
 @plugin '@tailwindcss/forms';

@@ -1,16 +1,11 @@
 'use client'
 
-import {
-  ArrowUpRight,
-  MessagesSquare,
-  Search,
-  Sparkles,
-  Star,
-} from 'lucide-react'
+import { ArrowUpRight, MessagesSquare, Star } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import type React from 'react'
 
+import { AskIcon, SearchIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 import type { ChatBook, ChatToolOutput } from '@/lib/ai/chat-tools'
 import { cn } from '@/lib/utils'
@@ -119,7 +114,7 @@ export function BookCard({ book }: { book: ChatToolOutput<'get_book'> }) {
                 'text-lake-accent-text hover:bg-lake-accent-soft disabled:opacity-50'
               )}
             >
-              <Sparkles className="size-3.5" aria-hidden="true" />
+              <AskIcon className="size-3.5" aria-hidden="true" />
               {t('cards.summarize')}
             </button>
           ) : null}
@@ -182,7 +177,7 @@ function ShelfBook({ book, index }: { book: ChatBook; index: number }) {
         }
         className="text-lake-fg-subtle hover:text-lake-accent-text hover:bg-lake-accent-soft focus-visible:ring-lake-ring grid size-8 shrink-0 place-items-center rounded-full transition-colors duration-150 outline-none focus-visible:ring-2 disabled:opacity-50"
       >
-        <Sparkles className="size-4" aria-hidden="true" />
+        <AskIcon className="size-4" aria-hidden="true" />
       </button>
     </li>
   )
@@ -260,7 +255,7 @@ export function BookPicks({
                 rel="noreferrer"
                 className="text-lake-accent-text inline-flex items-center gap-1 hover:underline"
               >
-                <Search className="size-3" aria-hidden="true" />
+                <SearchIcon className="size-3" aria-hidden="true" />
                 {t('cards.pickSearch')}
               </a>
             </div>

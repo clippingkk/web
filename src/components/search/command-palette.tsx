@@ -4,24 +4,22 @@ import Kbd from '@annatarhe/lake-ui/kbd'
 import Modal from '@annatarhe/lake-ui/modal'
 import Spinner from '@annatarhe/lake-ui/spinner'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import {
-  BookMarked,
-  BookOpen,
-  Clock,
-  CornerDownLeft,
-  LayoutGrid,
-  Quote,
-  Search,
-  Settings,
-  Upload,
-  UserRound,
-} from 'lucide-react'
+import { Clock, CornerDownLeft, Quote } from 'lucide-react'
 import type { Route } from 'next'
 import { useRouter } from 'next/navigation'
 import type React from 'react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { splitClippingLines } from '@/components/clipping/clipping-text'
+import {
+  DiscoverIcon,
+  ImportIcon,
+  LibraryIcon,
+  MeIcon,
+  NeedsBookIcon,
+  SearchIcon,
+  SettingsIcon,
+} from '@/components/icons'
 import { CommandSearchDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
 import { cn } from '@/lib/utils'
@@ -107,12 +105,12 @@ function CommandPalette({ open, onClose, viewer }: CommandPaletteProps) {
     const pages: Option[] = viewer
       ? (
           [
-            ['library', 'home', <BookOpen key="i" />],
-            ['square', 'square', <LayoutGrid key="i" />],
-            ['upload', 'upload', <Upload key="i" />],
-            ['unchecked', 'unchecked', <BookMarked key="i" />],
-            ['profile', 'profile', <UserRound key="i" />],
-            ['settings', 'settings/web', <Settings key="i" />],
+            ['library', 'home', <LibraryIcon key="i" />],
+            ['square', 'square', <DiscoverIcon key="i" />],
+            ['upload', 'upload', <ImportIcon key="i" />],
+            ['unchecked', 'unchecked', <NeedsBookIcon key="i" />],
+            ['profile', 'profile', <MeIcon key="i" />],
+            ['settings', 'settings/web', <SettingsIcon key="i" />],
           ] as const
         ).map(([key, section, icon]) => ({
           id: `page-${key}`,
@@ -166,7 +164,7 @@ function CommandPalette({ open, onClose, viewer }: CommandPaletteProps) {
           className="size-5 rounded-full object-cover"
         />
       ) : (
-        <UserRound />
+        <MeIcon />
       ),
       href: dashHref(u, 'profile'),
     }))
@@ -248,7 +246,7 @@ function CommandPalette({ open, onClose, viewer }: CommandPaletteProps) {
       }
     >
       <div className="border-lake-line flex items-center gap-3 border-b px-4 py-3">
-        <Search
+        <SearchIcon
           className="text-lake-fg-subtle size-5 shrink-0"
           aria-hidden="true"
         />

@@ -1,11 +1,12 @@
 import Avatar from '@annatarhe/lake-ui/avatar'
 import Badge from '@annatarhe/lake-ui/badge'
 import { HydrationBoundary } from '@tanstack/react-query'
-import { ChartColumn, Crown, LibraryBig, Rss } from 'lucide-react'
+import { Rss } from 'lucide-react'
 import type { Metadata, Route } from 'next'
 import Link from 'next/link'
 import type React from 'react'
 
+import { LibraryIcon, PremiumIcon, YearIcon } from '@/components/icons'
 import Page from '@/components/layout/page'
 import Section from '@/components/layout/section'
 import PersonalActivity from '@/components/profile/activity'
@@ -182,7 +183,7 @@ async function ProfilePage(props: PageProps) {
                 tone="warning"
                 variant="soft"
                 size="sm"
-                icon={<Crown className="size-3" aria-hidden="true" />}
+                icon={<PremiumIcon className="size-3" aria-hidden="true" />}
               >
                 {t('premium')}
               </Badge>
@@ -253,14 +254,14 @@ async function ProfilePage(props: PageProps) {
         <div className="@page-sm:grid-cols-2 @page-lg:grid-cols-3 grid gap-3">
           <LinkCard
             href={`/report/yearly?uid=${user.id}&year=${year}`}
-            icon={<ChartColumn />}
+            icon={<YearIcon />}
             title={t('links.yearly', { year })}
             description={t('links.yearlyDescription')}
           />
           {isOwner ? (
             <LinkCard
               href="/report/favourites"
-              icon={<LibraryBig />}
+              icon={<LibraryIcon />}
               title={t('links.favourites')}
               description={t('links.favouritesDescription')}
             />

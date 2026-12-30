@@ -5,13 +5,13 @@ import {
   ExternalLink,
   LifeBuoy,
   Smartphone,
-  Sparkles,
   TicketPercent,
 } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import type React from 'react'
 
+import { AskIcon } from '@/components/icons'
 import Page from '@/components/layout/page'
 import { PageTransition } from '@/components/motion/view-transition'
 import { APP_STORE_APP_URL } from '@/components/pricing/app-store-link'
@@ -107,7 +107,7 @@ async function CanceledPage() {
             className="bg-lake-accent-soft rounded-lake-panel motion-rise flex gap-4 p-5"
             style={rise(5)}
           >
-            <Sparkles
+            <AskIcon
               aria-hidden="true"
               className="text-lake-accent-text mt-0.5 size-5 shrink-0"
             />

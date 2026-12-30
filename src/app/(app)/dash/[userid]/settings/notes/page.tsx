@@ -1,8 +1,8 @@
 import EmptyState from '@annatarhe/lake-ui/empty-state'
-import { NotebookPen } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { NoteIcon } from '@/components/icons'
 import { SettingsSection } from '@/components/settings/settings-section'
 import { getTranslation } from '@/i18n'
 import { pageMetadata } from '@/lib/metadata'
@@ -69,7 +69,7 @@ export default async function NotesSettingsPage() {
         </ul>
       ) : (
         <EmptyState
-          icon={<NotebookPen className="size-6" />}
+          icon={<NoteIcon className="size-6" />}
           title={t('notes.emptyTitle')}
           description={t('notes.emptyDescription')}
         />

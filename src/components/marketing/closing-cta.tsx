@@ -2,6 +2,7 @@ import Button from '@annatarhe/lake-ui/button'
 import type { Route } from 'next'
 import Link from 'next/link'
 
+import LiveLogo from '@/components/shell/live-logo'
 import { getTranslation } from '@/i18n'
 
 type ClosingCtaProps = {
@@ -14,9 +15,10 @@ async function ClosingCta({ startHref, signedIn }: ClosingCtaProps) {
   return (
     <section
       aria-labelledby="closing-title"
-      className="rounded-lake-panel border-lake-line bg-lake-surface flex flex-col items-start gap-6 border px-6 py-10 sm:px-10 md:flex-row md:items-center md:justify-between md:py-12"
+      className="rounded-lake-panel border-lake-line bg-lake-surface flex flex-col items-start gap-6 border px-6 py-10 sm:px-10 md:flex-row md:items-center md:gap-10 md:py-12"
     >
-      <div className="flex max-w-xl flex-col gap-2">
+      <LiveLogo className="h-28 md:-my-2 md:h-36" />
+      <div className="flex max-w-xl flex-1 flex-col gap-2">
         <h2 id="closing-title" className="type-title text-lake-fg">
           {t('cta.title')}
         </h2>

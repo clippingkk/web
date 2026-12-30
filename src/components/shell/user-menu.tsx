@@ -7,16 +7,15 @@ import {
   LogOut,
   Monitor,
   Moon,
-  Settings,
   ShieldCheck,
   Sun,
-  UserRound,
   UserRoundCog,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useCallback } from 'react'
 import { toast } from 'react-hot-toast'
 
+import { MeIcon, SettingsIcon } from '@/components/icons'
 import { useTheme } from '@/components/theme/use-theme'
 import { useTranslation } from '@/i18n/client'
 import { resolveMediaUrl } from '@/utils/image'
@@ -49,13 +48,13 @@ function UserMenu({ viewer }: UserMenuProps) {
     {
       key: 'profile',
       label: t('shell.userMenu.profile'),
-      icon: <UserRound className="size-4" />,
+      icon: <MeIcon className="size-4" />,
       render: <Link href={dashHref(viewer.slug, 'profile')} />,
     },
     {
       key: 'settings',
       label: t('shell.userMenu.settings'),
-      icon: <Settings className="size-4" />,
+      icon: <SettingsIcon className="size-4" />,
       render: <Link href={dashHref(viewer.slug, 'settings/web')} />,
     },
     { type: 'separator', key: 'sep-theme' },

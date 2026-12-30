@@ -9,15 +9,10 @@ import SegmentedControl from '@annatarhe/lake-ui/segmented-control'
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import {
   ArrowDownUp,
-  BookOpen,
   ChevronDown,
   ChevronRight,
-  Highlighter,
   LayoutGrid,
   List,
-  NotebookPen,
-  Share2,
-  Search,
   X,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -26,6 +21,13 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { chatFetch } from '@/components/ai-chat/chat-client'
 import HighlightCard from '@/components/clipping/highlight-card'
+import {
+  HighlightsIcon,
+  LibraryIcon,
+  NoteIcon,
+  SearchIcon,
+  ShareIcon,
+} from '@/components/icons'
 import LoadMoreFooter from '@/components/list/load-more-footer'
 import Preview from '@/components/preview/preview3'
 import type { ShareClipping } from '@/components/preview/share-poster'
@@ -250,7 +252,7 @@ function HighlightsBrowser(props: HighlightsBrowserProps) {
       >
         <div className="flex flex-wrap items-center gap-2">
           <label className="border-lake-line-strong bg-lake-surface rounded-lake-control focus-within:ring-lake-ring flex h-9 min-w-48 flex-[1_1_15rem] items-center gap-2 border px-2.5 focus-within:ring-2">
-            <Search
+            <SearchIcon
               className="text-lake-fg-subtle size-4 shrink-0"
               aria-hidden="true"
             />
@@ -300,7 +302,7 @@ function HighlightsBrowser(props: HighlightsBrowserProps) {
               size="sm"
               variant="secondary"
               aria-pressed={filters.withNote}
-              leadingIcon={<NotebookPen className="size-4" />}
+              leadingIcon={<NoteIcon className="size-4" />}
               onClick={() => update({ withNote: !filters.withNote })}
               className={cn(
                 filters.withNote &&
@@ -491,7 +493,7 @@ function HighlightsBrowser(props: HighlightsBrowserProps) {
                         variant="ghost"
                         size="sm"
                         label={t('highlights.card.share')}
-                        icon={<Share2 className="size-4" />}
+                        icon={<ShareIcon className="size-4" />}
                         onClick={() => setSharing(item)}
                       />
                     ) : null
@@ -506,7 +508,7 @@ function HighlightsBrowser(props: HighlightsBrowserProps) {
       {items.length === 0 && !query.isFetching ? (
         filtered ? (
           <EmptyState
-            icon={<Highlighter className="size-6" />}
+            icon={<HighlightsIcon className="size-6" />}
             title={t('highlights.empty.title')}
             description={t('highlights.empty.description')}
             action={
@@ -517,7 +519,7 @@ function HighlightsBrowser(props: HighlightsBrowserProps) {
           />
         ) : (
           <EmptyState
-            icon={<Highlighter className="size-6" />}
+            icon={<HighlightsIcon className="size-6" />}
             title={
               isOwner
                 ? t('highlights.empty.ownerTitle')
@@ -604,7 +606,7 @@ function BookFilter(props: BookFilterProps) {
             className="w-5 shrink-0 px-0 py-0 [&>span:last-child]:hidden"
           />
         ) : (
-          <BookOpen
+          <LibraryIcon
             className="text-lake-fg-subtle size-5 shrink-0"
             aria-hidden="true"
           />
@@ -631,7 +633,7 @@ function BookFilter(props: BookFilterProps) {
         <Button
           size="sm"
           variant="secondary"
-          leadingIcon={<BookOpen className="size-4" />}
+          leadingIcon={<LibraryIcon className="size-4" />}
           trailingIcon={<ChevronDown className="size-4" />}
           className={cn(
             selected && 'border-lake-accent-text text-lake-accent-text'

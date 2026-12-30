@@ -2,11 +2,11 @@
 
 import Button from '@annatarhe/lake-ui/button'
 import EmptyState from '@annatarhe/lake-ui/empty-state'
-import { MessageSquare } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect } from 'react'
 
+import { CommentIcon } from '@/components/icons'
 import LoadMoreFooter from '@/components/list/load-more-footer'
 import { useTranslation } from '@/i18n/client'
 import { authHref } from '@/lib/auth-href'
@@ -84,7 +84,7 @@ function CommentThread(props: CommentThreadProps) {
       ) : (
         <EmptyState
           size="sm"
-          icon={<MessageSquare className="size-5" />}
+          icon={<CommentIcon className="size-5" />}
           title={t('comments.signInTitle')}
           description={
             isBook

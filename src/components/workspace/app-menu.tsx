@@ -2,26 +2,23 @@
 
 import Kbd from '@annatarhe/lake-ui/kbd'
 import Tooltip from '@annatarhe/lake-ui/tooltip'
-import {
-  ArrowLeft,
-  BookOpen,
-  ChevronRight,
-  Compass,
-  Highlighter,
-  type LucideIcon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Search,
-  ShieldCheck,
-  SquarePen,
-  Upload,
-} from 'lucide-react'
+import { ArrowLeft, ChevronRight, ShieldCheck } from 'lucide-react'
 import type { Route } from 'next'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 
+import {
+  DiscoverIcon,
+  HighlightsIcon,
+  type IconComponent,
+  ImportIcon,
+  LibraryIcon,
+  MenuFoldIcon,
+  NewChatIcon,
+  SearchIcon,
+} from '@/components/icons'
 import { SETTINGS_SECTIONS } from '@/components/settings/settings-nav'
 import Brand from '@/components/shell/brand'
 import LogoMark from '@/components/shell/logo-mark'
@@ -196,7 +193,7 @@ function AppMenu({
       aria-label={rail ? t('workspace.search') : undefined}
       className={cn(row, idle, rail && 'justify-center px-0')}
     >
-      <Search className="size-4 shrink-0" aria-hidden="true" />
+      <SearchIcon className="size-4 shrink-0" aria-hidden="true" />
       {rail ? null : (
         <>
           <span>{t('workspace.search')}</span>
@@ -217,7 +214,7 @@ function AppMenu({
       aria-label={rail ? t('sidebar.newChat') : undefined}
       className={cn(row, idle, rail && 'justify-center px-0')}
     >
-      <SquarePen className="size-4 shrink-0" aria-hidden="true" />
+      <NewChatIcon className="size-4 shrink-0" aria-hidden="true" />
       {rail ? null : (
         <>
           <span>{t('sidebar.newChat')}</span>
@@ -281,7 +278,7 @@ function AppMenu({
                   aria-keyshortcuts="Meta+B Control+B"
                   className={cn(row, idle, 'justify-center px-0')}
                 >
-                  <PanelLeftOpen className="size-4" aria-hidden="true" />
+                  <MenuFoldIcon shut className="size-4" aria-hidden="true" />
                 </button>
               )
             : null}
@@ -292,10 +289,10 @@ function AppMenu({
         >
           {newChat}
           {search}
-          {link('home', t('workspace.books'), BookOpen)}
-          {link('highlights', t('workspace.highlights'), Highlighter)}
-          {link('square', t('sidebar.discover'), Compass)}
-          {link('upload', t('workspace.import'), Upload)}
+          {link('home', t('workspace.books'), LibraryIcon)}
+          {link('highlights', t('workspace.highlights'), HighlightsIcon)}
+          {link('square', t('sidebar.discover'), DiscoverIcon)}
+          {link('upload', t('workspace.import'), ImportIcon)}
         </nav>
         {footer}
         {palette}
@@ -325,7 +322,7 @@ function AppMenu({
               aria-keyshortcuts="Meta+B Control+B"
               className="text-lake-fg-subtle hover:text-lake-fg hover:bg-lake-surface-muted focus-visible:ring-lake-ring grid size-8 place-items-center rounded-md transition-colors duration-150 outline-none focus-visible:ring-2"
             >
-              <PanelLeftClose className="size-4" aria-hidden="true" />
+              <MenuFoldIcon className="size-4" aria-hidden="true" />
             </button>
           </Tooltip>
         ) : null}
@@ -354,7 +351,7 @@ function AppMenu({
               </h2>
               <Disclosure
                 label={t('workspace.books')}
-                icon={BookOpen}
+                icon={LibraryIcon}
                 open={booksOpen}
                 onToggle={() => setBooksOpen((open) => !open)}
               >
@@ -362,7 +359,7 @@ function AppMenu({
               </Disclosure>
               <Disclosure
                 label={t('workspace.highlights')}
-                icon={Highlighter}
+                icon={HighlightsIcon}
                 open={highlightsOpen}
                 onToggle={() => setHighlightsOpen((open) => !open)}
               >
@@ -372,8 +369,8 @@ function AppMenu({
                   {link('comments', t('workspace.comments'), Dot, 'h-8')}
                 </div>
               </Disclosure>
-              {link('square', t('sidebar.discover'), Compass)}
-              {link('upload', t('workspace.import'), Upload)}
+              {link('square', t('sidebar.discover'), DiscoverIcon)}
+              {link('upload', t('workspace.import'), ImportIcon)}
             </nav>
 
             <section className="flex flex-col gap-1">
@@ -433,7 +430,7 @@ function Dot({ className }: { className?: string }) {
 
 type DisclosureProps = {
   label: string
-  icon: LucideIcon
+  icon: IconComponent
   open: boolean
   onToggle: () => void
   children: React.ReactNode

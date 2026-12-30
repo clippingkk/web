@@ -4,10 +4,10 @@ import Button from '@annatarhe/lake-ui/button'
 import Menu from '@annatarhe/lake-ui/menu'
 import Modal from '@annatarhe/lake-ui/modal'
 import Spinner from '@annatarhe/lake-ui/spinner'
-import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
 
+import { AskIcon } from '@/components/icons'
 import { AiEnhanceCommentDocument } from '@/gql/graphql'
 import { useGraphQLMutation } from '@/hooks/use-graphql-mutation'
 import { useTranslation } from '@/i18n/client'
@@ -66,7 +66,7 @@ function AICommentEnhancer(props: AICommentEnhancerProps) {
             variant="ghost"
             size="sm"
             loading={loading}
-            leadingIcon={<Sparkles className="size-4" />}
+            leadingIcon={<AskIcon className="size-4" />}
           >
             {t('ai.enhance.label')}
           </Button>

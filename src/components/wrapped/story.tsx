@@ -1,14 +1,6 @@
 'use client'
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  Link2,
-  Pause,
-  Play,
-  Share,
-  X,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, Pause, Play, X } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -25,6 +17,7 @@ import {
 } from 'react'
 import toast from 'react-hot-toast'
 
+import { LinkIcon, ShareIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 import { toHtmlLang } from '@/lib/theme'
 import { cn } from '@/lib/utils'
@@ -688,7 +681,7 @@ function SummaryPage(props: {
               controlRing
             )}
           >
-            <Share aria-hidden="true" className="wr-size-18" />
+            <ShareIcon aria-hidden="true" className="wr-size-18" />
             {t(busy ? 'wrapped.summary.busy' : 'wrapped.summary.shareImage')}
           </button>
           <button
@@ -699,7 +692,7 @@ function SummaryPage(props: {
               controlRing
             )}
           >
-            <Link2 aria-hidden="true" className="wr-size-18" />
+            <LinkIcon aria-hidden="true" className="wr-size-18" />
             {t('wrapped.summary.copyLink')}
           </button>
         </div>

@@ -1,10 +1,10 @@
 'use client'
 
 import Kbd from '@annatarhe/lake-ui/kbd'
-import { Search } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useState } from 'react'
 
+import { SearchIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 
 import type { ShellViewer } from './types'
@@ -56,7 +56,7 @@ function SearchTrigger({ viewer }: SearchTriggerProps) {
         className="rounded-lake-control border-lake-line bg-lake-surface text-lake-fg-subtle hover:border-lake-line-strong hover:text-lake-fg focus-visible:ring-lake-ring inline-flex h-9 items-center gap-2 border px-2.5 text-sm transition-colors duration-150 outline-none focus-visible:ring-2 sm:w-56 sm:justify-between"
       >
         <span className="inline-flex items-center gap-2">
-          <Search className="size-4" aria-hidden="true" />
+          <SearchIcon className="size-4" aria-hidden="true" />
           <span className="hidden sm:inline">{t('shell.search.open')}</span>
         </span>
         <Kbd className="hidden sm:inline-flex">⌘K</Kbd>

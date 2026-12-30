@@ -1,8 +1,8 @@
 import Badge from '@annatarhe/lake-ui/badge'
 import EmptyState from '@annatarhe/lake-ui/empty-state'
-import { Crown } from 'lucide-react'
 import type { Metadata } from 'next'
 
+import { PremiumIcon } from '@/components/icons'
 import AppStoreLink from '@/components/pricing/app-store-link'
 import CheckoutButton from '@/components/pricing/checkout-button'
 import {
@@ -73,7 +73,7 @@ export default async function OrdersPage() {
                   className="border-lake-line @page-sm:px-6 flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 last:border-b-0"
                 >
                   <span className="flex items-center gap-2.5">
-                    <Crown
+                    <PremiumIcon
                       className="text-lake-warning size-4"
                       aria-hidden="true"
                     />
@@ -106,7 +106,7 @@ export default async function OrdersPage() {
         </SettingsCard>
       ) : (
         <EmptyState
-          icon={<Crown className="size-6" />}
+          icon={<PremiumIcon className="size-6" />}
           title={t('orders.empty')}
           action={<CheckoutButton signedIn />}
         />

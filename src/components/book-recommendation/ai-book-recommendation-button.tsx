@@ -3,11 +3,11 @@
 import Button from '@annatarhe/lake-ui/button'
 import Sheet from '@annatarhe/lake-ui/sheet'
 import Skeleton from '@annatarhe/lake-ui/skeleton'
-import { Sparkles } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import AIErrorNotice from '@/components/ai/ai-error-notice'
 import AIResultActions from '@/components/ai/ai-result-actions'
+import { AskIcon } from '@/components/icons'
 import { useAIObject } from '@/hooks/use-ai-object'
 import { useTranslation } from '@/i18n/client'
 import { getLanguage } from '@/i18n/language'
@@ -41,7 +41,7 @@ function RecommendButton({ onClick }: { onClick: () => void }) {
     <Button
       variant="secondary"
       size="sm"
-      leadingIcon={<Sparkles className="size-4" />}
+      leadingIcon={<AskIcon className="size-4" />}
       onClick={onClick}
     >
       {t('recommendations.open')}

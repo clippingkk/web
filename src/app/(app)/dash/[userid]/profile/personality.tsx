@@ -4,9 +4,9 @@ import Button from '@annatarhe/lake-ui/button'
 import Modal from '@annatarhe/lake-ui/modal'
 import Spinner from '@annatarhe/lake-ui/spinner'
 import { useQuery } from '@tanstack/react-query'
-import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
 
+import { AskIcon } from '@/components/icons'
 import Markdown from '@/components/markdown/markdown'
 import { FetchUserPersonalityDocument } from '@/gql/graphql'
 import { useTranslation } from '@/i18n/client'
@@ -37,7 +37,7 @@ function PersonalityView({ uid }: PersonalityViewProps) {
       <Button
         variant="ghost"
         size="sm"
-        leadingIcon={<Sparkles className="size-4" />}
+        leadingIcon={<AskIcon className="size-4" />}
         onClick={() => setOpen(true)}
       >
         {t('personality.open')}

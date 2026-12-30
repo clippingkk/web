@@ -4,21 +4,18 @@ import type { ClippingData } from '@annatarhe/clippingkk-widget'
 import Button from '@annatarhe/lake-ui/button'
 import IconButton from '@annatarhe/lake-ui/icon-button'
 import Menu, { type MenuEntry } from '@annatarhe/lake-ui/menu'
-import {
-  BookMarked,
-  CodeXml,
-  Ellipsis,
-  ExternalLink,
-  Globe,
-  Link2,
-  Lock,
-  Share2,
-} from 'lucide-react'
+import { CodeXml, Ellipsis, ExternalLink } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
 
 import BookMatchSheet from '@/components/book/book-match-sheet'
+import {
+  LinkIcon,
+  LockIcon,
+  NeedsBookIcon,
+  ShareIcon,
+} from '@/components/icons'
 import Preview from '@/components/preview/preview3'
 import type { ShareClipping } from '@/components/preview/share-poster'
 import { ToggleClippingVisibleDocument } from '@/gql/graphql'
@@ -102,7 +99,7 @@ function ClippingActions(props: ClippingActionsProps) {
     {
       key: 'copy-link',
       label: t('actions.copyLink'),
-      icon: <Link2 className="size-4" />,
+      icon: <LinkIcon className="size-4" />,
       onSelect: () =>
         copy(
           `${window.location.origin}${clippingHref(creatorSlug, clipping.id)}`,
@@ -135,7 +132,7 @@ function ClippingActions(props: ClippingActionsProps) {
             key: 'public',
             label: (
               <span className="inline-flex items-center gap-2">
-                <Globe className="size-4" />
+                <LockIcon open className="size-4" />
                 {t('actions.public')}
               </span>
             ),
@@ -147,7 +144,7 @@ function ClippingActions(props: ClippingActionsProps) {
             key: 'private',
             label: (
               <span className="inline-flex items-center gap-2">
-                <Lock className="size-4" />
+                <LockIcon className="size-4" />
                 {t('actions.private')}
               </span>
             ),
@@ -158,7 +155,7 @@ function ClippingActions(props: ClippingActionsProps) {
           {
             key: 'change-book',
             label: t('actions.changeBook'),
-            icon: <BookMarked className="size-4" />,
+            icon: <NeedsBookIcon className="size-4" />,
             onSelect: () => setMatchOpen(true),
           },
         ] satisfies MenuEntry[])
@@ -171,7 +168,7 @@ function ClippingActions(props: ClippingActionsProps) {
         <Button
           variant="secondary"
           size="sm"
-          leadingIcon={<Share2 className="size-4" />}
+          leadingIcon={<ShareIcon className="size-4" />}
           onClick={() => setShareOpen(true)}
         >
           {t('actions.share')}

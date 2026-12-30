@@ -1,9 +1,10 @@
 'use client'
 
 import Button from '@annatarhe/lake-ui/button'
-import { Copy, RefreshCw, Square } from 'lucide-react'
+import { RefreshCw, Square } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 
+import { CopyIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 
 type AIResultActionsProps = {
@@ -46,7 +47,7 @@ function AIResultActions(props: AIResultActionsProps) {
       <Button
         variant="ghost"
         size="sm"
-        leadingIcon={<Copy className="size-3.5" />}
+        leadingIcon={<CopyIcon className="size-3.5" />}
         onClick={copy}
       >
         {t('actions.copy')}

@@ -1,13 +1,15 @@
 'use client'
 
 import Tooltip from '@annatarhe/lake-ui/tooltip'
-import { BookOpen, Check, Copy, Info, Quote, RotateCcw } from 'lucide-react'
+import { Info, Quote, RotateCcw } from 'lucide-react'
 import { memo, useState } from 'react'
 
+import { CopyIcon, LibraryIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 import { type ChatUIMessage, messageText } from '@/lib/ai/chat'
 
 import ChatMarkdown from './chat-markdown'
+import Thinking from './thinking'
 import { isToolPart, ToolChip, type ToolPart, ToolResult } from './tool-parts'
 
 type Segment =
@@ -62,7 +64,7 @@ export const UserMessage = memo(function UserMessage({
               className="bg-lake-accent-soft text-lake-accent-text rounded-lake-control inline-flex h-6 items-center gap-1.5 px-2 text-xs"
             >
               {ref.kind === 'book' ? (
-                <BookOpen className="size-3" aria-hidden="true" />
+                <LibraryIcon className="size-3" aria-hidden="true" />
               ) : (
                 <Quote className="size-3" aria-hidden="true" />
               )}
@@ -105,11 +107,7 @@ export const AssistantMessage = memo(function AssistantMessage({
       aria-busy={streaming || undefined}
     >
       <span className="sr-only">{t('thread.assistant')}</span>
-      {segments.length === 0 && streaming ? (
-        <span className="text-lake-fg-muted motion-shimmer text-sm">
-          {t('thread.thinking')}
-        </span>
-      ) : null}
+      {segments.length === 0 && streaming ? <Thinking /> : null}
       {segments.map((segment) =>
         segment.kind === 'tools' ? (
           <div key={segment.key} className="flex flex-col gap-3">
@@ -144,11 +142,7 @@ export const AssistantMessage = memo(function AssistantMessage({
               }}
               className="hover:text-lake-fg hover:bg-lake-surface-muted focus-visible:ring-lake-ring grid size-8 place-items-center rounded-md transition-colors duration-150 outline-none focus-visible:ring-2"
             >
-              {copied ? (
-                <Check className="size-3.5" aria-hidden="true" />
-              ) : (
-                <Copy className="size-3.5" aria-hidden="true" />
-              )}
+              <CopyIcon done={copied} className="size-3.5" />
             </button>
           ) : null}
           {credits !== undefined ? (

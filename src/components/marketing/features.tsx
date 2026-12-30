@@ -1,13 +1,12 @@
-import { BookOpenText, Share2, Upload } from 'lucide-react'
-
+import { ImportIcon, LibraryIcon, ShareIcon } from '@/components/icons'
 import { getTranslation } from '@/i18n'
 
 import MarketingSection from './marketing-section'
 
 const FEATURES = [
-  { key: 'import', icon: Upload },
-  { key: 'library', icon: BookOpenText },
-  { key: 'share', icon: Share2 },
+  { key: 'import', icon: ImportIcon },
+  { key: 'library', icon: LibraryIcon },
+  { key: 'share', icon: ShareIcon },
 ] as const
 
 async function Features() {

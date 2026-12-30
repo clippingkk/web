@@ -1,30 +1,75 @@
+import { useId } from 'react'
+
 import { cn } from '@/lib/utils'
+
+import {
+  LOGO_BAND_PATH,
+  LOGO_GAP,
+  LOGO_K,
+  LOGO_K_PLACE,
+  LOGO_VIEW_BOX,
+} from './logo-shapes'
 
 type LogoMarkProps = {
   className?: string
+  /**
+   * What the band is doing (src/styles/icons.css): `working` runs while
+   * something is on its way, `done` is drawn once. At rest it is drawn again
+   * when the link or button around it is hovered.
+   */
+  state?: 'rest' | 'working' | 'done'
+  /** 0 to 1: the band is as long as the work that is done. */
+  progress?: number
 }
 
 /**
  * The ClippingKK mark: a Literata Bold K in pen blue over a highlighter band.
- * The band is cut a little wider than the K, so the gap reads on any
- * background. Size it by height; the width follows.
+ * The band is masked a little wider than the K, so the gap reads on any
+ * background and stays put while the band moves. Size it by height; the width
+ * follows. Decorative: the text beside it says what is going on.
  */
-function LogoMark(props: LogoMarkProps) {
+function LogoMark({ className, state = 'rest', progress }: LogoMarkProps) {
+  const mask = useId()
   return (
     <svg
-      viewBox="-342.1 -251.3 684.2 502.6"
+      viewBox={LOGO_VIEW_BOX}
       aria-hidden="true"
       focusable="false"
-      className={cn('h-6 w-auto shrink-0', props.className)}
+      data-state={progress === undefined ? state : 'progress'}
+      style={
+        progress === undefined
+          ? undefined
+          : ({
+              '--ck-logo-progress': Math.min(1, Math.max(0, progress)),
+            } as React.CSSProperties)
+      }
+      className={cn('ck-logo h-6 w-auto shrink-0', className)}
     >
-      <path
-        className="fill-marker-solid"
-        d="M-292 61L-297 63L-301 68L-302 71L-342 234L-341 242L-337 248L-332 251L-327 251L-77 234L-230 234L-235 233L-238 231L-242 227L-244 224L-245 219L-244 208L-242 203L-241 201L-239 199L-233 196L-198 194L-196 193L-195 192L-194 176L-194 53ZM84 223L72 214L62 204L52 193L43 180L33 162L-32 42L-56 44L-56 178L-55 193L-49 194L-21 196L-19 197L-14 199L-10 203L-8 206L-7 211L-8 222L-9 224L-12 229ZM252 211L292 208L297 205L301 200L302 197L342 34L342 29L339 22L332 18L327 17L112 32L165 127L180 149L192 164L198 169L204 173L210 175L217 177L223 176L230 175L247 168L249 168L255 169L259 172L265 179L268 184L268 190L267 192L265 197Z"
-      />
+      <mask
+        id={mask}
+        maskUnits="userSpaceOnUse"
+        x="0"
+        y="100"
+        width="1024"
+        height="824"
+      >
+        <rect y="100" width="1024" height="824" fill="#fff" />
+        <path
+          transform={LOGO_K_PLACE}
+          d={LOGO_K}
+          fill="#000"
+          stroke="#000"
+          strokeWidth={LOGO_GAP}
+          strokeLinejoin="round"
+        />
+      </mask>
+      <g mask={`url(#${mask})`}>
+        <path className="ck-logo-band fill-marker-solid" d={LOGO_BAND_PATH} />
+      </g>
       <path
         className="fill-lake-accent-text"
-        transform="translate(-229.7 -251.3)"
-        d="M392 479Q366 479 347 473Q328 467 315 456Q301 446 291 431Q281 417 273 401L186 240L158 268V428Q158 447 163 453Q167 459 180 460L207 462V470H0V462L31 460Q43 460 47 453Q51 446 51 426V38Q51 23 47 16Q42 10 28 9L0 8V0H209V8L178 9Q166 10 162 17Q158 24 158 41V251L360 49Q370 39 370 31Q371 23 363 17Q355 11 339 10L311 8L312 0H456V8L436 11Q426 12 417 16Q408 21 397 30Q386 39 370 55L259 167L379 381Q393 404 404 418Q415 431 426 437Q437 443 449 443Q456 443 464 441Q472 438 479 434L483 439Q467 458 444 469Q421 479 392 479Z"
+        transform={LOGO_K_PLACE}
+        d={LOGO_K}
       />
     </svg>
   )

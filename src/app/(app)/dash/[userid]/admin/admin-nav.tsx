@@ -1,14 +1,15 @@
 'use client'
 
 import NavTabs from '@annatarhe/lake-ui/nav-tabs'
-import { BookDashed, Inbox } from 'lucide-react'
+import { Inbox } from 'lucide-react'
 import Link from 'next/link'
 
+import { NeedsBookIcon } from '@/components/icons'
 import { useTranslation } from '@/i18n/client'
 import { dashHref } from '@/utils/profile.utils'
 
 const SECTIONS = [
-  { key: 'books', section: 'admin', icon: BookDashed },
+  { key: 'books', section: 'admin', icon: NeedsBookIcon },
   { key: 'inbound', section: 'admin/inbound-emails', icon: Inbox },
 ] as const
 

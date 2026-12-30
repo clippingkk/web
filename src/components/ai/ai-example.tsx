@@ -2,7 +2,7 @@
 
 import Badge from '@annatarhe/lake-ui/badge'
 import SegmentedControl from '@annatarhe/lake-ui/segmented-control'
-import { Quote, Sparkles } from 'lucide-react'
+import { Quote } from 'lucide-react'
 import {
   type CSSProperties,
   startTransition,
@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react'
 
+import { AskIcon } from '@/components/icons'
 import { useWrittenText } from '@/components/motion/use-written-text'
 import { ViewTransition } from '@/components/motion/view-transition'
 import { useTranslation } from '@/i18n/client'
@@ -84,7 +85,7 @@ export function AIExampleAnswer({
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <p className="type-eyebrow text-lake-accent-text flex items-center gap-1.5">
-          <Sparkles aria-hidden="true" className="size-3.5" />
+          <AskIcon aria-hidden="true" className="size-3.5" />
           {label ?? t(`examples.${example}.label`)}
         </p>
         <span className="flex items-center gap-2">

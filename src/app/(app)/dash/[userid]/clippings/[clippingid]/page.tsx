@@ -1,7 +1,7 @@
 import Badge from '@annatarhe/lake-ui/badge'
 import Button from '@annatarhe/lake-ui/button'
 import Skeleton from '@annatarhe/lake-ui/skeleton'
-import { ArrowLeft, ArrowRight, Lock } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import Link from 'next/link'
@@ -15,6 +15,7 @@ import {
   getSiblingLinks,
   parseChannel,
 } from '@/components/clipping/sibling-links'
+import { LockIcon } from '@/components/icons'
 import Page from '@/components/layout/page'
 import ReactionBar from '@/components/reaction/reaction-bar'
 import JsonLd from '@/components/seo/json-ld'
@@ -193,7 +194,7 @@ async function ClippingPage(props: PageProps) {
                 tone="neutral"
                 variant="outline"
                 size="sm"
-                icon={<Lock className="size-3" aria-hidden="true" />}
+                icon={<LockIcon className="size-3" aria-hidden="true" />}
               >
                 {t('private')}
               </Badge>

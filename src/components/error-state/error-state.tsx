@@ -2,18 +2,12 @@
 
 import Button from '@annatarhe/lake-ui/button'
 import EmptyState from '@annatarhe/lake-ui/empty-state'
-import {
-  Check,
-  Copy,
-  House,
-  LogIn,
-  RotateCw,
-  TriangleAlert,
-} from 'lucide-react'
+import { House, LogIn, RotateCw, TriangleAlert } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 
+import { CopyIcon } from '@/components/icons'
 import Brand from '@/components/shell/brand'
 import { useTranslation } from '@/i18n/client'
 import { authHref } from '@/lib/auth-href'
@@ -87,13 +81,7 @@ export default function ErrorState({
             size="sm"
             variant="ghost"
             onClick={copyDigest}
-            leadingIcon={
-              copied ? (
-                <Check className="size-3.5" />
-              ) : (
-                <Copy className="size-3.5" />
-              )
-            }
+            leadingIcon={<CopyIcon done={copied} className="size-3.5" />}
           >
             {copied ? t('error.copied') : t('error.copy')}
           </Button>
