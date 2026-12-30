@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.19.20](https://github.com/clippingkk/web/compare/v5.19.19...v5.19.20) (2026-12-30)
+
+
+### Bug Fixes
+
+* **security:** send the security headers from the app ([5209285](https://github.com/clippingkk/web/commit/5209285a22b2a997c369f15e2e6bf20043ae69bd))
+
+
+### Documentation
+
+* format the deploy notes ([1d93055](https://github.com/clippingkk/web/commit/1d9305598f41401953b43ef22733b2bd439d7201))
+
+
+### Continuous Integration
+
+* deploy releases to Berth ([d0d2a81](https://github.com/clippingkk/web/commit/d0d2a819328d1d8d02f5606156ff01cbc6c0c0c3))
+* deploy releases to Berth ([17d27dc](https://github.com/clippingkk/web/commit/17d27dc062dc9f05a992ebd76dc8b3e98f76c108))
+* deploy to Berth without a stored token ([0bff23a](https://github.com/clippingkk/web/commit/0bff23a5971eb29438771aeb6e5d4ba68fe52094))
+* deploy with Berth's own GitHub action ([0c3c482](https://github.com/clippingkk/web/commit/0c3c482decc249b41b565b5f64185afad54cf509))
+* publish release images to ghcr.io ([b7e677d](https://github.com/clippingkk/web/commit/b7e677d2fc2a33c9da2ee93deb307ae4582d2e41))
+* publish release images to ghcr.io ([4e41a0d](https://github.com/clippingkk/web/commit/4e41a0de636f95c80861fb4e4ec7fff3e7dd49b7))
+
 ## [5.19.19](https://github.com/clippingkk/web/compare/v5.19.18...v5.19.19) (2026-12-28)
 
 
