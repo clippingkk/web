@@ -126,6 +126,16 @@ jobs:
           tags: registry.cn-shanghai.aliyuncs.com/annatarhe/clippingkk-web:latest,${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
+  # The same image on ghcr.io, for servers that can't pull from Aliyun (see ghcr.yml).
+  # Apart from deploy, so a failed copy never holds back production.
+  ghcr:
+    needs: build
+    if: ${{ needs.build.outputs.release_tag }}
+    uses: ./.github/workflows/ghcr.yml
+    with:
+      version: ${{ needs.build.outputs.release_tag }}
+    secrets: inherit
+
   # Once a release's image is pushed, put it on qcloud-gz (see docker.yml).
   deploy:
     needs: build
