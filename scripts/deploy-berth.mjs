@@ -1,16 +1,18 @@
 // Deploy a ClippingKK web release to Berth (berth.asynctalk.com).
 //
-//   BERTH_TOKEN=bmt_… node scripts/deploy-berth.mjs [--dry-run] [--migrated] v5.19.20
+//   node scripts/deploy-berth.mjs [--dry-run] [--migrated] v5.19.20
 //
-// Run it from a checkout with the repository's tags. It:
+// The Docker Deployment workflow runs it, from a checkout with every tag. It:
 //
-//   1. stops with exit 3, changing nothing, when the release brings drizzle migrations
+//   1. signs in with the workflow's GitHub identity token. Berth trusts this repository's
+//      `main` branch and `production` environment to deploy this one service, so there is
+//      no secret to store;
+//   2. stops with exit 3, changing nothing, when the release brings drizzle migrations
 //      that the version on Berth didn't have: apply them by hand (DEPLOY.md), then run
 //      it again with --migrated;
-//   2. points the service at ghcr.io/clippingkk/web:<version> and deploys it. Berth
-//      sends readers to the new copy only once /probe answers;
-//   3. waits until it is live, or else points the service back at the previous version,
-//      which never stopped serving.
+//   3. deploys the release's image from ghcr.io by digest and waits until it is live.
+//      Berth sends readers to the new copy only once /probe answers, so when a release
+//      doesn't start, the previous one keeps serving.
 //
 // The repository is public, and so are its Actions logs: print no container logs here.
 
@@ -19,7 +21,8 @@ import process from 'node:process'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 
-const IMAGE = 'ghcr.io/clippingkk/web'
+const REPOSITORY = 'clippingkk/web'
+const IMAGE = `ghcr.io/${REPOSITORY}`
 const VERSION = /^v\d+\.\d+\.\d+$/
 const FAILED = new Set(['failed', 'rolled_back', 'superseded', 'cancelled'])
 
@@ -42,12 +45,19 @@ export function newMigrations(current, next) {
   return journalTags(next).filter((tag) => !known.has(tag))
 }
 
+const MANIFEST_TYPES = [
+  'application/vnd.oci.image.index.v1+json',
+  'application/vnd.docker.distribution.manifest.list.v2+json',
+  'application/vnd.oci.image.manifest.v1+json',
+  'application/vnd.docker.distribution.manifest.v2+json',
+].join(', ')
+
 export async function deploy({
   version,
   dryRun = false,
   migrated = false,
   config,
-  readJournal,
+  git,
   fetch = globalThis.fetch,
   log = console.log,
   pollMs = 5_000,
@@ -58,18 +68,13 @@ export async function deploy({
       `the version must look like v5.19.20, not '${version}'`,
       2
     )
-  const { panel, org, service, environment, token } = config
+  const { panel, org, service, environment, github } = config
 
-  async function call(method, path, body) {
-    const response = await fetch(`${panel}/api/v1/orgs/${org}${path}`, {
-      method,
-      headers: {
-        authorization: `Bearer ${token}`,
-        ...(body && { 'content-type': 'application/json' }),
-      },
-      body: body && JSON.stringify(body),
-      signal: AbortSignal.timeout(30_000),
-    })
+  const send = (url, options) =>
+    fetch(url, { ...options, signal: AbortSignal.timeout(30_000) })
+
+  /** The JSON of a response, or a DeployError that says what was refused. */
+  async function read(response, what) {
     const text = await response.text()
     if (response.ok) return JSON.parse(text)
     let detail = ''
@@ -79,25 +84,105 @@ export async function deploy({
     } catch {
       // Not Berth's JSON, so nothing worth printing.
     }
-    throw new DeployError(
-      `${method} ${path} answered ${response.status}${detail}`
-    )
+    throw new DeployError(`${what} answered ${response.status}${detail}`)
   }
 
-  const setImage = (image) =>
-    call('PATCH', `/services/${service}`, { source: { image } })
+  /** Trades the workflow's GitHub identity for a 15-minute token for this service. */
+  async function signIn() {
+    const url = new URL(github.idTokenUrl)
+    url.searchParams.set('audience', `berth-deploy:${new URL(panel).host}`)
+    const { value } = await read(
+      await send(url.href, {
+        headers: { authorization: `Bearer ${github.idTokenRequestToken}` },
+      }),
+      'GitHub identity token'
+    )
+    const { token } = await read(
+      await send(`${panel}/api/v1/deploy-grants/github`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${value}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          org_id: org,
+          service_id: service,
+          environment_id: environment,
+        }),
+      }),
+      'Berth sign-in'
+    )
+    return token
+  }
 
-  const previous = (await call('GET', `/services/${service}`)).source?.image
-  const current = previous?.startsWith(`${IMAGE}:`)
-    ? previous.slice(IMAGE.length + 1)
-    : ''
-  if (!VERSION.test(current))
+  /** A function giving a release's digest on ghcr.io, or null when it isn't there. */
+  async function openRegistry() {
+    const basic = Buffer.from(`${github.actor}:${github.token}`)
+    const { token } = await read(
+      await send(
+        `https://ghcr.io/token?service=ghcr.io&scope=repository:${REPOSITORY}:pull`,
+        { headers: { authorization: `Basic ${basic.toString('base64')}` } }
+      ),
+      'ghcr.io sign-in'
+    )
+    return async (tag) => {
+      const response = await send(
+        `https://ghcr.io/v2/${REPOSITORY}/manifests/${tag}`,
+        {
+          method: 'HEAD',
+          headers: { authorization: `Bearer ${token}`, accept: MANIFEST_TYPES },
+        }
+      )
+      if (response.status === 404) return null
+      const digest = response.headers.get('docker-content-digest')
+      if (!response.ok || !digest)
+        throw new DeployError(`ghcr.io answered ${response.status} for ${tag}`)
+      return digest
+    }
+  }
+
+  const digestOf = await openRegistry()
+  const digest = await digestOf(version)
+  if (!digest) throw new DeployError(`${IMAGE}:${version} is not on ghcr.io`)
+
+  const token = await signIn()
+  const call = async (method, path, body) =>
+    read(
+      await send(`${panel}/api/v1/orgs/${org}${path}`, {
+        method,
+        headers: {
+          authorization: `Bearer ${token}`,
+          ...(body && { 'content-type': 'application/json' }),
+        },
+        body: body && JSON.stringify(body),
+      }),
+      `${method} ${path}`
+    )
+
+  /** The release that an image on Berth is: named by its tag, or by its digest. */
+  async function releaseOf(image) {
+    const [, tag, running] =
+      image?.match(/^ghcr\.io\/clippingkk\/web(?::([^@]+))?(?:@(.+))?$/) ?? []
+    if (tag) return VERSION.test(tag) ? tag : undefined
+    if (!running) return undefined
+    if (running === digest) return version
+    for (const release of git.releases().slice(0, 50))
+      if ((await digestOf(release)) === running) return release
+  }
+
+  const live = await call(
+    'GET',
+    `/services/${service}/deployments?environment=${environment}&status=live&limit=1`
+  )
+  const running = live.items[0]?.image
+  const current = await releaseOf(running)
+  if (!current)
     throw new DeployError(
-      `the Berth service runs '${previous}', not a release of ${IMAGE}`
+      `Berth runs '${running}', which is not a release of ${IMAGE}`
     )
   log(`Berth is on ${current}`)
 
-  const pending = newMigrations(readJournal(current), readJournal(version))
+  const pending = newMigrations(git.journal(current), git.journal(version))
   if (pending.length > 0 && !migrated)
     throw new DeployError(
       `${version} brings migrations that ${current} didn't have: ${pending.join(', ')}. ` +
@@ -105,50 +190,48 @@ export async function deploy({
       3
     )
 
-  const image = `${IMAGE}:${version}`
   if (dryRun) {
-    log(`dry run: would deploy ${image} in place of ${current}`)
+    log(`dry run: would deploy ${version} (${digest}) in place of ${current}`)
     return
   }
 
-  await setImage(image)
-  try {
-    const { id } = await call('POST', `/services/${service}/deployments`, {
-      environment_id: environment,
-    })
-    log(`deploying ${version} (${id})`)
+  // Berth refuses the image unless its revision label is the release's commit.
+  const { id } = await call('POST', `/services/${service}/deployments`, {
+    environment_id: environment,
+    mode: 'image',
+    image: `${IMAGE}@${digest}`,
+    ref: git.commit(version),
+  })
+  log(`deploying ${version} (${id})`)
 
-    const deadline = Date.now() + timeoutMs
-    let last = ''
-    for (;;) {
-      // A blip while polling must not undo a deployment that is going well.
-      const status = await call('GET', `/deployments/${id}`).then(
-        ({ deployment }) => deployment.status,
-        () => last
-      )
-      if (status !== last) log(status)
-      last = status
-      if (status === 'live') break
-      if (FAILED.has(status))
-        throw new DeployError(
-          `${version} ended as ${status}; its log is on the service's page in Berth`
-        )
-      if (Date.now() > deadline) {
-        await call('POST', `/deployments/${id}/cancel`).catch(() => {})
-        throw new DeployError(`${version} was not live in time`)
-      }
-      await sleep(pollMs)
-    }
-  } catch (error) {
-    // The old copy still serves; this keeps a later redeploy from shipping the bad one.
-    await setImage(previous).then(
-      () => log(`Berth is set back to ${current}, which kept serving`),
-      () => log(`could not set Berth back to ${current}; do it by hand`)
+  const deadline = Date.now() + timeoutMs
+  let last = ''
+  for (;;) {
+    // A blip while polling must not fail a deployment that is going well.
+    const status = await call('GET', `/deployments/${id}`).then(
+      ({ deployment }) => deployment.status,
+      () => last
     )
-    throw error
+    if (status !== last) log(status)
+    last = status
+    if (status === 'live') break
+    if (FAILED.has(status))
+      throw new DeployError(
+        `${version} ended as ${status}, so ${current} should still be serving; ` +
+          "its log is on the service's page in Berth"
+      )
+    if (Date.now() > deadline) {
+      await call('POST', `/deployments/${id}/cancel`).catch(() => {})
+      throw new DeployError(
+        `${version} was not live in time; check the service's page in Berth`
+      )
+    }
+    await sleep(pollMs)
   }
   log(`${version} is live`)
 }
+
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 
 function requireEnv(name) {
   const value = process.env[name]
@@ -176,12 +259,20 @@ async function main() {
       org: requireEnv('BERTH_ORG'),
       service: requireEnv('BERTH_SERVICE'),
       environment: requireEnv('BERTH_ENVIRONMENT'),
-      token: requireEnv('BERTH_TOKEN'),
+      github: {
+        // GitHub sets both when the job has `id-token: write`.
+        idTokenUrl: requireEnv('ACTIONS_ID_TOKEN_REQUEST_URL'),
+        idTokenRequestToken: requireEnv('ACTIONS_ID_TOKEN_REQUEST_TOKEN'),
+        actor: requireEnv('GITHUB_ACTOR'),
+        token: requireEnv('GITHUB_TOKEN'),
+      },
     },
-    readJournal: (tag) =>
-      execFileSync('git', ['show', `${tag}:drizzle/meta/_journal.json`], {
-        encoding: 'utf8',
-      }),
+    git: {
+      journal: (tag) => git('show', `${tag}:drizzle/meta/_journal.json`),
+      commit: (tag) => git('rev-parse', `${tag}^{commit}`),
+      releases: () =>
+        git('tag', '--list', 'v*', '--sort=-v:refname').split('\n'),
+    },
   })
 }
 

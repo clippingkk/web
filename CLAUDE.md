@@ -225,10 +225,11 @@ real image when `TEST_DATABASE_URL` is set. See `docs/database.md`.
 
 A release deploys itself to Berth (the maintainer's own platform): Node.js CI builds the image, copies
 it to `ghcr.io/clippingkk/web`, then calls `.github/workflows/docker.yml`, which runs
-`scripts/deploy-berth.mjs <tag>` (`--dry-run` to check by hand). The old version serves until the new
-one answers `/probe`, and stays when it doesn't. It never migrates: a release with new drizzle
-migrations stops before changing anything (exit 3) until they are applied by hand and the workflow is
-run with "migrated" ticked. See `DEPLOY.md`.
+`scripts/deploy-berth.mjs <tag>` (its `dry_run` input only checks). There is no deploy secret: Berth
+trusts `main` and the `production` environment through GitHub's identity token. The old version
+serves until the new one answers `/probe`, and stays when it doesn't. It never migrates: a release
+with new drizzle migrations stops before changing anything (exit 3) until they are applied by hand
+and the workflow is run with "migrated" ticked. See `DEPLOY.md`.
 
 ## Billing and Premium
 

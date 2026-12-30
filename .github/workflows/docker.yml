@@ -7,9 +7,9 @@
 # A release that brings drizzle migrations stops here, changing nothing: apply them by
 # hand (DEPLOY.md), then run this workflow for it with "migrated" ticked.
 #
-# Secret: BERTH_TOKEN, a Berth machine token for the project (services:read,
-# services:write, deploy). Variables: BERTH_PANEL, BERTH_ORG, BERTH_SERVICE and
-# BERTH_ENVIRONMENT. See DEPLOY.md.
+# No secret: Berth trusts this repository's `main` branch and `production` environment to
+# deploy this one service (a "deploy trust"), and checks the job's GitHub identity token.
+# Variables: BERTH_PANEL, BERTH_ORG, BERTH_SERVICE and BERTH_ENVIRONMENT. See DEPLOY.md.
 
 name: Docker Deployment
 on:
@@ -32,9 +32,16 @@ on:
         description: I have applied the migrations this release brings
         type: boolean
         default: false
+      dry_run:
+        description: Only check, and deploy nothing
+        type: boolean
+        default: false
 
+# node.js.yml must grant the same to the job that calls this.
 permissions:
   contents: read
+  packages: read
+  id-token: write
 
 jobs:
   deploy:
@@ -56,12 +63,13 @@ jobs:
         with:
           node-version-file: .node-version
       - name: Deploy ${{ inputs.version }}
-        run: node scripts/deploy-berth.mjs ${MIGRATED:+--migrated} "$VERSION"
+        run: node scripts/deploy-berth.mjs ${DRY_RUN:+--dry-run} ${MIGRATED:+--migrated} "$VERSION"
         env:
           VERSION: ${{ inputs.version }}
           MIGRATED: ${{ inputs.migrated && '1' || '' }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+          GITHUB_TOKEN: ${{ github.token }}
           BERTH_PANEL: ${{ vars.BERTH_PANEL }}
           BERTH_ORG: ${{ vars.BERTH_ORG }}
           BERTH_SERVICE: ${{ vars.BERTH_SERVICE }}
           BERTH_ENVIRONMENT: ${{ vars.BERTH_ENVIRONMENT }}
-          BERTH_TOKEN: ${{ secrets.BERTH_TOKEN }}

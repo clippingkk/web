@@ -171,14 +171,19 @@ numbers there. Settings live in the service's variables in Berth.
 
 Each release deploys itself: once Node.js CI has built the image and copied it to
 `ghcr.io/clippingkk/web`, it calls the Docker Deployment workflow
-(`.github/workflows/docker.yml`), which runs `scripts/deploy-berth.mjs <tag>`. The script points the
-service at the new image, starts a deployment and waits. Berth moves readers to the new copy only
-once `/probe` answers, so when a release does not start, the old one keeps serving and the script
-sets the service back to it. Run the workflow from the Actions tab to redeploy, or to roll back to
-an older tag.
+(`.github/workflows/docker.yml`), which runs `scripts/deploy-berth.mjs <tag>`. The script deploys
+that image by its digest and waits. Berth moves readers to the new copy only once `/probe` answers,
+so when a release does not start, the old one keeps serving. Run the workflow from the Actions tab
+to redeploy, or to roll back to an older tag that is on ghcr.io (v5.19.19 is the oldest; Publish to
+GHCR copies others). Tick "Only check, and deploy nothing" to see what it would do.
+
+The image set on the service in Berth is only where the first deployment came from, and releases may
+not change it. To ship a version, use the workflow rather than Berth's Deploy button, which may start
+that older image; to apply changed variables, use Berth's Redeploy.
 
 Migrations stay manual. When a release brings migrations that the version on Berth did not have, the
-script exits `3` and changes nothing. Take a backup in Berth, apply the release's new files from
+script exits `3` and changes nothing. Take a `pg_dump` of ClippingKK's
+database (Berth's daily backup holds only the server's default database, not this one), apply the release's new files from
 `drizzle/` to ClippingKK's database, then run the Docker Deployment workflow for that tag with
 "migrated" ticked. "Re-run failed jobs" would only stop again.
 
@@ -186,7 +191,10 @@ When the image build fails or stalls (it is stopped after 10 minutes), use "Re-r
 failed jobs" on the release's Node.js CI run: it finds the release tag of its
 commit again, then builds and deploys it. This works only for the latest release.
 
-The workflow signs in with `BERTH_TOKEN`, a Berth machine token limited to the project with the
-scopes `services:read`, `services:write` and `deploy`; it lasts at most a year. The `BERTH_PANEL`,
-`BERTH_ORG`, `BERTH_SERVICE` and `BERTH_ENVIRONMENT` variables say what to deploy. The repository is
+The workflow stores no secret. The service has a deploy trust in Berth for this repository's `main`
+branch and `production` environment: Berth checks the job's GitHub identity token and answers with a
+15-minute token that can only deploy this service. So the workflow works from `main` alone, and
+renaming the `production` environment breaks it until the trust is made again
+(`berth service deploy-trust-create`). The `BERTH_PANEL`, `BERTH_ORG`, `BERTH_SERVICE` and
+`BERTH_ENVIRONMENT` variables say what to deploy. The repository is
 public, and so are its Actions logs, so the script never prints container logs; read them in Berth.

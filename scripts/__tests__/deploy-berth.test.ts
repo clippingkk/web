@@ -11,38 +11,70 @@ const journals: Record<string, string> = {
   'v5.19.20': journal('0000_a', '0001_b'),
   'v5.20.0': journal('0000_a', '0001_b', '0002_c'),
 }
+const releases = Object.keys(journals).reverse()
+const digest = (tag: string) => `sha256:digest-of-${tag}`
+const byTag = (tag: string) => `ghcr.io/clippingkk/web:${tag}`
+const byDigest = (tag: string) => `ghcr.io/clippingkk/web@${digest(tag)}`
 
-type Call = { method: string; path: string; body?: unknown }
+type Call = {
+  method: string
+  url: string
+  authorization: string | null
+  body?: unknown
+}
 
-/** Berth's API as far as the script uses it; `statuses` is what each poll answers. */
-function fakeBerth(statuses: (string | number)[], image = 'v5.19.19') {
+/**
+ * GitHub's identity endpoint, ghcr.io and Berth as far as the script uses them.
+ * `statuses` is what each poll answers, and `image` what Berth runs.
+ */
+function fakeWorld(
+  statuses: (string | number)[],
+  { image = byTag('v5.19.19'), trusted = true, published = releases } = {}
+) {
   const calls: Call[] = []
-  const service = { source: { image: `ghcr.io/clippingkk/web:${image}` } }
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status })
 
-  const fetch = async (url: string, init: RequestInit) => {
-    const path = new URL(url).pathname.replace('/api/v1/orgs/org_1', '')
+  const fetch = async (input: string, init: RequestInit = {}) => {
+    const url = new URL(input)
     const method = init.method ?? 'GET'
-    const body = init.body ? JSON.parse(String(init.body)) : undefined
-    calls.push({ method, path, body })
-    if (path === '/services/svc_1') {
-      if (method === 'PATCH') Object.assign(service.source, body.source)
-      return json(service)
+    calls.push({
+      method,
+      url: input,
+      authorization: new Headers(init.headers).get('authorization'),
+      body: init.body ? JSON.parse(String(init.body)) : undefined,
+    })
+    if (url.host === 'github.test') return json({ value: 'github-jwt' })
+    if (url.host === 'ghcr.io') {
+      if (url.pathname === '/token') return json({ token: 'registry' })
+      const tag = url.pathname.split('/').at(-1)!
+      return published.includes(tag)
+        ? new Response(null, {
+            headers: { 'docker-content-digest': digest(tag) },
+          })
+        : new Response(null, { status: 404 })
     }
+    if (url.pathname === '/api/v1/deploy-grants/github')
+      return trusted
+        ? json({ token: 'grant', expires_in: 900 }, 201)
+        : json({ error: { code: 'forbidden', message: 'no trust' } }, 403)
+
+    const path = url.pathname.replace('/api/v1/orgs/org_1', '')
     if (path === '/services/svc_1/deployments')
-      return json({ id: 'dep_1' }, 201)
+      return method === 'POST'
+        ? json({ id: 'dep_1' }, 201)
+        : json({ items: image ? [{ id: 'dep_0', image }] : [] })
     if (path === '/deployments/dep_1/cancel') return json({})
     const status = statuses.length > 1 ? statuses.shift() : statuses[0]
     if (typeof status === 'number')
       return json({ error: { code: 'unavailable', message: 'x' } }, status)
     return json({ deployment: { status } })
   }
-  return { calls, fetch, service }
+  return { calls, fetch }
 }
 
 function run(
-  berth: ReturnType<typeof fakeBerth>,
+  world: ReturnType<typeof fakeWorld>,
   options: Record<string, unknown> = {}
 ) {
   return deploy({
@@ -52,88 +84,134 @@ function run(
       org: 'org_1',
       service: 'svc_1',
       environment: 'env_1',
-      token: 'bmt_x',
+      github: {
+        idTokenUrl: 'https://github.test/token?api-version=2',
+        idTokenRequestToken: 'request',
+        actor: 'octocat',
+        token: 'ghs_x',
+      },
     },
-    readJournal: (tag: string) => journals[tag],
-    fetch: berth.fetch as typeof globalThis.fetch,
+    git: {
+      journal: (tag: string) => journals[tag],
+      commit: (tag: string) => `commit-of-${tag}`,
+      releases: () => releases,
+    },
+    fetch: world.fetch as typeof globalThis.fetch,
     log: () => {},
     pollMs: 0,
     ...options,
   })
 }
 
-const writes = (berth: ReturnType<typeof fakeBerth>) =>
-  berth.calls.filter((call) => call.method !== 'GET')
+/** What changed something on Berth; signing in doesn't. */
+const writes = (world: ReturnType<typeof fakeWorld>) =>
+  world.calls
+    .filter((call) => call.method === 'POST' && call.url.includes('/orgs/'))
+    .map(({ url, body }) => ({ path: url.split('/org_1')[1], body }))
+
+const deployment = (tag: string) => ({
+  path: '/services/svc_1/deployments',
+  body: {
+    environment_id: 'env_1',
+    mode: 'image',
+    image: byDigest(tag),
+    ref: `commit-of-${tag}`,
+  },
+})
 
 describe('deploy-berth', () => {
-  it('points the service at the release and waits until it is live', async () => {
-    const berth = fakeBerth(['queued', 'starting', 503, 'live'])
-    await run(berth)
-    expect(writes(berth)).toEqual([
-      {
-        method: 'PATCH',
-        path: '/services/svc_1',
-        body: { source: { image: 'ghcr.io/clippingkk/web:v5.19.20' } },
-      },
-      {
-        method: 'POST',
-        path: '/services/svc_1/deployments',
-        body: { environment_id: 'env_1' },
-      },
-    ])
+  it('deploys the release by digest and waits until it is live', async () => {
+    const world = fakeWorld(['queued', 'starting', 503, 'live'])
+    await run(world)
+    expect(writes(world)).toEqual([deployment('v5.19.20')])
   })
 
-  it('sets the previous version back when the release fails', async () => {
-    const berth = fakeBerth(['starting', 'failed'])
-    await expect(run(berth)).rejects.toThrow('ended as failed')
-    expect(berth.service.source.image).toBe('ghcr.io/clippingkk/web:v5.19.19')
+  it('signs in with the GitHub identity, and sends each token only where it belongs', async () => {
+    const world = fakeWorld(['live'])
+    await run(world)
+    const [identity] = world.calls.filter((c) => c.url.includes('github.test'))
+    expect(new URL(identity.url).searchParams.get('audience')).toBe(
+      'berth-deploy:berth.test'
+    )
+    expect(identity.authorization).toBe('Bearer request')
+    const [grant] = world.calls.filter((c) => c.url.includes('deploy-grants'))
+    expect(grant).toMatchObject({
+      authorization: 'Bearer github-jwt',
+      body: { org_id: 'org_1', service_id: 'svc_1', environment_id: 'env_1' },
+    })
+    for (const call of world.calls.filter((c) => c.url.includes('/orgs/')))
+      expect(call.authorization).toBe('Bearer grant')
   })
 
-  it('cancels and sets the previous version back when it takes too long', async () => {
-    const berth = fakeBerth(['starting'])
-    await expect(run(berth, { timeoutMs: -1 })).rejects.toThrow('in time')
-    expect(writes(berth).map((call) => call.path)).toContain(
+  it('says so when Berth does not trust the workflow', async () => {
+    const world = fakeWorld(['live'], { trusted: false })
+    await expect(run(world)).rejects.toThrow('Berth sign-in answered 403')
+    expect(writes(world)).toEqual([])
+  })
+
+  it('refuses a release whose image is not on ghcr.io', async () => {
+    const world = fakeWorld(['live'], { published: ['v5.19.19'] })
+    await expect(run(world)).rejects.toThrow('not on ghcr.io')
+    expect(writes(world)).toEqual([])
+  })
+
+  it('fails when the release does not start', async () => {
+    const world = fakeWorld(['starting', 'failed'])
+    await expect(run(world)).rejects.toThrow('ended as failed')
+  })
+
+  it('cancels a release that takes too long', async () => {
+    const world = fakeWorld(['starting'])
+    await expect(run(world, { timeoutMs: -1 })).rejects.toThrow('in time')
+    expect(writes(world).map((call) => call.path)).toContain(
       '/deployments/dep_1/cancel'
     )
-    expect(berth.service.source.image).toBe('ghcr.io/clippingkk/web:v5.19.19')
   })
 
-  it('stops with exit 3 before changing anything when there are migrations', async () => {
-    const berth = fakeBerth(['live'])
-    const error = await run(berth, { version: 'v5.20.0' }).catch((e) => e)
-    expect(error).toBeInstanceOf(DeployError)
-    expect(error.exitCode).toBe(3)
-    expect(error.message).toContain('0002_c')
-    expect(writes(berth)).toEqual([])
-  })
+  it.each([byTag('v5.19.19'), byDigest('v5.19.19')])(
+    'stops with exit 3 before changing anything when there are migrations (%s)',
+    async (image) => {
+      const world = fakeWorld(['live'], { image })
+      const error = await run(world, { version: 'v5.20.0' }).catch((e) => e)
+      expect(error).toBeInstanceOf(DeployError)
+      expect(error.exitCode).toBe(3)
+      expect(error.message).toContain("v5.19.19 didn't have: 0002_c")
+      expect(writes(world)).toEqual([])
+    }
+  )
 
   it('goes on once the migrations are applied', async () => {
-    const berth = fakeBerth(['live'])
-    await run(berth, { version: 'v5.20.0', migrated: true })
-    expect(berth.service.source.image).toBe('ghcr.io/clippingkk/web:v5.20.0')
+    const world = fakeWorld(['live'])
+    await run(world, { version: 'v5.20.0', migrated: true })
+    expect(writes(world)).toEqual([deployment('v5.20.0')])
   })
 
   it('rolls back to an older release without asking about migrations', async () => {
-    const berth = fakeBerth(['live'], 'v5.20.0')
-    await run(berth, { version: 'v5.19.19' })
-    expect(berth.service.source.image).toBe('ghcr.io/clippingkk/web:v5.19.19')
+    const world = fakeWorld(['live'], { image: byDigest('v5.20.0') })
+    await run(world, { version: 'v5.19.19' })
+    expect(writes(world)).toEqual([deployment('v5.19.19')])
   })
 
   it('changes nothing on a dry run', async () => {
-    const berth = fakeBerth(['live'])
-    await run(berth, { dryRun: true })
-    expect(writes(berth)).toEqual([])
+    const world = fakeWorld(['live'])
+    await run(world, { dryRun: true })
+    expect(writes(world)).toEqual([])
   })
 
-  it('refuses a service that runs something else', async () => {
-    const berth = fakeBerth(['live'], 'latest')
-    await expect(run(berth)).rejects.toThrow('not a release')
-    expect(writes(berth)).toEqual([])
+  it.each([
+    byTag('latest'),
+    'ghcr.io/clippingkk/web@sha256:unknown',
+    'ghcr.io/other/app:v5.19.19',
+    '',
+  ])('refuses when Berth runs something else (%s)', async (image) => {
+    const world = fakeWorld(['live'], { image })
+    await expect(run(world)).rejects.toThrow('not a release')
+    expect(writes(world)).toEqual([])
   })
 
   it('refuses a version that is not a release tag', async () => {
-    const berth = fakeBerth(['live'])
-    await expect(run(berth, { version: 'main' })).rejects.toThrow('must look')
-    expect(berth.calls).toEqual([])
+    const world = fakeWorld(['live'])
+    await expect(run(world, { version: 'main' })).rejects.toThrow('must look')
+    expect(world.calls).toEqual([])
   })
 })
